@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handheld Build Picker</title>
+<meta name="description" content="Find the right emulator builds for your Android handheld and save an Obtainium pack set up for it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column. Device readout and save action on top, then one row per app (name | build + reason | verdict). */
+:root {
+  --bg: #eef2f3; --panel: #ffffff; --fg: #15232a; --muted: #52646c; --line: #cbd6da;
+  --accent: #0a6470; --accent-fg: #ffffff;
+  --good: #1c6b3c; --good-bg: #dcefe2; --warn: #7d4e00; --warn-bg: #f7e8c8; --skip: #55616a; --skip-bg: #e1e7ea;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10191d; --panel: #18252b; --fg: #e3ecee; --muted: #9fb1b8; --line: #30424a;
+    --accent: #63c3cd; --accent-fg: #08262b;
+    --good: #8fd6a6; --good-bg: #1b3a27; --warn: #efc46e; --warn-bg: #403111; --skip: #adbac0; --skip-bg: #29373e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10191d; --panel: #18252b; --fg: #e3ecee; --muted: #9fb1b8; --line: #30424a;
+  --accent: #63c3cd; --accent-fg: #08262b;
+  --good: #8fd6a6; --good-bg: #1b3a27; --warn: #efc46e; --warn-bg: #403111; --skip: #adbac0; --skip-bg: #29373e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.5 var(--body); }
+.page {
+  max-width: 46rem; margin-inline: auto; padding-block: 2rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 1.75rem;
+}
+.page > * { min-width: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 700 2.1rem/1.1 var(--display); text-wrap: balance; }
+h2 { font: 600 1.3rem/1.2 var(--display); }
+.intro { display: grid; gap: .5rem; }
+.intro p { color: var(--muted); max-width: 60ch; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.device { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; display: grid; gap: 1.1rem; }
+.device > * { min-width: 0; }
+.origin { font-weight: 500; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.field { display: grid; gap: .3rem; min-width: 0; }
+label, dt { font-size: .875rem; color: var(--muted); }
+select { width: 100%; min-height: 2.75rem; padding: .4rem .6rem; font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+dl { margin: 0; display: grid; gap: .6rem; }
+dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; }
+dd { margin: 0; overflow-wrap: anywhere; }
+dd.raw { font: 400 .875rem/1.5 var(--mono); }
+.save { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+button { min-height: 2.75rem; padding: .5rem 1.1rem; font: 600 1rem var(--body); color: var(--accent-fg); background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
+button:disabled { color: var(--muted); background: var(--skip-bg); cursor: not-allowed; }
+.save p { color: var(--muted); flex: 1 1 14rem; min-width: 0; }
+
+.results { display: grid; gap: .5rem; }
+.apps { list-style: none; margin: 0; padding: 0; }
+.apps li { border-top: 1px solid var(--line); padding-block: 1.1rem; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: start; }
+.apps h3 { font: 600 1rem/1.5 var(--body); }
+.pick { display: grid; gap: .3rem; min-width: 0; }
+.build { font: 700 1.3rem/1.2 var(--display); }
+.why, .note { max-width: 60ch; }
+.why { color: var(--muted); }
+.verdict { font-size: .8125rem; font-weight: 600; padding: .15rem .55rem; border-radius: 3px; white-space: nowrap; }
+.match { color: var(--good); background: var(--good-bg); }
+.check { color: var(--warn); background: var(--warn-bg); }
+.skip { color: var(--skip); background: var(--skip-bg); }
+details { font-size: .9375rem; }
+summary { color: var(--accent); cursor: pointer; padding-block: .25rem; }
+details p { padding-block: .25rem; }
+code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem .35rem; border-radius: 3px; overflow-wrap: anywhere; user-select: all; }
+.about { border-top: 1px solid var(--line); padding-top: 1.25rem; display: grid; gap: .6rem; color: var(--muted); }
+.about h2 { color: var(--fg); }
+.about p { max-width: 65ch; }
+@media (max-width: 36rem) {
+  .apps li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pick { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="intro">
+    <h1>Handheld Build Picker</h1>
+    <p>Some emulators offer several Android builds. See which ones suit your device, then save an Obtainium pack that's set up to use them.</p>
+  </header>
+
+  <section class="device" aria-labelledby="device-title">
+    <h2 id="device-title">Your device</h2>
+    <p class="origin" id="origin" role="status">Example device. Open this page on your handheld, or choose its GPU and Android version.</p>
+    <div class="fields">
+      <div class="field"><label for="gpu">GPU</label><select id="gpu"></select></div>
+      <div class="field"><label for="android">Android version</label><select id="android"></select></div>
+    </div>
+    <dl>
+      <div><dt>Likely chip</dt><dd id="chip"></dd></div>
+      <div><dt>CPU check</dt><dd id="cpu"></dd></div>
+      <div id="raw-row" hidden><dt>Browser reports</dt><dd class="raw" id="raw"></dd></div>
+    </dl>
+    <div class="save">
+      <button id="save" type="button" disabled>Save pack for this device</button>
+      <p id="save-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="results" aria-labelledby="results-title">
+    <h2 id="results-title">Recommended builds</h2>
+    <p id="empty" hidden>Choose your GPU and Android version to see recommendations.</p>
+    <ul class="apps" id="apps"></ul>
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">How it decides</h2>
+    <p>Browsers share the GPU name but not the CPU model. This page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
+    <p>The recommendations follow the developers' notes and build files, not speed tests. Other apps in the pack stay the same. Obtainium already picks between 32-bit and 64-bit builds.</p>
+    <p>Importing a pack replaces your Obtainium settings for the apps in it, so export a backup first. Apps left out of the saved pack aren't removed from Obtainium.</p>
+    <p>GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>. The device check runs in your browser and doesn't send the results anywhere. Fonts load from Google Fonts.</p>
+  </section>
+</main>
+
+<script src="rules.js"></script>
+<script>
+(() => {
+  const R = window.PackRules;
+  const $ = (id) => document.getElementById(id);
+  const VERDICT = { match: "Good match", check: "Check this", skip: "Left out" };
+  const MIN_ANDROID = 8, MAX_ANDROID = 17;
+  const EXAMPLE = { gpu: "740", android: "13" };
+  // "example" until the GPU and Android version are detected or chosen.
+  const known = { gpu: false, android: false };
+  let example = true, packText = null, downloads = null, downloadsReady = false, saving = false;
+
+  const option = (value, text) => {
+    const o = document.createElement("option");
+    o.value = value; o.textContent = text;
+    return o;
+  };
+  const el = (tag, className, text) => {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text) n.textContent = text;
+    return n;
+  };
+
+  $("gpu").append(option("", "Choose a GPU"));
+  for (const m of Object.keys(R.CHIPS)) $("gpu").append(option(m, `Adreno ${m} (${R.CHIPS[m]})`));
+  $("gpu").append(option("other", "Mali, Xclipse, PowerVR or other"));
+  $("android").append(option("", "Choose a version"));
+  for (let v = MAX_ANDROID; v >= MIN_ANDROID; v--) {
+    $("android").append(option(String(v), `Android ${v}${v === MAX_ANDROID ? " or newer" : ""}`));
+  }
+  $("android").append(option("7", "Android 7 or older"));
+
+  function device() {
+    const g = $("gpu").value, a = $("android").value;
+    return {
+      gpu: !g ? null : g === "other" ? { kind: "other" } : { kind: "adreno", model: Number(g) },
+      android: a ? Number(a) : null,
+    };
+  }
+
+  function manualSteps(rec) {
+    if (!rec.settings) return null;
+    const s = rec.settings, box = el("p");
+    if (rec.fields) {
+      box.append("Use the saved pack for this build. It's a separate app, so changing the filter on your existing entry won't work.");
+    } else {
+      box.append("In Obtainium, open the app's Additional options. Set the APK regex filter to ", el("code", "", s.apkFilterRegEx),
+        s.invertAPKFilter ? " and turn on Invert regex for it." : " and turn off Invert regex for it.");
+    }
+    return box;
+  }
+
+  function render() {
+    const d = device(), recs = R.recommend(d), cpu = R.cpuInfo(d.gpu);
+    $("chip").textContent = !d.gpu ? "Choose a GPU first" : cpu.chip || "Can't tell from this GPU";
+    $("cpu").textContent = !d.gpu ? "Choose a GPU first"
+      : cpu.fast ? "Supports the faster ARMSX2 and ARMSX3 builds"
+      : "Not confirmed for the faster ARMSX2 and ARMSX3 builds";
+
+    $("empty").hidden = recs.length > 0;
+    $("apps").replaceChildren(...recs.map((rec) => {
+      const li = el("li"), pick = el("div", "pick"), more = el("details");
+      pick.append(el("p", "build", rec.build), el("p", "why", rec.why));
+      if (rec.note) pick.append(el("p", "note", rec.note));
+      more.append(el("summary", "", rec.settings ? "Source and manual setup" : "Source"));
+      const steps = manualSteps(rec);
+      if (steps) more.append(steps);
+      const p = el("p"), a = el("a", "", "Developer's notes or build files");
+      a.href = rec.source;
+      p.append(a);
+      more.append(p);
+      pick.append(more);
+      li.append(el("h3", "", rec.app), pick, el("span", "verdict " + rec.status, VERDICT[rec.status]));
+      return li;
+    }));
+    renderSave(recs);
+  }
+
+  function renderSave(recs = R.recommend(device())) {
+    const ready = !example && known.gpu && known.android && recs.length > 0;
+    $("save").hidden = downloadsReady && !downloads;
+    $("save").disabled = saving || !ready || !packText || !downloads;
+    $("save-status").textContent =
+      downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup under each app."
+      : !ready ? "Detect or choose your GPU and Android version to save a pack."
+      : "Import the saved file in Obtainium under Import/export.";
+  }
+
+  function onChoose(field) {
+    if (example) {
+      // Drop the other example value so it can't end up in a saved pack.
+      const other = field === "gpu" ? "android" : "gpu";
+      if (!known[other]) $(other).value = "";
+      example = false;
+    }
+    known[field] = $(field).value !== "";
+    $("origin").textContent = known.gpu && known.android
+      ? "Using the GPU and Android version shown below."
+      : known.gpu ? "Now choose your Android version." : "Now choose your GPU.";
+    render();
+  }
+  $("gpu").addEventListener("change", () => onChoose("gpu"));
+  $("android").addEventListener("change", () => onChoose("android"));
+
+  function readRenderer() {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      if (!gl) return "";
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return name;
+    } catch { return ""; }
+  }
+
+  async function readAndroid() {
+    try {
+      const v = await navigator.userAgentData?.getHighEntropyValues(["platformVersion"]);
+      const major = parseInt(v?.platformVersion, 10);
+      if (major > 0) return major;
+    } catch { /* fall through to the user agent */ }
+    return R.androidFromUserAgent(navigator.userAgent);
+  }
+
+  async function detect() {
+    const onAndroid = navigator.userAgentData?.platform === "Android" || /Android/.test(navigator.userAgent);
+    if (!onAndroid) return;
+    const renderer = readRenderer(), gpu = R.parseRenderer(renderer), android = await readAndroid();
+    if (!example) return; // the person already chose a device
+    example = false;
+    $("raw").textContent = renderer;
+    $("raw-row").hidden = !renderer;
+
+    $("gpu").value = "";
+    if (gpu && gpu.exact) {
+      const value = gpu.kind === "adreno" ? String(gpu.model) : "other";
+      if (![...$("gpu").options].some((o) => o.value === value)) $("gpu").append(option(value, `Adreno ${value}`));
+      $("gpu").value = value;
+      known.gpu = true;
+    }
+    $("android").value = "";
+    if (android) {
+      $("android").value = String(Math.max(7, Math.min(MAX_ANDROID, android)));
+      known.android = true;
+    }
+    const unrecognized = renderer && !gpu;
+    $("origin").textContent =
+      known.gpu && known.android ? "Detected on this device. Change anything that looks wrong."
+      : known.gpu ? "GPU detected. Choose your Android version."
+      : unrecognized ? "This page doesn't recognize the GPU your browser reports. Choose your device details below."
+      : known.android ? "Android version detected. This browser hides the exact GPU, so choose it below or try Chrome."
+      : "This browser hides these details. Choose them below or try Chrome.";
+    render();
+  }
+
+  const SAVE_ERRORS = {
+    declined: "Not saved. Select the button to try again.",
+    rate_limited: "A save is already open, or there were too many tries. Wait a moment, then try again.",
+    host_unavailable: "This app can't save files. Open the page in a browser instead.",
+  };
+  $("save").addEventListener("click", async () => {
+    const d = device();
+    let message;
+    try {
+      const data = R.buildPack(packText, R.recommend(d));
+      const gpuName = d.gpu.kind === "adreno" ? `adreno-${d.gpu.model}` : "other-gpu";
+      saving = true; $("save").disabled = true;
+      const { status } = await downloads.save({ filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}.json`, data });
+      message = (status === "started" ? "Download started." : "Saved.") +
+        " Export a backup in Obtainium, then import this file under Import/export.";
+    } catch (e) {
+      message = SAVE_ERRORS[e?.code] || "The pack couldn't be saved. Reload the page and try again, or use the manual setup under each app.";
+    }
+    saving = false;
+    renderSave();
+    $("save-status").textContent = message;
+  });
+
+  $("gpu").value = EXAMPLE.gpu;
+  $("android").value = EXAMPLE.android;
+  render();
+  detect();
+
+  fetch("pack.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then((t) => { packText = t; renderSave(); })
+    .catch(() => { $("save").disabled = true; $("save-status").textContent = "The pack didn't load. Reload the page to save it."; });
+  // On a normal website the browser downloads the file. Inside claude.ai, page
+  // downloads are blocked, so that view has to use its own save feature.
+  const browserDownloads = {
+    async save({ filename, data }) {
+      const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return { status: "started" };
+    },
+  };
+  (async () => {
+    if (!window.claude?.use) downloads = browserDownloads;
+    else try { downloads = (await window.claude.use("downloads")) || null; } catch { downloads = null; }
+    downloadsReady = true;
+    renderSave();
+  })();
+})();
+</script>
+</body>
+</html>

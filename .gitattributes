@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep the pack byte for byte.
+pack.json -text

@@ -1,0 +1,6 @@
+# Saved and exported packs. The page uses pack.json.
+obtainium-emulation-pack-*.json
+obtainium-export-*.json
+
+# Local tool settings
+.claude/
