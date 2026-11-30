@@ -1,3 +1,4 @@
 * text=auto eol=lf
-# Keep the pack byte for byte.
+# Keep the packs byte for byte.
 pack.json -text
+dual.json -text

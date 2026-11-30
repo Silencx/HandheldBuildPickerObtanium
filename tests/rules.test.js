@@ -5,7 +5,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const R = require("../rules.js");
 
-const raw = fs.readFileSync(path.join(__dirname, "..", "pack.json"), "utf8");
+const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+const raw = read("pack.json");
+const dualRaw = read("dual.json");
 const adreno = (model) => ({ kind: "adreno", model });
 const mali = { kind: "other", name: "Mali-G715" };
 const picks = (gpu, android) => Object.fromEntries(R.recommend({ gpu, android }).map((r) => [r.app, r]));
@@ -106,4 +108,59 @@ test("the update check option changes only its own setting", () => {
   assert.equal(R.buildPack(alreadyOff, [], { checkAll: true }), alreadyOff);
   assert.throws(() => R.buildPack(raw.replace(on + ",", ""), [], { checkAll: true }), /exactly once/);
   assert.throws(() => R.buildPack(raw.replace(on, on + "," + on), [], { checkAll: true }), /exactly once/);
+});
+
+test("recognizes only the listed dual-screen models", () => {
+  for (const model of ["AYN Thor", " ayn thor ", "Retroid Pocket Duo", "Retroid Pocket Duo Lite", "AYANEO Pocket DS"]) {
+    assert.equal(R.isDualModel(model), true, model);
+  }
+  for (const model of ["", null, undefined, "Odin2", "Retroid Pocket 5", "AYANEO Pocket S", "Pixel 9", "AYN Thor Case"]) {
+    assert.equal(R.isDualModel(model), false, String(model));
+  }
+});
+
+test("dual-screen packs keep every single-screen app and add the dual-screen ones", () => {
+  const base = JSON.parse(raw).apps;
+  const dual = JSON.parse(dualRaw).apps;
+  const dualById = new Map(dual.map((a) => [a.id, a]));
+  const shared = base.filter((a) => dualById.has(a.id)).map((a) => a.id).sort();
+  assert.deepEqual(shared, ["com.ctrnative", "dev.twilitrealm.dusk", "info.cemu.cemu"]);
+  assert.equal(dualById.size, dual.length);
+
+  const settings = raw.slice(raw.lastIndexOf(',"settings":'));
+  for (const [gpu, android] of [[adreno(740), 13], [adreno(830), 15], [adreno(650), 10], [mali, 14]]) {
+    const recs = R.recommend({ gpu, android });
+    const single = JSON.parse(R.buildPack(raw, recs)).apps;
+    const text = R.buildPack(raw, recs, { dual: dualRaw });
+    const both = new Map(JSON.parse(text).apps.map((a) => [a.id, a]));
+    assert.ok(text.endsWith(settings));
+    assert.equal(JSON.parse(text).apps.length, both.size); // no repeated IDs
+    assert.equal(both.size, single.length + dual.length - shared.length);
+    for (const app of single) assert.deepEqual(both.get(app.id), dualById.get(app.id) || app);
+    for (const app of dual) assert.deepEqual(both.get(app.id), app);
+  }
+});
+
+test("single-screen packs leave out the apps that need two screens", () => {
+  const single = new Map(JSON.parse(R.buildPack(raw, [])).apps.map((a) => [a.id, a]));
+  for (const id of ["com.khumam.gbaduo", "xyz.blacksheep.mjolnir", "com.esde.companion", "jr.brian.home"]) {
+    assert.ok(!single.has(id), id);
+  }
+  assert.equal(single.get("info.cemu.cemu").url, "https://github.com/SSimco/Cemu");
+  assert.equal(single.get("dev.twilitrealm.dusk").url, "https://github.com/TwilitRealm/dusklight");
+});
+
+test("every app has the details Obtainium needs", () => {
+  const categories = JSON.parse(JSON.parse(raw).settings.categories);
+  for (const app of [...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps]) {
+    // Numbers are temporary IDs, which Obtainium replaces. Other apps must have
+    // the ID in their APK, or Obtainium stops the install.
+    const temporary = /^\d+$/.test(app.id) && !app.categories.includes("Game Ports");
+    if (!temporary) assert.match(app.id, /^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/);
+    assert.match(app.url, /^https:\/\//, app.id);
+    assert.ok(app.categories.every((c) => c in categories), app.id);
+    const settings = JSON.parse(app.additionalSettings);
+    assert.doesNotThrow(() => new RegExp(settings.apkFilterRegEx || ""), app.id);
+    assert.ok(!settings["github-creds"], app.id); // never publish a token
+  }
 });

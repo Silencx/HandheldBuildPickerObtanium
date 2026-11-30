@@ -70,6 +70,18 @@
     return null;
   }
 
+  // Android model names for devices with two built-in screens. Chrome should
+  // report the same names, but this has not been tested on a device. Sources:
+  // Thor and Pocket Duo: https://github.com/stormpanda/megingiard (KnownDeviceProfiles.kt)
+  // Pocket DS: https://browser.geekbench.com/v6/cpu/15726678
+  const DUAL_MODELS = new Set([
+    "ayn thor", "ayn thor 2", "retroid pocket duo", "retroid pocket duo lite", "ayaneo pocket ds",
+  ]);
+
+  // Browsers on Android can't count a device's screens, so this goes by model.
+  // false means the model isn't on the list, not that it has one screen.
+  const isDualModel = (model) => DUAL_MODELS.has(String(model || "").trim().toLowerCase());
+
   // Chrome freezes the version in its user agent at "Android 10; K",
   // so that value says nothing about the real version.
   function androidFromUserAgent(ua) {
@@ -88,14 +100,14 @@
   const apkFilter = (regex, invert) => ({ apkFilterRegEx: regex, invertAPKFilter: !!invert });
 
   function citron(gpu, android) {
-    const r = { id: "org.citron.citron_emu", app: "Citron Neo", source: SOURCES.citron };
+    const r = { id: "org.citron.citron_emu", app: "Citron Neo", plays: "Nintendo Switch", source: SOURCES.citron };
     if (android < 11) {
       return { ...r, build: "Not supported", status: "skip", remove: true,
         why: "Citron needs Android 11 or newer." };
     }
     if (gpu.kind === "adreno" && gpu.model === 830) {
       return { ...r, build: "8 Elite", status: "match", settings: apkFilter(CITRON_ELITE, false),
-        why: "Adreno 830 is the Snapdragon 8 Elite's GPU. This build works around problems with Qualcomm's own driver." };
+        why: "Adreno 830 is the Snapdragon 8 Elite's GPU. This build works around problems with Qualcomm's own graphics driver." };
     }
     const standard = { ...r, build: "Standard", settings: apkFilter(CITRON_ELITE, true) };
     if (gpu.kind === "adreno" && gpu.model >= 800) {
@@ -107,7 +119,7 @@
   }
 
   function eden(gpu) {
-    const r = { id: "dev.eden.eden_emulator", app: "Eden", source: SOURCES.eden };
+    const r = { id: "dev.eden.eden_emulator", app: "Eden", plays: "Nintendo Switch", source: SOURCES.eden };
     if (gpu.kind === "adreno" && gpu.model < 700) {
       return { ...r, build: "Legacy", status: "match",
         settings: { customLinkFilterRegex: "Eden-Android-.*-legacy\\.apk$" },
@@ -124,14 +136,14 @@
   }
 
   function armsx(gpu, android, opts) {
-    const r = { id: opts.id, app: opts.app, source: opts.source };
+    const r = { id: opts.id, app: opts.app, plays: opts.plays, source: opts.source };
     if (android < opts.minAndroid) {
       return { ...r, build: "Not supported", status: "skip", remove: true,
         why: `${opts.app} needs Android ${opts.minAndroid} or newer.` };
     }
     if (cpuInfo(gpu).fast && android >= 11) {
       const t = tier(android);
-      return { ...r, build: `Android ${t.slice(1)}+ (${t})`, status: "match", settings: apkFilter(`-${t}-`, false),
+      return { ...r, build: `Android ${t.slice(1)}+`, status: "match", settings: apkFilter(`-${t}-`, false),
         why: "Your chip can run the faster builds, and this is the highest one your Android version supports." };
     }
     const legacy = { ...r, build: "Legacy", settings: apkFilter("-legacy-", false) };
@@ -144,7 +156,7 @@
   }
 
   function turnip(gpu) {
-    const r = { id: "xyz.aethersx2.tturnip", app: "NetherSX2-Turnip", source: SOURCES.turnip };
+    const r = { id: "xyz.aethersx2.tturnip", app: "NetherSX2-Turnip", plays: "PlayStation 2", source: SOURCES.turnip };
     if (gpu.kind !== "adreno") {
       return { ...r, build: "Use NetherSX2 instead", status: "skip", remove: true,
         why: "NetherSX2-Turnip works only with Qualcomm Adreno GPUs. NetherSX2 is already in the pack." };
@@ -154,10 +166,10 @@
         why: "The oldest GPU its developer lists is Adreno 610. NetherSX2 is already in the pack." };
     }
     const known = !!CHIPS[gpu.model] && gpu.model < 845;
-    return { ...r, build: "Regular (4248)", status: known ? "match" : "check",
+    return { ...r, build: "Regular", status: known ? "match" : "check",
       why: known
-        ? "It includes Turnip drivers and picks one for your Adreno GPU."
-        : "It includes Turnip drivers, but its developer doesn't list this GPU. If games don't start, use NetherSX2." };
+        ? "This build (4248) includes Turnip graphics drivers and picks one for your Adreno GPU."
+        : "This build (4248) includes Turnip graphics drivers, but its developer doesn't list this GPU. If games don't start, use NetherSX2." };
   }
 
   // device: { gpu: {kind, model|name} | null, android: number | null }
@@ -167,8 +179,8 @@
     return [
       citron(gpu, android),
       eden(gpu),
-      armsx(gpu, android, { id: "com.armsx2", app: "ARMSX2", minAndroid: 8, source: SOURCES.armsx2 }),
-      armsx(gpu, android, { id: "com.armsx3", app: "ARMSX3", minAndroid: 11, source: SOURCES.armsx3,
+      armsx(gpu, android, { id: "com.armsx2", app: "ARMSX2", plays: "PlayStation 2", minAndroid: 8, source: SOURCES.armsx2 }),
+      armsx(gpu, android, { id: "com.armsx3", app: "ARMSX3", plays: "PlayStation 3", minAndroid: 11, source: SOURCES.armsx3,
         extra: "Even Legacy may not start on this chip." }),
       turnip(gpu),
     ];
@@ -182,17 +194,30 @@
     return settings.replace(setting, '"onlyCheckInstalledOrTrackOnlyApps":false');
   }
 
+  // Adds the dual-screen apps. Obtainium keeps one app per ID, so a dual-screen
+  // app takes the place of one with the same ID. All other apps stay.
+  function addDual(apps, dualRaw) {
+    const dual = new Map(JSON.parse(dualRaw).apps.map((a) => [a.id, a]));
+    const merged = apps.map((a) => {
+      const replacement = dual.get(a.id);
+      dual.delete(a.id);
+      return replacement || a;
+    });
+    return [...merged, ...dual.values()];
+  }
+
   // Parses only the apps. The settings stay as text: parsing them in JavaScript
   // would turn 8.0 into 8, and Obtainium would store the wrong type.
   // options.checkAll: include apps that aren't installed in update checks.
-  function buildPack(raw, recs, { checkAll = false } = {}) {
+  // options.dual: the text of dual.json, to make a dual-screen pack.
+  function buildPack(raw, recs, { checkAll = false, dual = null } = {}) {
     const cut = raw.lastIndexOf(',"settings":');
     if (!raw.startsWith('{"apps":[') || cut < 0) throw new Error("Unexpected pack format");
     const settings = raw.slice(cut);
     const { apps } = JSON.parse(raw.slice(0, cut) + "}");
     const out = [];
     const byId = new Map(recs.map((r) => [r.id, r]));
-    for (const app of apps) {
+    for (const app of dual ? addDual(apps, dual) : apps) {
       const rec = byId.get(app.id);
       byId.delete(app.id);
       if (rec && rec.remove) continue;
@@ -206,7 +231,7 @@
     return '{"apps":' + JSON.stringify(out) + (checkAll ? checkAllApps(settings) : settings);
   }
 
-  const api = { CHIPS, FAST_CPU, CITRON_ELITE, parseRenderer, androidFromUserAgent, cpuInfo, recommend, buildPack };
+  const api = { CHIPS, FAST_CPU, CITRON_ELITE, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo, recommend, buildPack };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PackRules = api;
 })(typeof self !== "undefined" ? self : this);

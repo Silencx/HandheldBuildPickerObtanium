@@ -1,0 +1,384 @@
+"""Checks the packs and the lists they come from, then reports what changed.
+
+    python tools/check_lists.py            compare with sources.json
+    python tools/check_lists.py --accept   save the current results there
+
+It never changes the packs. For each GitHub app, it picks a release much as
+Obtainium does, then reads the APK's package ID and signing key with range
+requests, so it doesn't download whole APKs. It doesn't check apps from other
+sources. With GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads
+GitHub's web pages.
+"""
+import hashlib
+import html
+import json
+import os
+import re
+import struct
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SAVED = ROOT / "sources.json"
+TOKEN = os.environ.get("GITHUB_TOKEN")
+AGENT = {"User-Agent": "Mozilla/5.0 (compatible; release-check)"}
+MAX_PART = 24_000_000  # the most to read from an APK at once
+MAX_RELEASES = 10
+RETRY_AFTER = 15  # seconds
+MAX_APKS = 12  # some releases have a separate APK for each package ID
+
+LISTS = {
+    "Obtainium Emulation Pack": "https://raw.githubusercontent.com/RJNY/Obtainium-Emulation-Pack/HEAD/src/applications.json",
+    "Obtainium Recomp Decomp": "https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp/raw/branch/main/README.md",
+    "Dual-Screen Games": "https://raw.githubusercontent.com/codm2000/Dual-Screen-Games/HEAD/README.md",
+}
+
+
+class Problem(Exception):
+    """Something to report about an app, rather than a failed check."""
+
+
+class SameHost(urllib.request.HTTPRedirectHandler):
+    """Stops a redirect from sending the token to another site."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl)[:2] != urllib.parse.urlsplit(req.full_url)[:2]:
+            raise urllib.error.URLError("redirected to another site")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+API = urllib.request.build_opener(SameHost)
+
+
+def fetch(url, headers=None, opener=None, limit=8_000_000):
+    """Returns (final URL, response headers, body). Retries temporary failures."""
+    send = opener.open if opener else urllib.request.urlopen
+    for attempt in range(3):
+        try:
+            with send(urllib.request.Request(url, headers={**AGENT, **(headers or {})}), timeout=60) as r:
+                return r.geturl(), r.headers, r.read(limit)
+        except urllib.error.HTTPError as e:
+            if attempt == 2 or e.code not in (429, 500, 502, 503, 504):
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        time.sleep(5 * (attempt + 1))
+
+
+# --- GitHub ---
+
+def api(path):
+    headers = {"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json"}
+    return json.loads(fetch(f"https://api.github.com/{path}", headers, API)[2])
+
+
+def repo_from_api(repo):
+    info = api(f"repos/{repo}")
+    found = sorted(api(f"repos/{info['full_name']}/releases?per_page=30"),
+                   key=lambda r: r["published_at"] or "", reverse=True)
+    releases = [{
+        "title": r["name"] or r["tag_name"], "pre": r["prerelease"],
+        "assets": lambda r=r: [(a["name"], a["browser_download_url"]) for a in r["assets"]],
+    } for r in found if not r["draft"]]
+    return info["full_name"], info["archived"], releases
+
+
+def repo_from_web(repo):
+    final, _, body = fetch(f"https://github.com/{repo}")
+    name = "/".join(urllib.parse.urlsplit(final).path.split("/")[1:3])
+    archived = b"This repository was archived" in body
+    page = fetch(f"https://github.com/{name}/releases")[2].decode("utf-8", "replace")
+
+    def assets(tag):
+        url = f"https://github.com/{name}/releases/expanded_assets/{urllib.parse.quote(tag, safe='')}"
+        text = fetch(url)[2].decode("utf-8", "replace")
+        links = dict.fromkeys(re.findall(r'href="(/[^"]+/releases/download/[^"]+)"', text))
+        return [(urllib.parse.unquote(html.unescape(x)).split("/")[-1], "https://github.com" + html.unescape(x))
+                for x in links]
+
+    releases = []
+    for part in page.split("<section")[1:]:
+        tag = re.search(r'/releases/tag/([^"?#]+)"[^>]*>([^<]*)', part)
+        if tag:
+            name_ = urllib.parse.unquote(html.unescape(tag[1]))
+            releases.append({
+                "title": html.unescape(tag[2]).strip() or name_,
+                "pre": bool(re.search(r">\s*Pre-release\s*<", part)),
+                "assets": lambda t=name_: assets(t),
+            })
+    return name, archived, releases
+
+
+def pick_apks(releases, settings):
+    """Finds the APKs Obtainium would offer. Returns their download links."""
+    title = settings.get("filterReleaseTitlesByRegEx")
+    names = settings.get("apkFilterRegEx")
+    usable = [r for r in releases
+              if (settings.get("includePrereleases") or not r["pre"]) and (not title or re.search(title, r["title"]))]
+    if not usable:
+        raise Problem("no suitable release")
+    if settings.get("trackOnly"):
+        return []
+    for release in usable[:MAX_RELEASES if settings.get("fallbackToOlderReleases") else 1]:
+        found = release["assets"]()
+        apks = [a for a in found if a[0].lower().endswith(".apk")]
+        if names:
+            apks = [a for a in apks if bool(re.search(names, a[0])) != bool(settings.get("invertAPKFilter"))]
+        if len(apks) > 1 and settings.get("autoApkFilterByArch"):
+            apks = [a for a in apks if re.search(r"arm64|aarch64", a[0], re.I)] or apks
+        if apks:
+            return [link for _, link in apks]
+        if settings.get("includeZips") and any(a[0].lower().endswith(".zip") for a in found):
+            return []  # the APK is inside a ZIP, so it can't be checked here
+    raise Problem("no matching APK")
+
+
+# --- APK files ---
+
+class RemoteApk:
+    def __init__(self, url):
+        self.url, headers, _ = fetch(url, {"Range": "bytes=0-0"}, limit=1)
+        size = re.fullmatch(r"bytes 0-0/(\d+)", headers.get("Content-Range") or "")
+        if not size:
+            raise ValueError("the server doesn't support range requests")
+        self.size = int(size[1])
+
+    def read(self, start, length):
+        if not 0 < length <= MAX_PART or start < 0 or start + length > self.size:
+            raise ValueError("unexpected APK layout")
+        data = fetch(self.url, {"Range": f"bytes={start}-{start + length - 1}"}, limit=length)[2]
+        if len(data) != length:
+            raise ValueError("incomplete download")
+        return data
+
+    def directory(self):
+        """Returns where the ZIP directory starts and the manifest's entry."""
+        tail_size = min(self.size, 65_557)
+        tail = self.read(self.size - tail_size, tail_size)
+        end = tail.rfind(b"PK\x05\x06")
+        if end < 0:
+            raise ValueError("not a ZIP file")
+        size, offset = struct.unpack("<II", tail[end + 12:end + 20])
+        data, p = self.read(offset, size), 0
+        while data[p:p + 4] == b"PK\x01\x02":
+            method, = struct.unpack("<H", data[p + 10:p + 12])
+            packed, _, name, extra, comment = struct.unpack("<IIHHH", data[p + 20:p + 34])
+            if data[p + 46:p + 46 + name] == b"AndroidManifest.xml":
+                return offset, (method, packed, struct.unpack("<I", data[p + 42:p + 46])[0])
+            p += 46 + name + extra + comment
+        raise ValueError("no Android manifest")
+
+    def manifest(self, entry):
+        method, packed, local = entry
+        name, extra = struct.unpack("<HH", self.read(local, 30)[26:30])
+        raw = self.read(local + 30 + name + extra, packed)
+        return raw if method == 0 else zlib.decompressobj(-15).decompress(raw, MAX_PART)
+
+    def keys(self, directory):
+        """Returns the SHA-256 of each certificate in the v2 and v3 signatures."""
+        foot = self.read(directory - 24, 24)
+        if foot[8:] != b"APK Sig Block 42":
+            return []
+        size, = struct.unpack("<Q", foot[:8])
+        block, found, p = self.read(directory - size, size - 24), set(), 0
+        while p + 12 <= len(block):
+            length, kind = struct.unpack("<QI", block[p:p + 12])
+            if kind in (0x7109871A, 0xF05368C0, 0x1B93AD61):
+                signers, at = sized(block[p + 12:p + 8 + length])[0], 0
+                while at + 4 <= len(signers):
+                    signer, at = sized(signers, at)
+                    signed = sized(signer)[0]
+                    certs, c = sized(signed, sized(signed)[1])[0], 0
+                    while c + 4 <= len(certs):
+                        cert, c = sized(certs, c)
+                        found.add(hashlib.sha256(cert).hexdigest())
+            p += 8 + length
+        return sorted(found)
+
+
+def sized(data, at=0):
+    """Reads a block that starts with its length. Returns it and the next position."""
+    length, = struct.unpack("<I", data[at:at + 4])
+    return data[at + 4:at + 4 + length], at + 4 + length
+
+
+def package_id(data):
+    """Reads the package ID from a binary Android manifest."""
+    strings, p = [], 8
+    while p + 8 <= len(data):
+        kind, head, size = struct.unpack("<HHI", data[p:p + 8])
+        if size < 8:
+            break
+        if kind == 0x0001:  # string pool
+            count, _, flags, start, _ = struct.unpack("<IIIII", data[p + 8:p + 28])
+            for offset in struct.unpack(f"<{count}I", data[p + head:p + head + 4 * count]):
+                q = p + start + offset
+                if flags & 0x100:  # UTF-8: character count, then byte count
+                    q += 2 if data[q] & 0x80 else 1
+                    length = data[q]
+                    if length & 0x80:
+                        q += 1
+                        length = (length & 0x7F) << 8 | data[q]
+                    strings.append(data[q + 1:q + 1 + length].decode("utf-8", "replace"))
+                else:
+                    length, = struct.unpack("<H", data[q:q + 2])
+                    q += 2
+                    if length & 0x8000:
+                        length = (length & 0x7FFF) << 16 | struct.unpack("<H", data[q:q + 2])[0]
+                        q += 2
+                    strings.append(data[q:q + 2 * length].decode("utf-16-le", "replace"))
+        elif kind == 0x0102:  # start tag
+            _, name, start, step, count = struct.unpack("<IIHHH", data[p + 16:p + 30])
+            if strings[name] == "manifest":
+                for i in range(count):
+                    q = p + 16 + start + i * step
+                    attribute, value = struct.unpack("<II", data[q + 4:q + 12])
+                    if strings[attribute] == "package":
+                        return strings[value]
+        p += size
+    raise ValueError("no package ID")
+
+
+# --- Checks ---
+
+def check_app(app):
+    """Returns (what was found, problem or None). Checks again before reporting
+    a problem, because GitHub sometimes returns an incomplete page."""
+    found, problem = check_once(app)
+    if problem:
+        time.sleep(RETRY_AFTER)
+        found, problem = check_once(app)
+    return found, problem
+
+
+def check_once(app):
+    settings = json.loads(app["additionalSettings"])
+    repo = "/".join(urllib.parse.urlsplit(app["url"]).path.strip("/").split("/")[:2])
+    found = {"repo": repo}
+    try:
+        name, archived, releases = (repo_from_api if TOKEN else repo_from_web)(repo)
+        if name.lower() != repo.lower():
+            found["moved"] = name
+        if archived:
+            found["archived"] = True
+        links, others = pick_apks(releases, settings), set()
+        for link in links[:MAX_APKS]:
+            apk = RemoteApk(link)
+            directory, entry = apk.directory()
+            actual = package_id(apk.manifest(entry))
+            if actual == app["id"]:
+                found["keys"] = apk.keys(directory)
+                break
+            others.add(actual)
+        else:
+            if links:
+                raise Problem("no APK has this package ID. Found: " + ", ".join(sorted(others)))
+    except Problem as e:
+        return found, str(e)
+    except urllib.error.HTTPError as e:
+        return found, "not found (HTTP 404)" if e.code == 404 else f"couldn't be checked: HTTP {e.code}"
+    except Exception as e:  # one unusual app shouldn't stop the rest
+        return found, f"couldn't be checked: {type(e).__name__}: {e}"
+    return found, None
+
+
+def read_list(name, text):
+    """Returns each list entry and a value that changes when its setup does."""
+    if name == "Obtainium Emulation Pack":
+        return {
+            f"{a['id']} {a['url']}": hashlib.sha256(json.dumps(a, sort_keys=True).encode()).hexdigest()[:16]
+            for a in json.loads(text)["apps"]
+        }
+    rows = "\n".join(line for line in text.splitlines() if line.lstrip().startswith("|"))
+    links = re.findall(r"\]\((https://[^\s)]+)\)", rows)
+    # GitHub links are shortened to the repo, so a new release doesn't count as a change.
+    short = (re.sub(r"^(https://github\.com/[^/]+/[^/?#]+).*", r"\1", x) for x in links)
+    return {x: "" for x in short if not re.search(r"\.(png|jpe?g|gif|webp|svg)($|\?)|user-attachments|img\.shields|apps\.obtainium", x)}
+
+
+def compare_app(label, before, now, problem):
+    if problem:
+        return [f"{label}: {problem}"]
+    if before is None:
+        return [f"{label}: not in sources.json yet"]
+    out = []
+    if now.get("moved") != before.get("moved") and now.get("moved"):
+        out.append(f"{label}: the repo moved to {now['moved']}")
+    if now.get("archived") and not before.get("archived"):
+        out.append(f"{label}: the repo is archived")
+    if now["repo"] == before["repo"] and now.get("keys") != before.get("keys"):
+        out.append(f"{label}: the signing key changed, so Android may not install this version over an older one. "
+                   "Uninstalling the old version can delete saves")
+    elif now["repo"] != before["repo"]:
+        out.append(f"{label}: the pack now uses {now['repo']}")
+    return out
+
+
+def compare_list(name, before, now):
+    out = [f"{name}: new entry {x}" for x in sorted(now.keys() - before.keys())]
+    out += [f"{name}: removed entry {x}" for x in sorted(before.keys() - now.keys())]
+    return out + [f"{name}: changed entry {x}" for x in sorted(now.keys() & before.keys()) if now[x] != before[x]]
+
+
+def plain(text):
+    """Makes text from other sites safe to show in a Markdown report."""
+    return re.sub(r"[^\w .,:;/@'()+=?%#&~!-]", "?", text)[:300]
+
+
+def main():
+    accept = "--accept" in sys.argv[1:]
+    saved = json.loads(SAVED.read_text("utf-8")) if SAVED.exists() else {"apps": {}, "lists": {}}
+    apps = {}
+    for file in ("pack.json", "dual.json"):
+        for app in json.loads((ROOT / file).read_text("utf-8"))["apps"]:
+            if app.get("overrideSource") == "GitHub":
+                apps[f"{file}: {app['id']}"] = app
+
+    notes, new = [], {"checked": date.today().isoformat(), "apps": {}, "lists": {}}
+    with ThreadPoolExecutor(4) as pool:
+        for (key, app), (now, problem) in zip(apps.items(), pool.map(check_app, apps.values())):
+            before = saved["apps"].get(key)
+            notes += compare_app(f"{app['name']} ({key})", before, now, problem)
+            if not problem:
+                new["apps"][key] = now
+            elif before:
+                new["apps"][key] = before
+
+    for name, url in LISTS.items():
+        before = saved["lists"].get(name, {})
+        try:
+            now = read_list(name, fetch(url)[2].decode("utf-8"))
+            if not now:
+                raise ValueError("no entries found")
+        except Exception as e:  # report it, then check the other lists
+            notes.append(f"{name}: couldn't be checked: {type(e).__name__}: {e}")
+            now = before
+        else:
+            notes += compare_list(name, before, now)
+        new["lists"][name] = now
+
+    lines = [f"Checked {len(apps)} GitHub apps and {len(LISTS)} lists.", ""]
+    lines += [f"- {plain(n)}" for n in notes] or ["Nothing has changed."]
+    report = "\n".join(lines) + "\n"
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("# Pack check\n\n" + report)
+    if accept:
+        SAVED.write_text(json.dumps(new, indent=1, ensure_ascii=False, sort_keys=True) + "\n", "utf-8", newline="\n")
+        print("Saved these results to sources.json. Apps with problems weren't updated.")
+        return 0
+    return 1 if notes else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,994 @@
+{
+ "apps": {
+  "dual.json: app.wayfinder": {
+   "keys": [
+    "21d1272b5116449056206037600171702c6d4ad5897cf4e9be192a4cd1a2913b"
+   ],
+   "repo": "Thor-Wayfinder/thor-wayfinder"
+  },
+  "dual.json: com.andreyvelsk.skyrimwebmonitor": {
+   "keys": [
+    "5e89312505e2a3e924fb9ea225c91c8731d531c48676e168fbab0d4efb6216c6"
+   ],
+   "repo": "andreyvelsk/SkyrimWebMonitor"
+  },
+  "dual.json: com.balatro.dualscreen": {
+   "keys": [
+    "35b47e66449a600afb5c68888509e3dca5654aa7b18ac21d4729858ceda5702f"
+   ],
+   "repo": "rosbean/balatro-dualscreen"
+  },
+  "dual.json: com.ctrnative": {
+   "keys": [
+    "74f8608677ca9924cd42820966f52e805faba3cf8a37adb72605660388a40963"
+   ],
+   "repo": "igawa6/ctr-native-android"
+  },
+  "dual.json: com.cylonid.nativealpha": {
+   "keys": [
+    "d3637d88c77af7475f205d7e5008faf89e92ef74ca0500e3c556027e55c1ffbb"
+   ],
+   "repo": "cylonid/NativeAlphaForAndroid"
+  },
+  "dual.json: com.darkaxt.dualdex": {
+   "keys": [
+    "c5a02cecb47cda41b618817ea684cbb6ccfdcc17a3e7d8243448175c8e3b2fba"
+   ],
+   "repo": "Darkaxt/DualScreenDex"
+  },
+  "dual.json: com.digitaladventure.dw2003": {
+   "keys": [
+    "1369f274d3d1ce4ede8f70718c85231f020db18e2290a25430e1d23781e620af"
+   ],
+   "repo": "rsigristc/DW3-DS-Android"
+  },
+  "dual.json: com.ds2recomp.android": {
+   "keys": [
+    "9c248bde45800b4d043cc93b3836628a1436e34ed072fddb4b43a8f693866d42"
+   ],
+   "repo": "Lazaer-YZY/ds2-sotfs-recomp"
+  },
+  "dual.json: com.ducvd89.bloodborne": {
+   "keys": [
+    "ea85ac8ebf1b7ef99487473453a296de3dd567dc180d1413840b9fe81d0b5b0c"
+   ],
+   "repo": "ducvd89/Bloodborne-Android"
+  },
+  "dual.json: com.esde.companion": {
+   "keys": [
+    "41408bd8eaebfafd54b323e62f19f3e84fb665f46bda4fd01d5ad01d1033806f"
+   ],
+   "repo": "RobZombie9043/es-de-companion"
+  },
+  "dual.json: com.exojosh.minecraftsecondscreen": {
+   "keys": [
+    "8dda07429762a9d7f24ce7fbdecb6eec7b7e9cdb842b13c8880ef04a63e858b3"
+   ],
+   "repo": "exojosh/AynThorSecondScreen"
+  },
+  "dual.json: com.ff7recomp": {
+   "keys": [
+    "4fc01809121baf25f58c8f5e7a47c480c4f86c1ea0666e37c7411913404d1d7c"
+   ],
+   "repo": "bhuiyah/ff7-recomp-android"
+  },
+  "dual.json: com.ff8recomp": {
+   "keys": [
+    "4fc01809121baf25f58c8f5e7a47c480c4f86c1ea0666e37c7411913404d1d7c"
+   ],
+   "repo": "bhuiyah/ff8-recomp-android"
+  },
+  "dual.json: com.ff9recomp": {
+   "keys": [
+    "4fc01809121baf25f58c8f5e7a47c480c4f86c1ea0666e37c7411913404d1d7c"
+   ],
+   "repo": "bhuiyah/ff9-recomp-android"
+  },
+  "dual.json: com.jakobkhansen.silksong": {
+   "keys": [
+    "16a868feab39d98c298253a2845ea0ba34b6cef2224ec405a7d4649482b2dd9e"
+   ],
+   "repo": "jakobkhansen/SilksongAndroid"
+  },
+  "dual.json: com.kalenjohnson.chronoduo": {
+   "keys": [
+    "72ccf81e133b257665116054eb129051539c82c7d8dd94300ed674f8a5421b78"
+   ],
+   "repo": "kalenjohnson/chrono-duo"
+  },
+  "dual.json: com.khumam.gbaduo": {
+   "keys": [
+    "2e0699b2ed8e90312cc8da369b34679c9f14ecc73374a2a43efc4d0a4da56d3b"
+   ],
+   "repo": "khumam/gba-duo"
+  },
+  "dual.json: com.mastercook777.heimdall": {
+   "keys": [
+    "7b779e4a082ddbc00ff47706b3b3a9e91b2594e33ea39dfe1376e1dba538f458"
+   ],
+   "repo": "mastercook777/Heimdall-AYN-Thor-Assistant"
+  },
+  "dual.json: com.metroidarch.app.aarch64": {
+   "keys": [
+    "3ee9faa59ed23aac0a7290f6c2a25d0e0dd1e4e7d12b217d4154e114b24e570d"
+   ],
+   "repo": "Raekwon1603/RetroArch"
+  },
+  "dual.json: com.pocketwormhole.thordeck13": {
+   "keys": [
+    "dbab327be6f7035b77fdcb5d71c9e97a275394a47e347b0ce7a3d5e119fa11dc"
+   ],
+   "repo": "mrmushrooms11/FTLDS"
+  },
+  "dual.json: com.pokeemerald.dualscreen": {
+   "keys": [
+    "e983e2e9e0f7707a542b38738bcca19a8c9c1607e8b9a8536423684520689f72"
+   ],
+   "repo": "Goldoire/pokeemerald-dualscreen"
+  },
+  "dual.json: com.ptport.app": {
+   "keys": [
+    "c9328f0535ce9c629943e34066fc4adeaba4d9ec88fecd3a7edc0e521f74fea6"
+   ],
+   "repo": "StoneColdOS/pt-pc"
+  },
+  "dual.json: com.stormpanda.megingiard": {
+   "keys": [
+    "72bbb41af837552a6de0f302b23e112d65e6f403c8328449780db7300e9b9c05"
+   ],
+   "repo": "stormpanda/megingiard"
+  },
+  "dual.json: com.terraduo.companion": {
+   "keys": [
+    "2f3352d239ba99cabdec98afe4c3058780f39ec7a3e8a3ca1cfe768aea6bee3b"
+   ],
+   "repo": "Skifchara/terraria-dualscreen-companion"
+  },
+  "dual.json: com.thor.mph": {
+   "keys": [
+    "378727f6ce3992427be080553d96867598551e97908c578b236dc1dbabdce787"
+   ],
+   "repo": "aabrole/HuntersRecomp"
+  },
+  "dual.json: com.totkol.game": {
+   "keys": [
+    "23abc3860722da3a4ed861a75019f031eb8fc365ae16973c9fa0ad837444f3ac"
+   ],
+   "repo": "lucdubois/KnightOfLodisRecomp"
+  },
+  "dual.json: de.harmssi.thord2": {
+   "keys": [
+    "f3b6f1de50f2e357669c072b161177a1315d92d8f048c9f98cb9831bb8bd3f46"
+   ],
+   "repo": "harmssi/thor-d2"
+  },
+  "dual.json: de.harmssi.thorhalflife": {
+   "keys": [
+    "0a3d63eada1600d70f5a09d317637be492b006f16d2b241bd1694b037c6fae97"
+   ],
+   "repo": "harmssi/thor-halflife"
+  },
+  "dual.json: dev.igawa6.edenduo": {
+   "keys": [
+    "91e91c79fa67c0e0a372106e599b49910b2237f194f5285d11b796e49d3bf4d1"
+   ],
+   "repo": "igawa6/eden-duo"
+  },
+  "dual.json: dev.shulkds.client": {
+   "keys": [
+    "05f1e382159a978d449bf84f4484dc025388a7ee71ca4bfff618967fde228d23"
+   ],
+   "repo": "NaiSenshin/ShulkDS"
+  },
+  "dual.json: dev.ttyd.port.eu": {
+   "keys": [
+    "430026d4efe7942effa655e1cbec009929ec50c010bfdd8b493d89c57be448ea"
+   ],
+   "repo": "LLCOOLT/paper-cut"
+  },
+  "dual.json: dev.ttyd.port.jp": {
+   "keys": [
+    "430026d4efe7942effa655e1cbec009929ec50c010bfdd8b493d89c57be448ea"
+   ],
+   "repo": "LLCOOLT/paper-cut"
+  },
+  "dual.json: dev.ttyd.port.us": {
+   "keys": [
+    "430026d4efe7942effa655e1cbec009929ec50c010bfdd8b493d89c57be448ea"
+   ],
+   "repo": "LLCOOLT/paper-cut"
+  },
+  "dual.json: dev.twilitrealm.dusk": {
+   "keys": [
+    "df630e3a06d4e7fa63c4ea7930ec1462c6e21d0333aee90f81d16a3f5129eb2f"
+   ],
+   "repo": "igawa6/dusklight"
+  },
+  "dual.json: dev.zomboidds.companion": {
+   "keys": [
+    "bedb9079e06c8de428545a1fde4f97fd731901f896c335f63eaa7020d644d873"
+   ],
+   "repo": "Space001000/ZomboidDS"
+  },
+  "dual.json: info.cemu.cemu": {
+   "keys": [
+    "1df05531a7f863a0bfbb778ff790b9c266de2c75a795663fa92cc81127d072c1"
+   ],
+   "repo": "sapphirerhodonite/cemu"
+  },
+  "dual.json: io.github.bownz.dk64recomp": {
+   "keys": [
+    "987a87ae03fc5ac09fda969804e2fb380a635a12c2ec4d459dbefc810694b237"
+   ],
+   "repo": "Bownz/Donkey-Kong-64-Recompiled-Android-DS"
+  },
+  "dual.json: io.github.kyannon.gbads": {
+   "keys": [
+    "95241fdd11b567f6d680c4c7678ebbf6463c52a6e3c9505b14c6a7962f046958"
+   ],
+   "repo": "kyannon/gba-ds"
+  },
+  "dual.json: io.github.silentsudin.roadtrip": {
+   "keys": [
+    "12c99fdb1a8003ba20eb86f3028ae3efd03fac64acb905de4edd8af286c66ccd"
+   ],
+   "repo": "silentsudin/RoadTripAdventure-recomp"
+  },
+  "dual.json: io.github.simonbrtrnd.augustusthor": {
+   "keys": [
+    "7d60aef49a7fafea1fcd38c0d21c8a523d9e3cca513a9c14eb0248653671f23d"
+   ],
+   "repo": "simonbrtrnd/augustus-thor"
+  },
+  "dual.json: io.github.sirbilliams.fallout2ce.dualscreen.debug": {
+   "keys": [
+    "dee8ed32ae35757e6217d274fe654d36f1426d0970f6b9abb0fc4438e94b082b"
+   ],
+   "repo": "sirbilliams/Fallout2Ce-Dualscreen-Android"
+  },
+  "dual.json: io.github.tomba2recomp": {
+   "keys": [
+    "425b7745dc429cf8ece5fc6804ccf95cbd7ad8d667d5085a9dfea6fe19a1b8ed"
+   ],
+   "repo": "igawa6/Tomba2RecompDS"
+  },
+  "dual.json: jr.brian.home": {
+   "keys": [
+    "a9a6e4628ff67b218be69f39dd4c7843cdcbd565f76b31f93f0c90f3433d56db"
+   ],
+   "repo": "BrianJr03/Jarngreipr"
+  },
+  "dual.json: jr.brian.thorhud": {
+   "keys": [
+    "df90b90834d0c3996c663ade021e2a7bbb46ffac6d35cd4221100ae38b444396"
+   ],
+   "repo": "BrianJr03/GrandTheftCompanion"
+  },
+  "dual.json: org.corsixth.thor": {
+   "keys": [
+    "85bfd2677d8190c24f4cc93e4c16e3568d3da81a85ed54690fa94fb62d09442e"
+   ],
+   "repo": "mrmushrooms11/themehospitalthor"
+  },
+  "dual.json: org.oracles": {
+   "keys": [
+    "5c5cb9f2c7c2e8e992de44a9be51b19607e4a8212c853528ea0d863f1f3ea48b"
+   ],
+   "repo": "kirby-letsgo/oracles-decomp"
+  },
+  "dual.json: org.oxideshift.corner": {
+   "keys": [
+    "19a9700355cf9171091042f1aa268e5568d664f651f4640214f49272d482e6e8"
+   ],
+   "repo": "Oxide-Shift/FightNight3OGX"
+  },
+  "dual.json: org.wwhdrecomp.wwhd": {
+   "keys": [
+    "7ff6d35e4e45115ee49365ef5b40c0eb83eaf76cc11ce967f2645c504f58b213"
+   ],
+   "repo": "ZeldaWWHDRecomp/ZeldaWWHDRecomp"
+  },
+  "dual.json: prod.daorecompandroid.duo": {
+   "keys": [
+    "68e1dbce482ffa920973d80bab8cc3963bd888a3c9f79b6ba94b849d0092deb8"
+   ],
+   "repo": "mabencs/Dragon-Age-Origins-Recomp-Android-Duo"
+  },
+  "dual.json: xyz.blacksheep.mjolnir": {
+   "keys": [
+    "5df531b2d1551a1c2b137ae584774ec652985256b20c6ad7fe4601c69c59b99e"
+   ],
+   "repo": "blacksheepmvp/mjolnir"
+  },
+  "pack.json: 476086958": {
+   "repo": "StevenMXZ/Adreno-Tools-Drivers"
+  },
+  "pack.json: 767644078": {
+   "repo": "GlazedBelmont/es-de-android-custom-systems"
+  },
+  "pack.json: 904332840": {
+   "repo": "RJNY/Obtainium-Emulation-Pack"
+  },
+  "pack.json: 994078275": {
+   "repo": "MrPurple666/purple-turnip"
+  },
+  "pack.json: aenu.aps3e": {
+   "keys": [
+    "7acaebec9e121cf269d2654a40423463456dd3bde8219a4d1359bf38138690ca"
+   ],
+   "repo": "aenu1/aps3e"
+  },
+  "pack.json: app.gamenative": {
+   "keys": [
+    "3f746fa67737b2dc30cbc99c6ab67560e28bd17d21265e820610d61edf4671c6",
+    "84f18931feba0334b66e5d1fc94a3f396a77f2b384c4a5da90ec76c59cb629de"
+   ],
+   "repo": "utkarshdalal/GameNative"
+  },
+  "pack.json: app.nanostack.pixelguide": {
+   "keys": [
+    "0e629bde1c137ba369bf813eac0ef8dd3ce3f4848d2b50a1ebb80b0227e4c201"
+   ],
+   "repo": "rexmont/Pixel-Guide-Android"
+  },
+  "pack.json: chat.buku.skate3": {
+   "keys": [
+    "d6c68ca9a2ddc1bb387d75063b80aa100e2fe07b9206af9bc64c174fa11ba8cc"
+   ],
+   "repo": "Buku313/Skate3-Mobile"
+  },
+  "pack.json: com.armsx2": {
+   "keys": [
+    "df91c9ce39d3f53c9bab5f2c1e0820e761800c93f1805305b87e87486d244d5a",
+    "f942d6bbcf5c46971fc8ac02c53bb9f7c10ede226834412e8dac38f07c997ff5"
+   ],
+   "repo": "ARMSX2/ARMSX2"
+  },
+  "pack.json: com.armsx3": {
+   "keys": [
+    "f942d6bbcf5c46971fc8ac02c53bb9f7c10ede226834412e8dac38f07c997ff5"
+   ],
+   "repo": "ARMSX2/ARMSX3"
+  },
+  "pack.json: com.aure.banjorecomp": {
+   "keys": [
+    "e49ebdad718b4621a57512c196382922add5617b6fc200ec0e050c75b26fbe60"
+   ],
+   "repo": "AurelioB/BanjoRecomp-Android"
+  },
+  "pack.json: com.aure.clustertune": {
+   "keys": [
+    "d9e2de43900a3a01e0c3c70570fec6a0dcef590f96841782a7e4fa65753d3f77"
+   ],
+   "repo": "AurelioB/ClusterTune"
+  },
+  "pack.json: com.blacklabelhq.sotn": {
+   "keys": [
+    "5f61b21d83730644082e188eb4711aadb87b47e1dea5199db422978e1a7abf83"
+   ],
+   "repo": "sergiomanzur/SymphonyRecomp"
+  },
+  "pack.json: com.c4rlox.simpsons": {
+   "keys": [
+    "3096da2457da542d6f42a236b75ca6e7e02e0a35dd3c54fe08fdd43d818401c8"
+   ],
+   "repo": "Carlox33/The-Simpsons-Hit-and-Run-Android"
+  },
+  "pack.json: com.ctrnative": {
+   "keys": [
+    "b7aebffee316cff627cdbb40f25f64fdebfa9b8de95d43e15bbcf40e0ea2c52c"
+   ],
+   "repo": "Simon358/ctr-native-android"
+  },
+  "pack.json: com.dishii.soh": {
+   "keys": [
+    "92e4da94a3395ffc9fe9f52aa73f8490d7435171c7915fafcc29babdda356629"
+   ],
+   "repo": "Waterdish/Shipwright-Android"
+  },
+  "pack.json: com.dishii.zelda3": {
+   "keys": [
+    "80b6cc221d0c879434fc0a3ece1251c206fa66fdfdfdd305c4df87f00b0c849f"
+   ],
+   "repo": "samyost1/zelda3-android"
+  },
+  "pack.json: com.droiddeck.launcher": {
+   "keys": [
+    "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc",
+    "b241ea7d77822d39b89d3227e06f3ecf62adec6cbfd38ad06196787991b5d3f0"
+   ],
+   "repo": "Droid-Deck/DroidDeck"
+  },
+  "pack.json: com.emulnk": {
+   "keys": [
+    "8a704b31626a13453dd4d34098c3feafd4d0f40fc2a37eee5e7be0b3f20f9e2d"
+   ],
+   "repo": "EmuLnk/emulnk"
+  },
+  "pack.json: com.flycast.emulator": {
+   "keys": [
+    "0774794c54c7e463004754e2caba432a2057d917e64c5e24460606a7471b1395"
+   ],
+   "repo": "flyinghead/flycast"
+  },
+  "pack.json: com.ghostship.android": {
+   "keys": [
+    "e17888f6433a653fce5d5e9c89c1533035257c264c7ed421aa316cd350d1dbd7"
+   ],
+   "repo": "izzy2lost/Ghostship"
+  },
+  "pack.json: com.github.catfriend1.syncthingfork": {
+   "keys": [
+    "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa"
+   ],
+   "repo": "researchxxl/syncthing-android"
+  },
+  "pack.json: com.goemon64.recomp": {
+   "keys": [
+    "47323a0bb17e0b28a459d4aedd1bcf5b8f3587d2c38cd8fa2260df576cfcba61"
+   ],
+   "repo": "ogdanimal/Goemon64Recomp-Android"
+  },
+  "pack.json: com.iisulauncher": {
+   "keys": [
+    "e5d6f50b024ba613ee2db3795cc2b0387d51acf7b5a248322dc401eafcfa8322"
+   ],
+   "repo": "iisu-network/iiSU"
+  },
+  "pack.json: com.izzy.kart": {
+   "keys": [
+    "062c9556cb5e493d73a29fd21157cf2deca4296fea7c283bf501202d8762a798"
+   ],
+   "repo": "izzy2lost/SpaghettiKart"
+  },
+  "pack.json: com.izzy2lost.x1box": {
+   "keys": [
+    "56b2de99da875aaabfa7e95ed023f9167f665151ec0dc19b43b68bbdccd2bba3"
+   ],
+   "repo": "izzy2lost/xemu"
+  },
+  "pack.json: com.jrickey.battleship": {
+   "keys": [
+    "fcf996399e5f2e81e88d2070515cb0424a3e355e7bd6ca0775a16d2d4ffafa2e"
+   ],
+   "repo": "JRickey/BattleShip"
+  },
+  "pack.json: com.k2.consolelauncher": {
+   "keys": [
+    "9bae80d867fad0f0afae2c39e12fa6e70d5edd4e3c36df29fbbd655e1ada72c1"
+   ],
+   "repo": "likeich/console-launcher"
+  },
+  "pack.json: com.kei.pulse": {
+   "keys": [
+    "ddcba1c6857a6b2e6a0662e392a856875d4a99d6ea6d2286cb1b193de74963a6"
+   ],
+   "repo": "keiretrogaming/pulse"
+  },
+  "pack.json: com.limelight": {
+   "keys": [
+    "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca"
+   ],
+   "repo": "moonlight-stream/moonlight-android"
+  },
+  "pack.json: com.limelight.noir": {
+   "keys": [
+    "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6"
+   ],
+   "repo": "ClassicOldSong/moonlight-android"
+  },
+  "pack.json: com.magneticchen.daijishou": {
+   "keys": [
+    "c1dc929edf4c062eaeee609ec009c7859e34050e62058282d1eaf5e8b2c22f51"
+   ],
+   "repo": "TapiocaFox/Daijishou"
+  },
+  "pack.json: com.med.sleepmanager": {
+   "keys": [
+    "503a393d859780f14905ea943e52ce0b0a4b6382a40c1ceabfc9ef5349973b73"
+   ],
+   "repo": "Baggio94/SleepManager"
+  },
+  "pack.json: com.moonbench.bifrost": {
+   "archived": true,
+   "keys": [
+    "d15fe2c3a3980f08c3aa5badce6d9e36c662a9b9b7cd4e6e7b254c56aa3a4e5d"
+   ],
+   "repo": "Pollux-MoonBench/Bifrost"
+  },
+  "pack.json: com.nanodata.armsx": {
+   "keys": [
+    "bad1a0d3b2f42019599feb7e1a761b63b0ee12f8cc4e90717cf3559fd977ca80"
+   ],
+   "repo": "ARMSX2/ARMSX1"
+  },
+  "pack.json: com.nendo.argosy": {
+   "keys": [
+    "3033353026d56a8f808bca5112a576f944a17aef25e2d0ed39b805f535f22e6d"
+   ],
+   "repo": "rommapp/argosy-launcher"
+  },
+  "pack.json: com.neogamelab.neostation": {
+   "keys": [
+    "5ae911505f8c35ff2c56f7906de6c0dbefa401902d394a5614c23f677bfa85bd"
+   ],
+   "repo": "misobadev/neostation-frontend"
+  },
+  "pack.json: com.perfectdark.port": {
+   "keys": [
+    "3a5dc98bd5770b62ae5dfb73bed395665e3ac943e417304dc8496a1c0c7f719e"
+   ],
+   "repo": "izzy2lost/perfect_dark"
+  },
+  "pack.json: com.producdevity.emureadylite": {
+   "keys": [
+    "b7efcbce36ea9181babf75452feba92e39e0bbf352c650fda0ad1b254eb1d0a7"
+   ],
+   "repo": "Producdevity/EmuReadyAppReleases"
+  },
+  "pack.json: com.quantumsoul.esde_android": {
+   "keys": [
+    "e4de67a8e7c75cc1d426077097bbe3afcc3d4491cc7fd26b59a13e167ab57775"
+   ],
+   "repo": "BinaryQuantumSoul/esde_android_apps"
+  },
+  "pack.json: com.raofflineproxy": {
+   "keys": [
+    "933219d0580c3df438d9f75a20b6fa315fde1c7b211ef269b36c36893186c19d"
+   ],
+   "repo": "misantronic/RAOfflineProxy"
+  },
+  "pack.json: com.retrohrai.launcher": {
+   "keys": [
+    "4755f292bcc5b578a8faf1f9ee6fbdebbcf349e9822c75986b3229ddadfd67c4"
+   ],
+   "repo": "retrohrai/Releases"
+  },
+  "pack.json: com.rfandango.haku_x": {
+   "keys": [
+    "c4a350d5ce0d9183868eb4f91afc2a78275f93c4ef7817ed42cae0f316ca6828"
+   ],
+   "repo": "rfandango/hakuX"
+  },
+  "pack.json: com.sega.sonicunr": {
+   "keys": [
+    "a7856dc08093f92e9187d0d3bcb88e8cdfc1d104ff137a42e9855b897fa70eb0"
+   ],
+   "repo": "SansNope/UnleashedRecomp-Android"
+  },
+  "pack.json: com.starship.android": {
+   "keys": [
+    "2c4df788694d3b60b078e6b87e459ed6a0322a8c05638d3eddd34531bea57fc7"
+   ],
+   "repo": "izzy2lost/Starship"
+  },
+  "pack.json: com.sunjaycy.goldeneye": {
+   "keys": [
+    "e7bb07222a6245e27858d8de9e0d7ba4f25162a02370528be45a53e314897d9b"
+   ],
+   "repo": "jeffory/GoldenEye-Recomp"
+  },
+  "pack.json: com.theboisclub.pokemonred": {
+   "keys": [
+    "533ca935ab53dd87a1575dc53e744fdda8c8b68ede803d97d764ee4f3f01fa27"
+   ],
+   "repo": "bryanthaboi/gen1recomp"
+  },
+  "pack.json: com.twoshipfork.mm": {
+   "keys": [
+    "f608b8ed8a09fd6c8890dee105f3268ad5577638ec3aa2544ff4618f399efd3e"
+   ],
+   "repo": "linkzenic/2ship2harkinian-Ports"
+  },
+  "pack.json: com.underdecodedhd.gen2recomp": {
+   "keys": [
+    "91ff1bad5d97a2cafd3da7ecf04a6b084792073dcd28df63db812a787cfb24ea"
+   ],
+   "repo": "UNDERdecoded/Gen2Recomped"
+  },
+  "pack.json: com.winlator": {
+   "keys": [
+    "e576bf5035e4bba4efb2c5099f9d74a95cc3abe8e3b6b0c72219cc07eac8c8fb"
+   ],
+   "repo": "brunodev85/winlator"
+  },
+  "pack.json: com.winlator.cmod": {
+   "keys": [
+    "596b4d3f71dadbb13eb1a79d70fe96dd1283de414ac4aa6e9d7a4b619378daac"
+   ],
+   "repo": "coffincolors/winlator"
+  },
+  "pack.json: com.winlator.vanilla": {
+   "keys": [
+    "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"
+   ],
+   "repo": "StevenMXZ/Winlator-Ludashi"
+  },
+  "pack.json: de.langerhans.odintools": {
+   "keys": [
+    "6ca1b4671c49dbf63462da930bc9f6f29fb1e27cc1a78b2c02a86bfe98ce303d"
+   ],
+   "repo": "langerhans/OdinTools"
+  },
+  "pack.json: dev.cannoli.scorza": {
+   "keys": [
+    "9348211b03dbc56d90b99ad320f25843c38791042e6993c6ac6e93404938e257"
+   ],
+   "repo": "CannoliHQ/cannoli"
+  },
+  "pack.json: dev.kartpad.android": {
+   "keys": [
+    "c1dbe0a0d72d830a5779476b346a750d0a37515adef992cad2f3863058f7f2f2"
+   ],
+   "repo": "chrissotraidis/kartpad"
+  },
+  "pack.json: dev.picori.tmc": {
+   "keys": [
+    "3e9d065e36d575e0907aad30ea8e817a1bc1fffadb86c4edfcdd038a43eaa202"
+   ],
+   "repo": "samyost1/tmc-android"
+  },
+  "pack.json: dev.twilitrealm.dusk": {
+   "keys": [
+    "aa162c0df5ae18b0e72e2b16e29768bd28eaf60ef8bb09d0d486df7dd2b99702"
+   ],
+   "repo": "TwilitRealm/dusklight"
+  },
+  "pack.json: emu.x360mobile.com": {
+   "keys": [
+    "4a1e7e3f6265d2279a59e4257c674c3c4a313ea6d8a69d30b806a6ff3df46637"
+   ],
+   "repo": "Ashnar2602/X360-Mobile---OFFICIAL"
+  },
+  "pack.json: gamehub.lite": {
+   "keys": [
+    "27997e7961226afd6c1f2723b4f119ac42444cbe3f24af8eb902c12ee3cbb965"
+   ],
+   "repo": "Producdevity/gamehub-lite"
+  },
+  "pack.json: info.cemu.cemu": {
+   "keys": [
+    "55d41ffc6b197c77958372301f529ca231ecd5b22bc83564de42087f4bcadb33"
+   ],
+   "repo": "SSimco/Cemu"
+  },
+  "pack.json: io.github.gopher64.gopher64": {
+   "keys": [
+    "20d8b6128cdf5fd89619cdd6c0a090244d99ebe976a3e4d85aa717ddaca4f64a"
+   ],
+   "repo": "gopher64/gopher64"
+  },
+  "pack.json: io.github.hm64recomp": {
+   "keys": [
+    "0753862b7df6ce7659b0c282d3d667cf96587971d6395def5fb0436322e84607"
+   ],
+   "repo": "igawa6/HarvestMoon64Recomp"
+  },
+  "pack.json: io.github.matteo842.crashlauncher.runtime": {
+   "keys": [
+    "4879193db383c0dace44aabb71486a9a197d6475633ebda6cc9073cd53df79e6"
+   ],
+   "repo": "Matteo842/CrashBandicoot-Launcher"
+  },
+  "pack.json: io.navivani.swiff": {
+   "keys": [
+    "35d208f861f1ecf6b3c3ca11fe815d60eb2eb496e0da51c793cf62415f25f6ed"
+   ],
+   "repo": "NaviVani-dev/Swiff"
+  },
+  "pack.json: io.wip.pico8": {
+   "keys": [
+    "ab53ae9cdfd5fe7ac4764b1c7d0b56c93617aff34b8470f76f58b8985c0c7c7f"
+   ],
+   "repo": "Macs75/pico8-android"
+  },
+  "pack.json: it.ottaviomiele.chd": {
+   "keys": [
+    "9002eda5ef9d992227bd642db1fb696280172dddc77368c5ce550dc9dda35bd4"
+   ],
+   "repo": "Ottavio97/CHDroid"
+  },
+  "pack.json: local.nova.diagnostic": {
+   "keys": [
+    "f6c76258cf877435f5f1e453569ec131f92f6c284f7fa99783360a7aa10cca34"
+   ],
+   "repo": "pippopapera/nova-display-calibration"
+  },
+  "pack.json: me.magnum.melonds": {
+   "keys": [
+    "0493bb8749289f0304cc868489dd68b930c19ccc4dce2da876bfe6b9bdbabebc"
+   ],
+   "repo": "rafaelvcaetano/melonDS-android"
+  },
+  "pack.json: me.magnum.melonds.nightly": {
+   "keys": [
+    "0493bb8749289f0304cc868489dd68b930c19ccc4dce2da876bfe6b9bdbabebc"
+   ],
+   "repo": "rafaelvcaetano/melonDS-android"
+  },
+  "pack.json: me.magnum.melondualds": {
+   "keys": [
+    "a0305f51b38871df8b211f31d283732a2eaadfbe90edf20684488626ea938524"
+   ],
+   "repo": "SapphireRhodonite/WatermelonDS"
+  },
+  "pack.json: net.rpcsx": {
+   "keys": [
+    "96bf77a96f99f09c30df6267377cd026c8e604a206143da0b0cb5916c8475e03"
+   ],
+   "repo": "RPCSX/rpcsx-ui-android"
+  },
+  "pack.json: org.azahar_emu.azahar": {
+   "keys": [
+    "5ba2563e0d13fae2aba067d1c230cd1c863a93005c10d648ce5b331792aa0af1"
+   ],
+   "repo": "azahar-emu/azahar"
+  },
+  "pack.json: org.citra.emu": {
+   "keys": [
+    "5ebda360d963001a31b3a062b6151f7d38345d8da49540e74895825ed0ca5e1a"
+   ],
+   "repo": "weihuoya/citra"
+  },
+  "pack.json: org.cvlod.recomp": {
+   "keys": [
+    "4259e5033f3128b6cce50ba4fe9f43d966af9add3ddcc4d2e9fdc5baff390fa0"
+   ],
+   "repo": "sergiomanzur/cvlod_recomp"
+  },
+  "pack.json: org.diasurgical.devilutionx": {
+   "keys": [
+    "f944673f7a194bc17bc690cf2fb2dc3a27967bb2add4c57d54f39096ad10843d"
+   ],
+   "repo": "diasurgical/DevilutionX"
+  },
+  "pack.json: org.force9.starboard": {
+   "keys": [
+    "716dd997f17df9538a5558f0a62c5afc1bac21d69763d3165eab9fc599dba2c9"
+   ],
+   "repo": "get-starboard/starboard"
+  },
+  "pack.json: org.openmw.ds": {
+   "keys": [
+    "9cc00112006d514c2e64190dd172e5dfbbac3fbe433b9af985c323cb8d0aa56b"
+   ],
+   "repo": "Josh-Daniels/OpenMW-DS"
+  },
+  "pack.json: org.pegasus_frontend.android": {
+   "keys": [
+    "99ea1ec9971be91de245778dfb3c5cdde835243bde274fc1236c1cae54b27a78"
+   ],
+   "repo": "mmatyas/pegasus-frontend"
+  },
+  "pack.json: org.vita3k.emulator": {
+   "keys": [
+    "eadeff93b5fb0317051111f77d56abbaa0e6716cc847969926aa36dac4beb202"
+   ],
+   "repo": "Vita3K/Vita3K-builds"
+  },
+  "pack.json: pup.app.mimir": {
+   "keys": [
+    "4b73831a1031a155568c527d73c6b4f2ebe800cf44d46838dd23378947e749eb"
+   ],
+   "repo": "ItsRetroPup/Mimir"
+  },
+  "pack.json: rip.moth.cocoonshell": {
+   "keys": [
+    "5936c7368e9f17b8087dad9b3678524a4e51b90187097b4b9dc86f4407b8e218"
+   ],
+   "repo": "KansoMirai/CocoonFE"
+  },
+  "pack.json: xendroid.compose": {
+   "keys": [
+    "f23564bed36707b41e2622308553ced8dd6404ff1b5b7a0bf9663275054cadcd"
+   ],
+   "repo": "rfandango/XenDroid"
+  },
+  "pack.json: xyz.aethersx2.android": {
+   "keys": [
+    "9bf3772a94603282fb13c64ea8771d66817382f6aca9923e8a178e7219340296"
+   ],
+   "repo": "Trixarian/NetherSX2-patch"
+  },
+  "pack.json: xyz.aethersx2.tturnip": {
+   "keys": [
+    "98a2fb33dde6d7bf47f7911dfb7618d69fd1d10b1cdc02f4ef910b3f17b48faf"
+   ],
+   "repo": "nckstwrt/NetherSX2-Turnip"
+  }
+ },
+ "checked": "2026-11-30",
+ "lists": {
+  "Dual-Screen Games": {
+   "https://christt105.itch.io/poketch": "",
+   "https://github.com/AurelioB/BanjoRecomp-Android": "",
+   "https://github.com/AverageConsumer/kanto-gear": "",
+   "https://github.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS": "",
+   "https://github.com/BrianJr03/GrandTheftCompanion": "",
+   "https://github.com/ChimeraGaming/FanmakePokemonMaps_Android": "",
+   "https://github.com/ChimeraGaming/PixelNavigator": "",
+   "https://github.com/Darkaxt/DualScreenDex": "",
+   "https://github.com/EmuLnk/emulnk": "",
+   "https://github.com/Gamersmood/SA-Companion": "",
+   "https://github.com/Goldoire/pokeemerald-dualscreen": "",
+   "https://github.com/HighDrexler/RACiT": "",
+   "https://github.com/HighDrexler/rerac-Android-APK-and-Ayn-Thor-Dual-Screen-Mod-Beta-": "",
+   "https://github.com/Josh-Daniels/OpenMW-DS": "",
+   "https://github.com/Jreese702/DS-Forever": "",
+   "https://github.com/LLCOOLT/paper-cut": "",
+   "https://github.com/Lazaer-YZY/ds2-sotfs-recomp": "",
+   "https://github.com/Lazaer-YZY/ff13-lr-recomp": "",
+   "https://github.com/Maddex712/WiiDS": "",
+   "https://github.com/NaiSenshin/ShulkDS": "",
+   "https://github.com/Oxide-Shift/FightNight3OGX": "",
+   "https://github.com/Raekwon1603/super_metroid-android": "",
+   "https://github.com/SibiryakovSA/SephiriaCompanion": "",
+   "https://github.com/SirTobyGirl/Chronicle-Dual-Screen": "",
+   "https://github.com/Skifchara/terraria-dualscreen-companion": "",
+   "https://github.com/Space001000/ZomboidDS": "",
+   "https://github.com/StoneColdOS/pt-pc": "",
+   "https://github.com/Thor-Wayfinder/thor-wayfinder": "",
+   "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp": "",
+   "https://github.com/aabrole/HuntersRecomp": "",
+   "https://github.com/am2r-android/AM2R-Autopatcher-Android": "",
+   "https://github.com/andreyvelsk/SkyrimWebMonitor": "",
+   "https://github.com/bhuiyah/ff7-recomp-android": "",
+   "https://github.com/bhuiyah/ff8-recomp-android": "",
+   "https://github.com/bhuiyah/ff9-recomp-android": "",
+   "https://github.com/castdrian/showdown-ds": "",
+   "https://github.com/cylonid/NativeAlphaForAndroid": "",
+   "https://github.com/ducvd89/Bloodborne-Android": "",
+   "https://github.com/elliott-groves/peanuts-native": "",
+   "https://github.com/enrique-paulino/DualScreenDex": "",
+   "https://github.com/exojosh/AynThorSecondScreen": "",
+   "https://github.com/harmssi/thor-d2": "",
+   "https://github.com/harmssi/thor-halflife": "",
+   "https://github.com/hung-eggie-do-covergo/stardew-thor-dual-screen": "",
+   "https://github.com/igawa6/HarvestMoon64Recomp": "",
+   "https://github.com/igawa6/Tomba2RecompDS": "",
+   "https://github.com/igawa6/ctr-native-android": "",
+   "https://github.com/igawa6/dualsouls": "",
+   "https://github.com/igawa6/dusklight": "",
+   "https://github.com/igawa6/eden-duo-companions": "",
+   "https://github.com/jakobkhansen/SilksongAndroid": "",
+   "https://github.com/kalenjohnson/chrono-duo": "",
+   "https://github.com/kirby-letsgo/oracles-decomp": "",
+   "https://github.com/kyannon/gba-ds": "",
+   "https://github.com/lucdubois/KnightOfLodisRecomp": "",
+   "https://github.com/mabencs/Dragon-Age-Origins-Recomp-Android-Duo": "",
+   "https://github.com/mastercook777/Heimdall-AYN-Thor-Assistant": "",
+   "https://github.com/mrmushrooms11/FTLDS": "",
+   "https://github.com/mrmushrooms11/themehospitalthor": "",
+   "https://github.com/rexmont/Pixel-Guide-Android": "",
+   "https://github.com/rosbean/balatro-dualscreen": "",
+   "https://github.com/rsigristc/DW3-DS-Android": "",
+   "https://github.com/rsigristc/OpenFusion-Pocket": "",
+   "https://github.com/samyost1/tmc-android": "",
+   "https://github.com/samyost1/zelda3-android": "",
+   "https://github.com/silentsudin/RoadTripAdventure-recomp": "",
+   "https://github.com/simonbrtrnd/augustus-thor": "",
+   "https://github.com/sirbilliams/Fallout2Ce-Dualscreen-Android": "",
+   "https://github.com/sofianeelhor/PKForge": "",
+   "https://github.com/stormpanda/megingiard": "",
+   "https://github.com/wyattabuntjer/AYN-Thor-WoW-Launcher": "",
+   "https://gitlab.com/pokedaisy/pokedaisy": "",
+   "https://modrinth.com/mod/journeymap-web-map": "",
+   "https://play.google.com/store/apps/details?id=com.chimbori.hermitcrab&pli=1": "",
+   "https://www.nexusmods.com/fallout4/mods/67428": "",
+   "https://www.nexusmods.com/stardewvalley/mods/55498": ""
+  },
+  "Obtainium Emulation Pack": {
+   "476086958 https://github.com/StevenMXZ/Adreno-Tools-Drivers": "3e93d1200c86d07e",
+   "487343354 https://buildbot.libretro.com/stable": "11da498c9e37f174",
+   "487343355 https://buildbot.libretro.com/nightly/android": "f8c2d12bf4066e4b",
+   "767644078 https://github.com/GlazedBelmont/es-de-android-custom-systems": "95a1e9ce92be39a2",
+   "793772977 https://github.com/streamingdv/PSPlay-Application-Hosting": "75ad202b0ec3cce2",
+   "904332840 https://github.com/RJNY/Obtainium-Emulation-Pack": "70be8fc2763930d5",
+   "994078275 https://github.com/MrPurple666/purple-turnip": "99ead5e4c3d9eaa2",
+   "aenu.aps3e https://github.com/aenu1/aps3e": "cc43110ff3f67d22",
+   "app.gamenative https://github.com/utkarshdalal/GameNative": "0df162c7d2c68420",
+   "app.nanostack.pixelguide https://github.com/rexmont/Pixel-Guide-Android": "9741463b5a4597b1",
+   "app.o2ptweaks https://github.com/FeralAI/o2ptweaks.app": "0cf1584f833e1b5d",
+   "com.androosio.thortune https://github.com/androosio/thortune": "c7b163fc75c05e70",
+   "com.armsx2 https://github.com/ARMSX2/ARMSX2": "363dcfaf45476635",
+   "com.armsx2.nightly https://github.com/ARMSX2/ARMSX2": "7d54a62035be11cd",
+   "com.armsx3 https://github.com/ARMSX2/ARMSX3": "eae5ee1432675402",
+   "com.aure.clustertune https://github.com/AurelioB/cluster-tune": "2a89819d0f107e68",
+   "com.droiddeck.launcher https://github.com/Droid-Deck/DroidDeck": "7759cba3e3d2b72f",
+   "com.emulnk https://github.com/EmuLnk/emulnk": "15b366483b6fbd49",
+   "com.esde.companion https://github.com/RobZombie9043/es-de-companion": "981aade4e88401d3",
+   "com.flycast.emulator https://github.com/flyinghead/flycast": "dee2a85652dc325a",
+   "com.github.catfriend1.syncthingfork https://github.com/researchxxl/syncthing-android": "aa5ffa0ca80e7746",
+   "com.github.stenzek.duckstation https://duckstation-mirror.rmacias.workers.dev": "92aaa65a1e96fc85",
+   "com.iisulauncher https://github.com/iisu-network/iiSU": "a8e3c5327672e000",
+   "com.izzy2lost.x1box https://github.com/izzy2lost/xemu": "4603e8eecf4cee8e",
+   "com.k2.consolelauncher https://github.com/likeich/console-launcher": "d9e0dd8f23a30008",
+   "com.kei.pulse https://github.com/keiretrogaming/pulse": "6035e5ba3eed4906",
+   "com.limelight https://github.com/moonlight-stream/moonlight-android": "75141754acf038ac",
+   "com.limelight.noir https://github.com/ClassicOldSong/moonlight-android": "12d70b639b11e80b",
+   "com.magneticchen.daijishou https://github.com/TapiocaFox/Daijishou": "1d402cf35494ec17",
+   "com.med.sleepmanager https://github.com/Baggio94/SleepManager": "7fe49d1b6f7beccd",
+   "com.moonbench.bifrost https://github.com/Pollux-MoonBench/Bifrost": "e2c81986b56b20da",
+   "com.nanodata.armsx https://github.com/ARMSX2/ARMSX1": "3e05084d12170412",
+   "com.nendo.argosy https://github.com/rommapp/argosy-launcher": "4c487bb86e039517",
+   "com.neogamelab.neostation https://github.com/misobadev/neostation-frontend": "3cc5e39dd113dbca",
+   "com.producdevity.emureadylite https://github.com/Producdevity/EmuReadyAppReleases": "25a00519284d78ce",
+   "com.quantumsoul.esde_android https://github.com/BinaryQuantumSoul/esde_android_apps": "3961c5b1f4059c36",
+   "com.raofflineproxy https://github.com/misantronic/RAOfflineProxy": "2bbcf2ecb23692cd",
+   "com.retrohrai.launcher https://github.com/retrohrai/Releases": "b9b78307d12f5aa9",
+   "com.rfandango.haku_x https://github.com/rfandango/hakuX": "9e5960b32387e9f9",
+   "com.virtualapplications.play https://purei.org/downloads/play/stable/": "4fd38cdfee2b2a9d",
+   "com.winlator https://github.com/brunodev85/winlator": "3f171be85ff42c32",
+   "com.winlator.cmod https://github.com/coffincolors/winlator": "12373e0cf5781e95",
+   "com.winlator.ludashi https://github.com/StevenMXZ/Winlator-Ludashi": "b6ed81f1cc59f05e",
+   "de.langerhans.odintools https://github.com/langerhans/OdinTools": "0b389c2ab1d4819b",
+   "dev.cannoli.scorza https://github.com/CannoliHQ/cannoli": "09b89d420507b36f",
+   "dev.eden.eden_emulator https://stable.eden-emu.dev/latest/release.json": "09c1e5b0635d2833",
+   "dev.eden.eden_nightly https://nightly.eden-emu.dev/latest/release.json": "0fca43d983e7fd6b",
+   "emu.x360mobile.com https://github.com/Ashnar2602/X360-Mobile---OFFICIAL": "068d49bbb17d2a6d",
+   "gamehub.lite https://github.com/Producdevity/gamehub-lite": "b10a38b9bd0f8123",
+   "info.cemu.cemu https://github.com/SSimco/Cemu": "b8581bea29de7563",
+   "info.cemu.cemu https://github.com/sapphirerhodonite/cemu": "ab05fbf1eafef3fd",
+   "io.github.gopher64.gopher64 https://github.com/gopher64/gopher64": "1dd8a9a2721970c2",
+   "io.navivani.swiff https://github.com/NaviVani-dev/Swiff": "23e6408dc466f860",
+   "io.wip.pico8 https://github.com/Macs75/pico8-android": "4f30a82a902df317",
+   "it.ottaviomiele.chd https://github.com/Ottavio97/CHDroid": "c4a4988d5e73fc17",
+   "jr.brian.home https://github.com/BrianJr03/Jarngreipr": "b5748ee1e9b017f4",
+   "local.nova.diagnostic https://github.com/pippopapera/nova-display-calibration": "dec659744639cd4e",
+   "me.magnum.melonds https://github.com/rafaelvcaetano/melonDS-android": "3677db5bb12dec39",
+   "me.magnum.melonds.nightly https://github.com/rafaelvcaetano/melonDS-android": "c3769a7decafc16a",
+   "me.magnum.melondualds https://github.com/SapphireRhodonite/WatermelonDS": "2eb216eaaf1124b3",
+   "net.rpcsx https://github.com/RPCSX/rpcsx-ui-android": "2097ee07b3de8602",
+   "org.azahar_emu.azahar https://github.com/azahar-emu/azahar": "5d637456ba79af79",
+   "org.citra.emu https://github.com/weihuoya/citra": "6d4507c5ceb824a8",
+   "org.citron.citron_emu https://github.com/citron-neo/emulator": "9887cebeb77d96df",
+   "org.dolphinemu.dolphinemu https://dolphin-emu.org/download/?ref=btn": "d00e72c00d91a58e",
+   "org.dolphinemu.mmjr https://github.com/Medard22/Dolphin-MMJR2-VBI": "3bce643c4fbe7449",
+   "org.force9.starboard https://github.com/get-starboard/starboard": "5b17db9f58ee582a",
+   "org.pegasus_frontend.android https://github.com/mmatyas/pegasus-frontend": "e6594c62fe7550f2",
+   "org.ppsspp.ppsspp https://www.ppsspp.org/download/": "6a61cd3c1b50ed63",
+   "org.scummvm.scummvm https://www.scummvm.org/downloads/": "d25f23e48022f9c9",
+   "org.vita3k.emulator https://github.com/Vita3K/Vita3K-builds": "e10cbce0dde441bc",
+   "pup.app.mimir https://github.com/ItsRetroPup/Mimir": "8a2988f832850da5",
+   "rip.moth.cocoonshell https://github.com/inssekt/CocoonFE": "24c718fee214a68f",
+   "xendroid.compose https://github.com/rfandango/XenDroid": "1e6c8e2833decf26",
+   "xyz.aethersx2.android https://github.com/Trixarian/NetherSX2-classic": "c5f3272680c67879",
+   "xyz.aethersx2.android https://github.com/Trixarian/NetherSX2-patch": "98997828f9fdaf2c",
+   "xyz.aethersx2.tturnip https://github.com/nckstwrt/NetherSX2-Turnip": "c002ee75fd82d9b6",
+   "xyz.blacksheep.mjolnir https://github.com/blacksheepmvp/mjolnir": "686a3d280a5cdf90"
+  },
+  "Obtainium Recomp Decomp": {
+   "https://github.com/AurelioB/BanjoRecomp-Android": "",
+   "https://github.com/AverageConsumer/kanto-gear": "",
+   "https://github.com/Buku313/Skate3-Mobile": "",
+   "https://github.com/Carlox33/The-Simpsons-Hit-and-Run-Android": "",
+   "https://github.com/JRickey/BattleShip": "",
+   "https://github.com/Josh-Daniels/OpenMW-DS": "",
+   "https://github.com/Matteo842/CrashBandicoot-Launcher": "",
+   "https://github.com/Raekwon1603/super_metroid-android": "",
+   "https://github.com/SansNope/UnleashedRecomp-Android": "",
+   "https://github.com/Simon358/ctr-native-android": "",
+   "https://github.com/SlickAmogus/silent-hill-decomp": "",
+   "https://github.com/TwilitRealm/dusklight": "",
+   "https://github.com/UNDERdecoded/Gen2Recomped": "",
+   "https://github.com/Waterdish/Shipwright-Android": "",
+   "https://github.com/bryanthaboi/gen1recomp": "",
+   "https://github.com/chrissotraidis/kartpad": "",
+   "https://github.com/diasurgical/DevilutionX": "",
+   "https://github.com/igawa6/HarvestMoon64Recomp": "",
+   "https://github.com/igawa6/dusklight": "",
+   "https://github.com/izzy2lost/Ghostship": "",
+   "https://github.com/izzy2lost/SpaghettiKart": "",
+   "https://github.com/izzy2lost/Starship": "",
+   "https://github.com/izzy2lost/perfect_dark": "",
+   "https://github.com/jeffory/GoldenEye-Recomp": "",
+   "https://github.com/linkzenic/2ship2harkinian-Android": "",
+   "https://github.com/ogdanimal/Goemon64Recomp-Android": "",
+   "https://github.com/samyost1/tmc-android": "",
+   "https://github.com/samyost1/zelda3-android": "",
+   "https://github.com/sergiomanzur/SymphonyRecomp": "",
+   "https://github.com/sergiomanzur/cvlod_recomp": "",
+   "https://github.com/xyzz/openmw-android": ""
+  }
+ }
+}

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Handheld Build Picker</title>
-<meta name="description" content="Find the right emulator builds for your Android handheld and save an Obtainium pack set up for it.">
+<meta name="description" content="Get emulators, game ports and tools for your Android handheld in one Obtainium pack, set up for your device.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one column. Device readout and save action on top, then one row per app (name | build + reason | verdict). */
+/* Layout: one column. Three numbered steps, one row per emulator (name | build + reason | verdict), then help questions that open. */
 :root {
   --bg: #eef2f3; --panel: #ffffff; --fg: #15232a; --muted: #52646c; --line: #cbd6da;
   --accent: #0a6470; --accent-fg: #ffffff;
@@ -34,7 +34,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 :root { padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.5 var(--body); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.55 var(--body); }
 .page {
   max-width: 46rem; margin-inline: auto; padding-block: 2rem 3rem;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -42,56 +42,77 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.5 va
   display: grid; gap: 1.75rem;
 }
 .page > * { min-width: 0; }
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, p, ol, ul { margin: 0; }
 h1 { font: 700 2.1rem/1.1 var(--display); text-wrap: balance; }
-h2 { font: 600 1.3rem/1.2 var(--display); }
+h2 { font: 600 1.45rem/1.2 var(--display); }
 .intro { display: grid; gap: .5rem; }
 .intro p { color: var(--muted); max-width: 60ch; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.device { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; display: grid; gap: 1.1rem; }
-.device > * { min-width: 0; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; display: grid; gap: 1.1rem; }
+.step > * { min-width: 0; }
+.step h2 { display: flex; align-items: center; gap: .7rem; }
+.num { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 4px; color: var(--accent-fg); background: var(--accent); font: 700 1.2rem/1 var(--display); }
+.step ol, .notice ul { padding-left: 1.4rem; display: grid; gap: .75rem; max-width: 62ch; }
+.step li::marker { font-weight: 600; }
+.file { font: 400 .9375rem var(--mono); overflow-wrap: anywhere; }
+.notice { background: var(--warn-bg); border-radius: 4px; padding: 1rem; display: grid; gap: .6rem; }
+.notice h3 { font: 600 1.0625rem/1.4 var(--body); }
+.small { font-size: .9375rem; color: var(--muted); }
 .origin { font-weight: 500; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
 .field { display: grid; gap: .3rem; min-width: 0; }
-label, dt { font-size: .875rem; color: var(--muted); }
-select { width: 100%; min-height: 2.75rem; padding: .4rem .6rem; font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+label, dt { font-size: .9375rem; color: var(--muted); }
+select { width: 100%; min-height: 3rem; padding: .4rem .6rem; font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
 dl { margin: 0; display: grid; gap: .6rem; }
 dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
-dd.raw { font: 400 .875rem/1.5 var(--mono); }
-.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; }
+dd.raw { font: 400 .9375rem/1.5 var(--mono); }
+.hints { display: grid; gap: .5rem; }
+.hints p { font-size: .9375rem; color: var(--muted); max-width: 62ch; }
+.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; padding-block: .25rem .5rem; }
 .choice input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .choice label { font-size: 1rem; font-weight: 500; color: var(--fg); cursor: pointer; }
-.choice p { grid-column: 2; font-size: .875rem; color: var(--muted); max-width: 60ch; }
+.choice p { grid-column: 2; padding: 0; font-size: .9375rem; color: var(--muted); max-width: 60ch; }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-button { min-height: 2.75rem; padding: .5rem 1.1rem; font: 600 1rem var(--body); color: var(--accent-fg); background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
+button { min-height: 3rem; padding: .5rem 1.25rem; font: 600 1rem var(--body); color: var(--accent-fg); background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
 button:disabled { color: var(--muted); background: var(--skip-bg); cursor: not-allowed; }
+button.secondary { justify-self: start; color: var(--accent); background: transparent; border: 1px solid var(--line); }
 .save p { color: var(--muted); flex: 1 1 14rem; min-width: 0; }
 
 .results { display: grid; gap: .5rem; }
 .apps { list-style: none; margin: 0; padding: 0; }
-.apps li { border-top: 1px solid var(--line); padding-block: 1.1rem; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: start; }
+.apps li { border-top: 1px solid var(--line); padding-block: .9rem; display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: start; }
 .apps h3 { font: 600 1rem/1.5 var(--body); }
 .pick { display: grid; gap: .3rem; min-width: 0; }
 .build { font: 700 1.3rem/1.2 var(--display); }
-.why, .note { max-width: 60ch; }
+.plays { font-size: .9375rem; color: var(--muted); }
+.why, .note, .results > p { max-width: 60ch; }
 .why { color: var(--muted); }
-.verdict { font-size: .8125rem; font-weight: 600; padding: .15rem .55rem; border-radius: 3px; white-space: nowrap; }
+.verdict { font-size: .875rem; font-weight: 600; padding: .15rem .55rem; border-radius: 3px; white-space: nowrap; }
 .match { color: var(--good); background: var(--good-bg); }
 .check { color: var(--warn); background: var(--warn-bg); }
 .skip { color: var(--skip); background: var(--skip-bg); }
-details { font-size: .9375rem; }
-summary { color: var(--accent); cursor: pointer; padding-block: .25rem; }
-details p { padding-block: .25rem; }
-code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem .35rem; border-radius: 3px; overflow-wrap: anywhere; user-select: all; }
-.about { border-top: 1px solid var(--line); padding-top: 1.25rem; display: grid; gap: .6rem; color: var(--muted); }
-.about h2 { color: var(--fg); }
-.about p { max-width: 65ch; }
+summary { color: var(--accent); cursor: pointer; padding-block: .6rem; }
+details p { padding-block: .25rem; max-width: 62ch; }
+details dl { padding-block: .25rem .5rem; }
+#pack-list h3 { font: 600 1.0625rem/1.4 var(--body); padding-top: .9rem; }
+#pack-list ul { list-style: none; padding: 0; }
+#pack-list li { border-top: 1px solid var(--line); padding-block: .5rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 1rem; overflow-wrap: anywhere; }
+#pack-list h3 + ul, #pack-list p + ul { margin-top: .4rem; }
+#pack-list li span, #pack-list p { font-size: .9375rem; color: var(--muted); }
+code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1rem .35rem; border-radius: 3px; overflow-wrap: anywhere; user-select: all; }
+.help { display: grid; }
+.help h2 { padding-bottom: .5rem; }
+.help details { border-top: 1px solid var(--line); padding-block: .2rem; }
+.help details[open] { padding-bottom: .75rem; }
 @media (max-width: 36rem) {
   .apps li { grid-template-columns: minmax(0, 1fr) auto; }
   .pick { grid-column: 1 / -1; grid-row: 2; }
+  .step { padding: 1.1rem 1rem; }
+  #save { width: 100%; }
+  #pack-list li { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -99,46 +120,132 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
 <main class="page">
   <header class="intro">
     <h1>Handheld Build Picker</h1>
-    <p>Some emulators offer several Android builds. See which ones suit your device, then save an Obtainium pack that's set up to use them.</p>
+    <p>This page helps you set up emulators, game ports and tools on your Android handheld. It makes a file, called a pack, for <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, a free app that installs Android apps and helps you keep them updated.</p>
   </header>
 
-  <section class="device" aria-labelledby="device-title">
-    <h2 id="device-title">Your device</h2>
-    <p class="origin" id="origin" role="status">Example device. Open this page on your handheld, or choose its GPU and Android version.</p>
+  <section class="step" aria-labelledby="step-1">
+    <h2 id="step-1"><span class="num">1</span> Check your device</h2>
+    <p class="origin" id="origin" role="status">Open this page on your handheld, or choose your device's details below.</p>
+    <button id="detect" class="secondary" type="button">Detect device again</button>
     <div class="fields">
-      <div class="field"><label for="gpu">GPU</label><select id="gpu"></select></div>
+      <div class="field"><label for="gpu">Graphics chip (GPU)</label><select id="gpu"></select></div>
       <div class="field"><label for="android">Android version</label><select id="android"></select></div>
+      <div class="field">
+        <label for="screens">Built-in screens</label>
+        <select id="screens" autocomplete="off" aria-describedby="screens-note screens-info">
+          <option value="single">Single screen</option>
+          <option value="dual">Dual screen</option>
+        </select>
+      </div>
     </div>
-    <dl>
-      <div><dt>Likely chip</dt><dd id="chip"></dd></div>
-      <div><dt>CPU check</dt><dd id="cpu"></dd></div>
-      <div id="raw-row" hidden><dt>Browser reports</dt><dd class="raw" id="raw"></dd></div>
-    </dl>
-    <div class="choice" id="check-all-row">
-      <input type="checkbox" id="check-all" autocomplete="off" aria-describedby="check-all-note">
-      <label for="check-all">Include apps I haven't installed in update checks</label>
-      <p id="check-all-note">Obtainium shows their versions as Unknown until it checks them. If you turn this on, first add a GitHub access token in Obtainium under Settings &gt; Source-specific. Without one, update checks can go over GitHub's limit of 60 requests an hour and show errors. After importing, refresh the app list.</p>
+    <div class="hints">
+      <p id="find-help">If you're not sure, your Android version is usually under Settings &gt; About, and you can look up your device online to find its GPU. The Adreno options also show the matching processors in brackets.</p>
+      <p id="screens-note" role="status">Choose Dual screen if your device has two built-in screens.</p>
+      <p id="screens-info">Dual screen includes the single-screen apps too, but uses the dual-screen versions of Cemu, CTR Native and Dusklight.</p>
     </div>
+    <details>
+      <summary>Technical details</summary>
+      <dl>
+        <div><dt>Likely chip</dt><dd id="chip"></dd></div>
+        <div><dt>CPU check</dt><dd id="cpu"></dd></div>
+        <div id="raw-row" hidden><dt>Browser reports</dt><dd class="raw" id="raw"></dd></div>
+      </dl>
+    </details>
+  </section>
+
+  <section class="step" aria-labelledby="step-2">
+    <h2 id="step-2"><span class="num">2</span> Save your pack</h2>
+    <p>You'll choose which apps to install in step&nbsp;3, so saving the pack won't install anything.</p>
     <div class="save">
       <button id="save" type="button" disabled>Save pack for this device</button>
       <p id="save-status" role="status"></p>
     </div>
+    <div>
+      <details id="pack-apps" hidden>
+        <summary id="pack-title"></summary>
+        <div id="pack-list"></div>
+      </details>
+      <details id="more-options">
+        <summary>More options</summary>
+        <div class="choice">
+          <input type="checkbox" id="check-all" autocomplete="off" aria-describedby="check-all-note">
+          <label for="check-all">Include apps I haven't installed in update checks</label>
+          <p id="check-all-note">Most people can leave this off. It lets you see the latest version of apps you haven't installed, but you need to add a GitHub access token in Obtainium first, under <b>Settings &gt; Source-specific</b>. Without one, checking the whole pack goes over GitHub's limit of 60 requests an hour, so you'll see errors.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="step-3">
+    <h2 id="step-3"><span class="num">3</span> Add it to Obtainium</h2>
+    <ol>
+      <li>If you don't have Obtainium, install it from its <a href="https://github.com/ImranR98/Obtainium#installation">official page</a>.</li>
+      <li>If you already use Obtainium, back it up first, because importing replaces matching apps and changes some settings. Go to <b>Settings &gt; Import/export</b>. If you haven't picked a backup folder yet, choose one with <b>Pick export directory</b>. Then select <b>Obtainium export</b>.</li>
+      <li>In <b>Settings &gt; Import/export</b>, select <b>Obtainium import</b> and choose the pack you saved. It's usually in Downloads, and its name starts with <span class="file">obtainium-emulation-pack</span>.</li>
+      <li>Go back to your apps and pull the list down to refresh it.</li>
+      <li>Read the notes below, then open an app you want and select <b>Install</b>. This works even if its version says Unknown, because Obtainium finds the latest version before it downloads.</li>
+    </ol>
+    <div class="notice">
+      <h3>Before you install apps</h3>
+      <ul>
+        <li>These are unofficial apps, and <b>nobody has reviewed their code for this pack</b>. Only install apps you trust, and <a href="https://github.com/Silencx/HandheldBuildPickerObtanium#before-you-install">read about the known issues</a> first.</li>
+        <li>Most game ports need files from your own copy of the game. The pack doesn't include any.</li>
+        <li>Cemu, CTR Native and Dusklight each have a single-screen and a dual-screen version. To switch, you have to uninstall the version you have. <b>That can delete your saves, so back them up first.</b></li>
+      </ul>
+    </div>
+    <p class="small">These steps are for Obtainium 1.7.5. Other versions may look different.</p>
   </section>
 
   <section class="results" aria-labelledby="results-title">
-    <h2 id="results-title">Recommended builds</h2>
-    <p id="empty" hidden>Choose your GPU and Android version to see recommendations.</p>
+    <h2 id="results-title">Emulator versions for your device</h2>
+    <p id="builds-info"></p>
     <ul class="apps" id="apps"></ul>
   </section>
 
-  <section class="about" aria-labelledby="about-title">
-    <h2 id="about-title">How it decides</h2>
-    <p>Browsers share the GPU name but not the CPU model. This page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
-    <p>The recommendations follow the developers' notes and build files, not speed tests. Other apps in the pack stay the same. Obtainium already picks between 32-bit and 64-bit builds.</p>
-    <p>Importing a pack replaces matching apps in Obtainium, including their saved versions. It also changes any Obtainium settings included in the pack, so export a backup first. Apps left out of the saved pack aren't removed from Obtainium.</p>
-    <p>Versions show as Unknown until Obtainium checks each app. Refresh the app list to check installed and track-only apps. For an app you haven't installed, open its page and pull down to refresh, or save the pack with the update check option above turned on.</p>
-    <p>Until that check, installed apps can show an update to Unknown even if there isn't a new version. Refresh the app list before you use Update or Mark updated. If an app still shows an update after that, use Mark updated only if you're sure you have the latest release. Otherwise, update it normally. If MelonDS Nightly is installed, expect this after each import, because the pack uses its release date as the version.</p>
-    <p>GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>. The device check runs in your browser and doesn't send the results anywhere. Fonts load from Google Fonts.</p>
+  <section class="help" aria-labelledby="help-title">
+    <h2 id="help-title">Help</h2>
+    <details>
+      <summary>What do these words mean?</summary>
+      <dl>
+        <div><dt>Emulator</dt><dd>An app that plays games made for another system, such as a console.</dd></div>
+        <div><dt>Game port</dt><dd>A version of a game made to run on another system, such as Android. Many are made by fans.</dd></div>
+        <div><dt>Pack</dt><dd>The file this page makes. It gives Obtainium a list of apps and some settings.</dd></div>
+        <div><dt>Build</dt><dd>A version of an app. Some are made for certain devices.</dd></div>
+        <div><dt>GPU</dt><dd>The graphics chip. In handhelds, it's usually part of the main processor.</dd></div>
+        <div><dt>APK</dt><dd>The file Android uses to install an app.</dd></div>
+        <div><dt>Track-only</dt><dd>Obtainium tells you about new versions but doesn't install them.</dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>Why do versions say Unknown?</summary>
+      <p>Importing a pack clears the saved versions of matching apps. They show as Unknown until Obtainium checks each app again. To check installed and track-only apps, refresh the app list.</p>
+      <p>You can install an app even if it still says Unknown. If you want to see its version first, open its page in Obtainium and pull down. To include every app in update checks, open <b>More options</b> in step 2 before you save your pack.</p>
+    </details>
+    <details>
+      <summary>Why does an app I already have show an update?</summary>
+      <p>After an import, installed apps can show an update to Unknown even if there isn't a new version. Refresh the app list before you use <b>Update</b> or <b>Mark updated</b>.</p>
+      <p>If an app still shows an update after that, use <b>Mark updated</b> only if you're sure you have the latest release. Otherwise, update it normally. If MelonDS Nightly is installed, expect this after each import, because the pack uses its release date as the version.</p>
+    </details>
+    <details>
+      <summary>What happens to apps already in Obtainium?</summary>
+      <p>Importing replaces matching apps, including their saved versions. It also changes any Obtainium settings included in the pack, so export a backup first.</p>
+      <p>Other apps stay in Obtainium, including old entries from other lists. If you remove an old entry, don't uninstall the app from your device unless you've backed up its saves.</p>
+    </details>
+    <details>
+      <summary>How does this page choose?</summary>
+      <p>Browsers share the GPU name but not the CPU model, so this page uses the GPU to work out the chip. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
+      <p>The recommendations come from the developers' notes and build files. The builds haven't been speed tested. Obtainium already picks between 32-bit and 64-bit builds. GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>.</p>
+      <p>Browsers on Android can't count a device's screens, so this page checks its model instead. It recognizes the AYN Thor, Retroid Pocket Duo and AYANEO Pocket DS. For any other dual-screen device, choose Dual screen yourself.</p>
+    </details>
+    <details>
+      <summary>Where do the apps come from?</summary>
+      <p>They come from <a href="https://github.com/RJNY/Obtainium-Emulation-Pack">Obtainium Emulation Pack</a>, <a href="https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp">Obtainium Recomp Decomp</a> and <a href="https://github.com/codm2000/Dual-Screen-Games">Dual-Screen Games</a>.</p>
+      <p>Some apps were left out. <a href="https://github.com/Silencx/HandheldBuildPickerObtanium#apps-left-out">See which ones and why</a>.</p>
+    </details>
+    <details>
+      <summary>Does this page share my device details?</summary>
+      <p>The device check runs in your browser and doesn't send the results anywhere. Fonts load from Google Fonts.</p>
+    </details>
   </section>
 </main>
 
@@ -147,12 +254,21 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
 (() => {
   const R = window.PackRules;
   const $ = (id) => document.getElementById(id);
-  const VERDICT = { match: "Good match", check: "Check this", skip: "Left out" };
+  const VERDICT = { match: "Good match", check: "Try this first", skip: "Left out" };
+  // Pack categories in the order shown, with plainer names.
+  const CATEGORIES = [
+    ["Emulator", "Emulators"], ["Game Ports", "Game ports"], ["Frontend", "Game launchers"],
+    ["PC Emulation", "PC games"], ["Streaming", "Game streaming"], ["Utilities", "Tools"],
+    ["Track Only", "Track-only", "Obtainium tells you about new versions of these but doesn't install them."],
+  ];
   const MIN_ANDROID = 8, MAX_ANDROID = 17;
-  const EXAMPLE = { gpu: "740", android: "13" };
-  // "example" until the GPU and Android version are detected or chosen.
+  // True once each one is detected or chosen.
   const known = { gpu: false, android: false };
-  let example = true, packText = null, downloads = null, downloadsReady = false, saving = false;
+  // True once the person picks a value, so a check already running keeps it.
+  let deviceChosen = false, screensChosen = false;
+  // The text of pack.json and dual.json, once both have loaded.
+  let packs = null, packsFailed = false;
+  let checking = false, downloads = null, downloadsReady = false, saving = false;
 
   const option = (value, text) => {
     const o = document.createElement("option");
@@ -202,12 +318,19 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
       : cpu.fast ? "Supports the faster ARMSX2 and ARMSX3 builds"
       : "Not confirmed for the faster ARMSX2 and ARMSX3 builds";
 
-    $("empty").hidden = recs.length > 0;
+    $("find-help").hidden = known.gpu && known.android;
+    $("builds-info").textContent =
+      !recs.length ? "Choose your GPU and Android version in step 1 to see them."
+      : "Some emulators come in different versions, called builds. Your pack is already set up with the choices below.";
     $("apps").replaceChildren(...recs.map((rec) => {
       const li = el("li"), pick = el("div", "pick"), more = el("details");
-      pick.append(el("p", "build", rec.build), el("p", "why", rec.why));
+      pick.append(el("p", "build", rec.build));
+      if (rec.status !== "match") pick.append(el("p", "why", rec.why));
       if (rec.note) pick.append(el("p", "note", rec.note));
-      more.append(el("summary", "", rec.settings ? "Source and manual setup" : "Source"));
+      const summary = el("summary", "", "More details");
+      summary.setAttribute("aria-label", "More details about " + rec.app);
+      more.append(summary);
+      if (rec.status === "match") more.append(el("p", "", rec.why));
       const steps = manualSteps(rec);
       if (steps) more.append(steps);
       const p = el("p"), a = el("a", "", "Developer's notes or build files");
@@ -215,39 +338,71 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
       p.append(a);
       more.append(p);
       pick.append(more);
-      li.append(el("h3", "", rec.app), pick, el("span", "verdict " + rec.status, VERDICT[rec.status]));
+      const name = el("div");
+      name.append(el("h3", "", rec.app), el("p", "plays", rec.plays + " games"));
+      li.append(name, pick, el("span", "verdict " + rec.status, VERDICT[rec.status]));
       return li;
     }));
     renderSave(recs);
+    renderPack();
+  }
+
+  function makePack() {
+    return R.buildPack(packs.base, R.recommend(device()), {
+      checkAll: $("check-all").checked,
+      dual: $("screens").value === "dual" ? packs.dual : null,
+    });
+  }
+
+  // Lists the apps in the pack. It's parsed only to show them. The saved file uses the text.
+  function renderPack() {
+    const show = !!packs;
+    $("pack-apps").hidden = !show;
+    if (!show) return;
+    const { apps } = JSON.parse(makePack());
+    // Until the device is known, this includes apps that might be left out for it.
+    $("pack-title").textContent = known.gpu && known.android ? `See the ${apps.length} apps in your pack` : `See all ${apps.length} apps`;
+    $("pack-list").replaceChildren(...CATEGORIES.flatMap(([category, title, note]) => {
+      const list = el("ul"), found = apps.filter((a) => a.categories.includes(category));
+      if (!found.length) return [];
+      for (const app of found.sort((a, b) => a.name.localeCompare(b.name, "en"))) {
+        const li = el("li");
+        li.append(el("strong", "", app.name), el("span", "", JSON.parse(app.additionalSettings).about));
+        list.append(li);
+      }
+      return [el("h3", "", `${title} (${found.length})`), ...(note ? [el("p", "", note)] : []), list];
+    }));
   }
 
   function renderSave(recs = R.recommend(device())) {
-    const ready = !example && known.gpu && known.android && recs.length > 0;
-    $("save").hidden = $("check-all-row").hidden = downloadsReady && !downloads;
-    $("save").disabled = saving || !ready || !packText || !downloads;
+    const ready = known.gpu && known.android && recs.length > 0;
+    $("save").hidden = $("more-options").hidden = downloadsReady && !downloads;
+    $("save").disabled = saving || checking || !ready || !packs || !downloads;
     $("save-status").textContent =
-      downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup under each app."
-      : !ready ? "Detect or choose your GPU and Android version to save a pack."
-      : "Import the saved file in Obtainium under Import/export.";
+      downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup in each emulator's details below."
+      : packsFailed ? "The pack didn't load. Reload the page to save it."
+      : !ready ? "First, choose your GPU and Android version in step 1."
+      : !packs ? "Loading the apps..."
+      : "After you save it, go to step 3.";
   }
 
   function onChoose(field) {
-    if (example) {
-      // Drop the other example value so it can't end up in a saved pack.
-      const other = field === "gpu" ? "android" : "gpu";
-      if (!known[other]) $(other).value = "";
-      example = false;
-    }
+    deviceChosen = true;
     known[field] = $(field).value !== "";
     $("origin").textContent = known.gpu && known.android
-      ? "Using the GPU and Android version shown below."
+      ? "Using the GPU and Android version below. If everything looks right, go to step 2."
       : known.gpu ? "Now choose your Android version." : "Now choose your GPU.";
     render();
   }
   $("gpu").addEventListener("change", () => onChoose("gpu"));
   $("android").addEventListener("change", () => onChoose("android"));
+  $("screens").addEventListener("change", () => {
+    screensChosen = true;
+    $("screens-note").textContent = "Using the screen type you chose.";
+  });
   // Clear the last save message, since that file used the other choice.
-  $("check-all").addEventListener("change", () => { if (packText) renderSave(); });
+  for (const id of ["screens", "check-all"]) $(id).addEventListener("change", () => { if (packs) renderSave(); });
+  $("screens").addEventListener("change", renderPack);
 
   function readRenderer() {
     try {
@@ -269,12 +424,30 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
     return R.androidFromUserAgent(navigator.userAgent);
   }
 
+  const onAndroid = navigator.userAgentData?.platform === "Android" || /Android/.test(navigator.userAgent);
+
+  async function detectScreens() {
+    if (!onAndroid) return;
+    let model = "";
+    try {
+      model = (await navigator.userAgentData?.getHighEntropyValues(["model"]))?.model || "";
+    } catch { /* this browser doesn't share the model */ }
+    if (screensChosen) return;
+    const dual = R.isDualModel(model);
+    $("screens").value = dual ? "dual" : "single";
+    $("screens-note").textContent =
+      dual ? `${model} detected, so Dual screen is selected.`
+      : model ? `${model} isn't on this page's dual-screen list, so Single screen is selected. If it has two built-in screens, choose Dual screen.`
+      : "This browser doesn't share your device's model, so Single screen is selected. If your device has two built-in screens, choose Dual screen.";
+    if (packs) renderSave();
+    renderPack();
+  }
+
   async function detect() {
-    const onAndroid = navigator.userAgentData?.platform === "Android" || /Android/.test(navigator.userAgent);
     if (!onAndroid) return;
     const renderer = readRenderer(), gpu = R.parseRenderer(renderer), android = await readAndroid();
-    if (!example) return; // the person already chose a device
-    example = false;
+    if (deviceChosen) return;
+    known.gpu = known.android = false;
     $("raw").textContent = renderer;
     $("raw-row").hidden = !renderer;
 
@@ -292,13 +465,34 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
     }
     const unrecognized = renderer && !gpu;
     $("origin").textContent =
-      known.gpu && known.android ? "Detected on this device. Change anything that looks wrong."
-      : known.gpu ? "GPU detected. Choose your Android version."
+      known.gpu && known.android ? "Found your GPU and Android version. If everything below looks right, go to step 2."
+      : known.gpu ? "Found your GPU. Now choose your Android version."
       : unrecognized ? "This page doesn't recognize the GPU your browser reports. Choose your device details below."
-      : known.android ? "Android version detected. This browser hides the exact GPU, so choose it below or try Chrome."
+      : known.android ? "Found your Android version. This browser hides the exact GPU, so choose it below or try Chrome."
       : "This browser hides these details. Choose them below or try Chrome.";
     render();
   }
+
+  // Starts over, so it also replaces values the person chose earlier.
+  $("detect").addEventListener("click", async () => {
+    if (checking) return;
+    if (!onAndroid) {
+      $("origin").textContent = "This browser isn't reporting an Android device, so nothing changed. If you're on your handheld, turn off Desktop site in the browser menu, then try again.";
+      return;
+    }
+    deviceChosen = screensChosen = false;
+    checking = true;
+    $("origin").textContent = "Checking this device...";
+    renderSave();
+    try {
+      // Leaves the message up long enough to show the check ran, even if nothing changes.
+      await new Promise((done) => setTimeout(done, 500));
+      await Promise.all([detect(), detectScreens()]);
+    } finally {
+      checking = false;
+      renderSave();
+    }
+  });
 
   const SAVE_ERRORS = {
     declined: "Not saved. Select the button to try again.",
@@ -306,34 +500,36 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
     host_unavailable: "This app can't save files. Open the page in a browser instead.",
   };
   $("save").addEventListener("click", async () => {
-    const d = device(), checkAll = $("check-all").checked;
+    const d = device(), checkAll = $("check-all").checked, dual = $("screens").value === "dual";
     let message;
     try {
-      const data = R.buildPack(packText, R.recommend(d), { checkAll });
+      const data = makePack();
       const gpuName = d.gpu.kind === "adreno" ? `adreno-${d.gpu.model}` : "other-gpu";
       saving = true; $("save").disabled = true;
       const { status } = await downloads.save({
-        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}${checkAll ? "-check-all" : ""}.json`, data,
+        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}-${dual ? "dual" : "single"}-screen${checkAll ? "-check-all" : ""}.json`, data,
       });
       message = (status === "started" ? "Download started." : "Saved.") +
-        " Export a backup in Obtainium, then import this file under Import/export." +
-        (checkAll ? " Add your GitHub token if you haven't already, then refresh the app list." : "");
+        " Go to step 3 to add it to Obtainium." +
+        (checkAll ? " If you haven't added a GitHub access token yet, do that first." : "");
     } catch (e) {
-      message = SAVE_ERRORS[e?.code] || "The pack couldn't be saved. Reload the page and try again, or use the manual setup under each app.";
+      message = SAVE_ERRORS[e?.code] || "The pack couldn't be saved. Reload the page and try again, or use the manual setup in each emulator's details below.";
     }
     saving = false;
     renderSave();
     $("save-status").textContent = message;
   });
 
-  $("gpu").value = EXAMPLE.gpu;
-  $("android").value = EXAMPLE.android;
+  $("gpu").value = $("android").value = "";
+  $("screens").value = "single";
   render();
   detect();
+  detectScreens();
 
-  fetch("pack.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then((t) => { packText = t; renderSave(); })
-    .catch(() => { $("save").disabled = true; $("save-status").textContent = "The pack didn't load. Reload the page to save it."; });
+  const load = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+  Promise.all([load("pack.json"), load("dual.json")])
+    .then(([base, dual]) => { packs = { base, dual }; renderSave(); renderPack(); })
+    .catch(() => { packs = null; packsFailed = true; renderSave(); renderPack(); });
   // On a normal website the browser downloads the file. Inside claude.ai, page
   // downloads are blocked, so that view has to use its own save feature.
   const browserDownloads = {
