@@ -80,18 +80,28 @@ def api(path):
     return json.loads(fetch(f"https://api.github.com/{path}", headers, API)[2])
 
 
-def repo_from_api(repo):
+# Both functions below return the repo's name, whether it's archived, its
+# releases and, if asked, the tag of the release GitHub marks as latest.
+
+def repo_from_api(repo, find_latest=False):
     info = api(f"repos/{repo}")
-    found = sorted(api(f"repos/{info['full_name']}/releases?per_page=30"),
-                   key=lambda r: r["published_at"] or "", reverse=True)
+    name, latest = info["full_name"], None
+    found = api(f"repos/{name}/releases?per_page=30")
+    if find_latest:
+        release = api(f"repos/{name}/releases/latest")
+        latest = release["tag_name"]
+        if all(r["tag_name"] != latest for r in found):
+            found.append(release)
     releases = [{
-        "title": r["name"] or r["tag_name"], "pre": r["prerelease"],
-        "assets": lambda r=r: [(a["name"], a["browser_download_url"]) for a in r["assets"]],
+        "tag": r["tag_name"], "title": r["name"] or r["tag_name"], "pre": r["prerelease"],
+        "date": r["published_at"] or "",
+        "assets": lambda r=r: [(a["name"], a["browser_download_url"], a["updated_at"] or a["created_at"] or "")
+                               for a in r["assets"]],
     } for r in found if not r["draft"]]
-    return info["full_name"], info["archived"], releases
+    return name, info["archived"], releases, latest
 
 
-def repo_from_web(repo):
+def repo_from_web(repo, find_latest=False):
     final, _, body = fetch(f"https://github.com/{repo}")
     name = "/".join(urllib.parse.urlsplit(final).path.split("/")[1:3])
     archived = b"This repository was archived" in body
@@ -99,22 +109,53 @@ def repo_from_web(repo):
 
     def assets(tag):
         url = f"https://github.com/{name}/releases/expanded_assets/{urllib.parse.quote(tag, safe='')}"
-        text = fetch(url)[2].decode("utf-8", "replace")
-        links = dict.fromkeys(re.findall(r'href="(/[^"]+/releases/download/[^"]+)"', text))
-        return [(urllib.parse.unquote(html.unescape(x)).split("/")[-1], "https://github.com" + html.unescape(x))
-                for x in links]
+        # Each link is followed by that file's date. The page shows when the file
+        # was added, which can be a few seconds before the API's updated date.
+        parts = re.split(r'href="(/[^"]+/releases/download/[^"]+)"', fetch(url)[2].decode("utf-8", "replace"))
+        links = {}
+        for link, after in zip(parts[1::2], parts[2::2]):
+            date = re.search(r'datetime="([^"]+)"', after)
+            links[link] = links.get(link) or (date[1] if date else "")
+        return [(urllib.parse.unquote(html.unescape(x)).split("/")[-1], "https://github.com" + html.unescape(x), date)
+                for x, date in links.items()]
 
     releases = []
     for part in page.split("<section")[1:]:
         tag = re.search(r'/releases/tag/([^"?#]+)"[^>]*>([^<]*)', part)
         if tag:
             name_ = urllib.parse.unquote(html.unescape(tag[1]))
+            date = re.search(r'<relative-time[^>]*datetime="([^"]+)"', part)
             releases.append({
-                "title": html.unescape(tag[2]).strip() or name_,
+                "tag": name_, "title": html.unescape(tag[2]).strip() or name_,
                 "pre": bool(re.search(r">\s*Pre-release\s*<", part)),
+                "date": date[1] if date else "",
                 "assets": lambda t=name_: assets(t),
             })
-    return name, archived, releases
+
+    latest = None
+    if find_latest:
+        link = urllib.parse.urlsplit(fetch(f"https://github.com/{name}/releases/latest")[0]).path
+        if "/releases/tag/" not in link:
+            raise Problem("no release is marked as latest")
+        latest = urllib.parse.unquote(link.split("/releases/tag/", 1)[1])
+        if all(r["tag"] != latest for r in releases):
+            releases.append({"tag": latest, "title": latest, "pre": False, "date": "",
+                             "assets": lambda: assets(latest)})
+    return name, archived, releases, latest
+
+
+def in_order(releases, settings, latest=None):
+    """Puts releases in the order Obtainium 1.7.5 tries them when an app sorts
+    by date: the one marked as latest first, if there is one, then newest first."""
+    if settings.get("sortMethodChoice") != "date":
+        raise Problem("uses a release order this check doesn't support")
+
+    def date(release):
+        if settings.get("useLatestAssetDateAsReleaseDate"):
+            return max((added for _, _, added in release["assets"]()), default="")
+        return release["date"]
+
+    return sorted(releases, key=lambda r: (r["tag"] == latest, date(r)), reverse=True)
 
 
 def pick_apks(releases, settings):
@@ -135,7 +176,7 @@ def pick_apks(releases, settings):
         if len(apks) > 1 and settings.get("autoApkFilterByArch"):
             apks = [a for a in apks if re.search(r"arm64|aarch64", a[0], re.I)] or apks
         if apks:
-            return [link for _, link in apks]
+            return [link for _, link, _ in apks]
         if settings.get("includeZips") and any(a[0].lower().endswith(".zip") for a in found):
             return []  # the APK is inside a ZIP, so it can't be checked here
     raise Problem("no matching APK")
@@ -264,12 +305,13 @@ def check_once(app):
     repo = "/".join(urllib.parse.urlsplit(app["url"]).path.strip("/").split("/")[:2])
     found = {"repo": repo}
     try:
-        name, archived, releases = (repo_from_api if TOKEN else repo_from_web)(repo)
+        name, archived, releases, latest = (repo_from_api if TOKEN else repo_from_web)(
+            repo, bool(settings.get("verifyLatestTag")))
         if name.lower() != repo.lower():
             found["moved"] = name
         if archived:
             found["archived"] = True
-        links, others = pick_apks(releases, settings), set()
+        links, others = pick_apks(in_order(releases, settings, latest), settings), set()
         for link in links[:MAX_APKS]:
             apk = RemoteApk(link)
             directory, entry = apk.directory()

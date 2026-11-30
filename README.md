@@ -29,6 +29,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 
 - Most game ports need files from your own copy of the game. This pack doesn't include any.
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
+- ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
 - The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, gen1recomp, Gen2Recomped, Legacy of Darkness Recompiled, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
@@ -63,6 +64,8 @@ Once this repo is on GitHub, a check runs every Monday. You can also start it un
 - apps with no matching release or APK
 - APKs with a different app ID or signing key
 
+For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it.
+
 It checks only apps from GitHub. It can't read IDs or keys from track-only apps or APKs inside ZIP files. New Eden Duo companions aren't reported because they all link to the same repo.
 
 The check doesn't change the pack or the page. If it finds something to review, the run fails and its summary lists the changes. GitHub can email you about failed runs, depending on your notification settings. In public repos, GitHub pauses scheduled checks after 60 days without activity. You can turn them back on under **Actions**.
@@ -96,10 +99,11 @@ python -m http.server 8000
 
 Then open http://localhost:8000.
 
-Run the tests with a current version of Node.js:
+Run the tests with a current version of Node.js and Python 3:
 
 ```
 node --test
+python tests/test_check_lists.py
 ```
 
 ## Files
@@ -112,6 +116,7 @@ node --test
 - `tools/check_lists.py`: checks the apps and lists
 - `.github/workflows/check-lists.yml`: runs that check each week
 - `tests/rules.test.js`: tests for the rules and saved packs
+- `tests/test_check_lists.py`: tests for the weekly check
 
 ## Update the packs
 
