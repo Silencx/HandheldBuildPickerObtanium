@@ -350,6 +350,12 @@
    ],
    "repo": "ARMSX2/ARMSX3"
   },
+  "pack.json: com.ast.openmw": {
+   "keys": [
+    "a3810c7ae720118333f68c55f49cd4145fd4a02ec01127f8cc6256d6a507f41a"
+   ],
+   "repo": "Andiweli/OpenMW-Android"
+  },
   "pack.json: com.aure.banjorecomp": {
    "keys": [
     "e49ebdad718b4621a57512c196382922add5617b6fc200ec0e050c75b26fbe60"
@@ -476,6 +482,12 @@
     "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6"
    ],
    "repo": "ClassicOldSong/moonlight-android"
+  },
+  "pack.json: com.linkzenic.soh": {
+   "keys": [
+    "f608b8ed8a09fd6c8890dee105f3268ad5577638ec3aa2544ff4618f399efd3e"
+   ],
+   "repo": "linkzenic/Shipwright-Ports"
   },
   "pack.json: com.magneticchen.daijishou": {
    "keys": [
@@ -621,6 +633,12 @@
     "c1dbe0a0d72d830a5779476b346a750d0a37515adef992cad2f3863058f7f2f2"
    ],
    "repo": "chrissotraidis/kartpad"
+  },
+  "pack.json: dev.net64.ghostship": {
+   "keys": [
+    "00785240a0c0db6c54e115c11b4e0ea71540ccce41c39f2ec5c3f8fb86d9485a"
+   ],
+   "repo": "HarbourMasters/Ghostship"
   },
   "pack.json: dev.picori.tmc": {
    "keys": [
@@ -876,6 +894,19 @@
    "https://play.google.com/store/apps/details?id=com.chimbori.hermitcrab&pli=1": "",
    "https://www.nexusmods.com/fallout4/mods/67428": "",
    "https://www.nexusmods.com/stardewvalley/mods/55498": ""
+  },
+  "Obtainium Android Recomps": {
+   "1427406465 https://github.com/heyalmoo/Obtainium-Android-Recomps": "af42cd885a80a2a6",
+   "com.ast.openmw https://github.com/Andiweli/OpenMW-Android": "d293024a11f2250b",
+   "com.aure.banjorecomp https://github.com/AurelioB/BanjoRecomp-Android": "c6da660379677a5e",
+   "com.halo.decomp https://github.com/FulGerNet/halo-ce-android": "08c0d90a265b025a",
+   "com.linkzenic.soh https://github.com/linkzenic/Shipwright-Android": "9fc3a1968a6fccbd",
+   "com.openport.galaxyandroid https://github.com/OpenPort-Labs/Galaxy-Android": "03d12dd427dc7d1b",
+   "com.perfectdark.port https://github.com/izzy2lost/perfect_dark": "168853fd8b35a4b3",
+   "com.starship.android https://github.com/izzy2lost/Starship": "c7356a610d6ca12e",
+   "dev.net64.ghostship https://github.com/HarbourMasters/Ghostship": "f9543e5708413b57",
+   "dev.twilitrealm.dusk https://github.com/TwilitRealm/dusklight": "9d1b31889e0ad73d",
+   "io.github.hm64recomp https://github.com/igawa6/HarvestMoon64Recomp": "cb6ef96348ef5fb9"
   },
   "Obtainium Emulation Pack": {
    "476086958 https://github.com/StevenMXZ/Adreno-Tools-Drivers": "3e93d1200c86d07e",

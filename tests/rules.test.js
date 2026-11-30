@@ -110,6 +110,44 @@ test("the update check option changes only its own setting", () => {
   assert.throws(() => R.buildPack(raw.replace(on, on + "," + on), [], { checkAll: true }), /exactly once/);
 });
 
+test("app types choose which apps are saved and change nothing else", () => {
+  const types = Object.keys(JSON.parse(JSON.parse(raw).settings.categories));
+  const settings = raw.slice(raw.lastIndexOf(',"settings":'));
+  for (const [gpu, android] of [[adreno(740), 13], [adreno(830), 15], [adreno(650), 10], [mali, 14]]) {
+    const recs = R.recommend({ gpu, android });
+    for (const dual of [null, dualRaw]) {
+      const full = R.buildPack(raw, recs, { dual });
+      const { apps } = JSON.parse(full);
+      assert.equal(R.buildPack(raw, recs, { dual, types }), full);
+      // Each type on its own, then everything except that type. Leaving out
+      // emulators also leaves out every app the page chooses a build for.
+      for (const type of types) {
+        for (const chosen of [[type], types.filter((t) => t !== type)]) {
+          const out = R.buildPack(raw, recs, { dual, types: chosen });
+          const expected = apps.filter((a) => chosen.includes(a.categories[0]));
+          assert.ok(expected.length > 0);
+          assert.deepEqual(JSON.parse(out).apps, expected);
+          assert.ok(out.endsWith(settings));
+          assert.equal(R.buildPack(raw, recs, { dual, types: chosen, checkAll: true }),
+            out.replace('"onlyCheckInstalledOrTrackOnlyApps":true', '"onlyCheckInstalledOrTrackOnlyApps":false'));
+        }
+      }
+      assert.throws(() => R.buildPack(raw, recs, { dual, types: [] }), /No apps chosen/);
+    }
+  }
+  // A missing app is still reported, even if its type is left out.
+  assert.throws(() => R.buildPack(raw, [{ id: "not.in.pack" }], { types: ["Streaming"] }), /Not in the pack/);
+});
+
+test("every app has one type, and the page lists every type", () => {
+  const types = Object.keys(JSON.parse(JSON.parse(raw).settings.categories)).sort();
+  const apps = [...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps];
+  for (const app of apps) assert.equal(app.categories.length, 1, app.id);
+  assert.deepEqual([...new Set(apps.map((a) => a.categories[0]))].sort(), types);
+  const list = read("index.html").match(/const CATEGORIES = \[\n([\s\S]*?)\n  \];/)[1];
+  assert.deepEqual([...list.matchAll(/^ +\["([^"]+)", "[^"]+", "[^"]+"\],$/gm)].map((m) => m[1]).sort(), types);
+});
+
 test("recognizes only the listed dual-screen models", () => {
   for (const model of ["AYN Thor", " ayn thor ", "Retroid Pocket Duo", "Retroid Pocket Duo Lite", "AYANEO Pocket DS"]) {
     assert.equal(R.isDualModel(model), true, model);
@@ -141,6 +179,27 @@ test("dual-screen packs keep every single-screen app and add the dual-screen one
   }
 });
 
+test("both versions of Ship of Harkinian and Ghostship are included and labeled", () => {
+  const byId = new Map(JSON.parse(raw).apps.map((a) => [a.id, a]));
+  for (const pair of [["com.dishii.soh", "com.linkzenic.soh"], ["com.ghostship.android", "dev.net64.ghostship"]]) {
+    const [older, newer] = pair.map((id) => byId.get(id));
+    assert.notEqual(older.name, newer.name);
+    assert.match(JSON.parse(older.additionalSettings).about, /^Older /);
+    assert.match(JSON.parse(newer.additionalSettings).about, /^Newer /);
+  }
+  // These use the real file names from each release.
+  const pick = (id, names) => {
+    const s = JSON.parse(byId.get(id).additionalSettings);
+    const types = s.includeZips ? /\.(apk|zip)$/i : /\.apk$/i;
+    return names.filter((n) => types.test(n) && new RegExp(s.apkFilterRegEx).test(n));
+  };
+  assert.deepEqual(pick("com.linkzenic.soh", [
+    "Ship-of-Harkinian-9.3.1-iOS-unsigned.ipa", "Ship-of-Harkinian-9.3.1-tvOS-unsigned.ipa", "soh_release_v9.3.1-android.4.apk",
+  ]), ["soh_release_v9.3.1-android.4.apk"]);
+  assert.deepEqual(pick("dev.net64.ghostship", ["Android", "iOS", "Linux", "Mac", "Win64"].map((x) => `Nautilus-Alfa-${x}.zip`)),
+    ["Nautilus-Alfa-Android.zip"]);
+});
+
 test("single-screen packs leave out the apps that need two screens", () => {
   const single = new Map(JSON.parse(R.buildPack(raw, [])).apps.map((a) => [a.id, a]));
   for (const id of ["com.khumam.gbaduo", "xyz.blacksheep.mjolnir", "com.esde.companion", "jr.brian.home"]) {
@@ -153,10 +212,12 @@ test("single-screen packs leave out the apps that need two screens", () => {
 test("every app has the details Obtainium needs", () => {
   const categories = JSON.parse(JSON.parse(raw).settings.categories);
   for (const app of [...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps]) {
-    // Numbers are temporary IDs, which Obtainium replaces. Other apps must have
-    // the ID in their APK, or Obtainium stops the install.
-    const temporary = /^\d+$/.test(app.id) && !app.categories.includes("Game Ports");
-    if (!temporary) assert.match(app.id, /^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/);
+    // Track-only apps aren't installed, so they can have a temporary numeric ID.
+    // Other apps must have the ID in their APK. If it's different, Obtainium
+    // stops the install. If it's temporary, Obtainium replaces it after the
+    // install, and importing the pack again adds the app twice.
+    const { trackOnly } = JSON.parse(app.additionalSettings);
+    assert.match(app.id, trackOnly ? /^(\d+|[A-Za-z]\w*(\.[A-Za-z]\w*)+)$/ : /^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/);
     assert.match(app.url, /^https:\/\//, app.id);
     assert.ok(app.categories.every((c) => c in categories), app.id);
     const settings = JSON.parse(app.additionalSettings);

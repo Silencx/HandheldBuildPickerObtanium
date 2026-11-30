@@ -1,11 +1,14 @@
-"""Tests that the weekly check picks the same release as Obtainium.
+"""Tests that the weekly check picks the same releases and files as Obtainium.
 
-Each test runs on GitHub's API data and on its web pages, because the check uses
-the API on GitHub and the web pages elsewhere. Nothing here goes online.
+The release tests run on GitHub's API data and on its web pages, because the
+check uses the API on GitHub and the web pages elsewhere. Nothing here goes online.
 """
 import importlib.util
+import io
+import json
 import sys
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -124,6 +127,68 @@ class ReleaseOrder(unittest.TestCase):
         with mock.patch.object(check, "fetch", fake_fetch(releases, None)):
             with self.assertRaisesRegex(check.Problem, "no release is marked as latest"):
                 check.repo_from_web("a/b", True)
+
+
+class Zips(unittest.TestCase):
+    # As with Ghostship, which has a ZIP for each system.
+    SETTINGS = {"includeZips": True, "apkFilterRegEx": "Android", "fallbackToOlderReleases": True}
+
+    def picks(self, *releases, **settings):
+        found = [{"pre": False, "title": "x", "assets": lambda names=names: [(n, n, "") for n in names]}
+                 for names in releases]
+        return check.pick_apks(found, {**self.SETTINGS, **settings})
+
+    def test_file_filter_also_applies_to_zips(self):
+        new, old = ["Game-Win64.zip", "Game-Linux.zip"], ["Game-Android.zip", "Game-Win64.zip"]
+        self.assertEqual(self.picks(old), ["Game-Android.zip"])
+        self.assertEqual(self.picks(new, old), ["Game-Android.zip"])
+        with self.assertRaisesRegex(check.Problem, "no matching APK"):
+            self.picks(new)
+
+    def test_zips_are_ignored_unless_included(self):
+        with self.assertRaisesRegex(check.Problem, "no matching APK"):
+            self.picks(["Game-Android.zip"], includeZips=False)
+
+    def open(self, files, **settings):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, content in files.items():
+                z.writestr(name, content)
+        with mock.patch.object(check, "fetch", lambda *a, **k: ("", {}, data.getvalue()[:k["limit"]])):
+            return [apk.data for apk in check.open_apks("https://example.com/Game-Android.zip", settings)]
+
+    def test_apks_are_read_from_inside_zips(self):
+        files = {"readme.txt": b"text", "game.apk": b"game", "extra/other.APK": b"other"}
+        self.assertEqual(self.open(files), [b"game", b"other"])
+        self.assertEqual(self.open(files, zippedApkFilterRegEx="^game"), [b"game"])
+        with self.assertRaisesRegex(check.Problem, "no matching APK in the ZIP"):
+            self.open({"readme.txt": b"text"})
+
+    def test_large_zips_are_not_unpacked(self):
+        files = {"game.apk": b"0" * 5000}  # much smaller once it's zipped
+        with mock.patch.object(check, "MAX_ZIP", 1000):
+            with self.assertRaisesRegex(ValueError, "APKs in the ZIP are too large"):
+                self.open(files)
+        with mock.patch.object(check, "MAX_ZIP", 50):
+            with self.assertRaisesRegex(ValueError, "the ZIP is too large"):
+                self.open(files)
+
+
+class Lists(unittest.TestCase):
+    def test_reads_every_json_list(self):
+        app = {"id": "a.b", "url": "https://github.com/a/b", "name": "Old name"}
+        names = [name for name, url in check.LISTS.items() if url.endswith(".json")]
+        self.assertEqual(names, ["Obtainium Emulation Pack", "Obtainium Android Recomps"])
+        for name in names:
+            before = check.read_list(name, json.dumps({"apps": [app]}))
+            after = check.read_list(name, json.dumps({"apps": [{**app, "name": "New name"}]}))
+            self.assertEqual(list(before), ["a.b https://github.com/a/b"])
+            self.assertEqual(len(check.compare_list(name, before, after)), 1)
+
+    def test_reads_links_from_tables(self):
+        text = ("[Not in a table](https://github.com/c/d)\n"
+                "| [Game](https://github.com/a/b/releases/tag/1) | ![](https://example.com/y.png) |")
+        self.assertEqual(check.read_list("Dual-Screen Games", text), {"https://github.com/a/b": ""})
 
 
 class Reports(unittest.TestCase):

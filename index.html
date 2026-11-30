@@ -71,10 +71,13 @@ dd { margin: 0; overflow-wrap: anywhere; }
 dd.raw { font: 400 .9375rem/1.5 var(--mono); }
 .hints { display: grid; gap: .5rem; }
 .hints p { font-size: .9375rem; color: var(--muted); max-width: 62ch; }
-.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; padding-block: .25rem .5rem; }
+.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; align-content: start; padding-block: .25rem .5rem; }
 .choice input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .choice label { font-size: 1rem; font-weight: 500; color: var(--fg); cursor: pointer; }
 .choice p { grid-column: 2; padding: 0; font-size: .9375rem; color: var(--muted); max-width: 60ch; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-size: .9375rem; color: var(--muted); }
+#types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .25rem 1.5rem; padding-block: .75rem .25rem; }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 button { min-height: 3rem; padding: .5rem 1.25rem; font: 600 1rem var(--body); color: var(--accent-fg); background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
 button:disabled { color: var(--muted); background: var(--skip-bg); cursor: not-allowed; }
@@ -156,6 +159,13 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   <section class="step" aria-labelledby="step-2">
     <h2 id="step-2"><span class="num">2</span> Save your pack</h2>
     <p>You'll choose which apps to install in step&nbsp;3, so saving the pack won't install anything.</p>
+    <details id="type-options" hidden>
+      <summary id="type-title">Choose what to include</summary>
+      <fieldset>
+        <legend>Turn off anything you don't want. Apps already in Obtainium will stay there.</legend>
+        <div id="types"></div>
+      </fieldset>
+    </details>
     <div class="save">
       <button id="save" type="button" disabled>Save pack for this device</button>
       <p id="save-status" role="status"></p>
@@ -170,7 +180,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
         <div class="choice">
           <input type="checkbox" id="check-all" autocomplete="off" aria-describedby="check-all-note">
           <label for="check-all">Include apps I haven't installed in update checks</label>
-          <p id="check-all-note">Most people can leave this off. It lets you see the latest version of apps you haven't installed, but you need to add a GitHub access token in Obtainium first, under <b>Settings &gt; Source-specific</b>. Without one, checking the whole pack goes over GitHub's limit of 60 requests an hour, so you'll see errors.</p>
+          <p id="check-all-note">Most people can leave this off. It lets you see the latest version of apps you haven't installed, but you need to add a GitHub access token in Obtainium first, under <b>Settings &gt; Source-specific</b>. Without one, GitHub allows only 60 requests an hour, so checking a large pack will cause errors.</p>
         </div>
       </details>
     </div>
@@ -209,6 +219,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       <dl>
         <div><dt>Emulator</dt><dd>An app that plays games made for another system, such as a console.</dd></div>
         <div><dt>Game port</dt><dd>A version of a game made to run on another system, such as Android. Many are made by fans.</dd></div>
+        <div><dt>Recomp or decomp</dt><dd>A game port made from the original game's code. A recompilation (recomp) converts the code with software. A decompilation (decomp) rewrites it so people can read and change it.</dd></div>
         <div><dt>Pack</dt><dd>The file this page makes. It gives Obtainium a list of apps and some settings.</dd></div>
         <div><dt>Build</dt><dd>A version of an app. Some are made for certain devices.</dd></div>
         <div><dt>GPU</dt><dd>The graphics chip. In handhelds, it's usually part of the main processor.</dd></div>
@@ -229,7 +240,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     <details>
       <summary>What happens to apps already in Obtainium?</summary>
       <p>Importing replaces matching apps, including their saved versions. It also changes any Obtainium settings included in the pack, so export a backup first.</p>
-      <p>Other apps stay in Obtainium, including old entries from other lists. If you remove an old entry, don't uninstall the app from your device unless you've backed up its saves.</p>
+      <p>Other apps stay in Obtainium, including old entries from other lists and any types you left out of your pack. If you remove an old entry, don't uninstall the app from your device unless you've backed up its saves.</p>
     </details>
     <details>
       <summary>How does this page choose?</summary>
@@ -239,7 +250,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     </details>
     <details>
       <summary>Where do the apps come from?</summary>
-      <p>They come from <a href="https://github.com/RJNY/Obtainium-Emulation-Pack">Obtainium Emulation Pack</a>, <a href="https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp">Obtainium Recomp Decomp</a> and <a href="https://github.com/codm2000/Dual-Screen-Games">Dual-Screen Games</a>.</p>
+      <p>They come from <a href="https://github.com/RJNY/Obtainium-Emulation-Pack">Obtainium Emulation Pack</a>, <a href="https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp">Obtainium Recomp Decomp</a>, <a href="https://github.com/codm2000/Dual-Screen-Games">Dual-Screen Games</a> and <a href="https://github.com/heyalmoo/Obtainium-Android-Recomps">Obtainium Android Recomps</a>.</p>
       <p>Some apps were left out. <a href="https://github.com/Silencx/HandheldBuildPickerObtanium#apps-left-out">See which ones and why</a>.</p>
     </details>
     <details>
@@ -255,11 +266,15 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   const R = window.PackRules;
   const $ = (id) => document.getElementById(id);
   const VERDICT = { match: "Good match", check: "Try this first", skip: "Left out" };
-  // Pack categories in the order shown, with plainer names.
+  // Pack categories in the order shown, with plainer names and descriptions.
   const CATEGORIES = [
-    ["Emulator", "Emulators"], ["Game Ports", "Game ports"], ["Frontend", "Game launchers"],
-    ["PC Emulation", "PC games"], ["Streaming", "Game streaming"], ["Utilities", "Tools"],
-    ["Track Only", "Track-only", "Obtainium tells you about new versions of these but doesn't install them."],
+    ["Emulator", "Emulators", "Play games made for consoles and other systems."],
+    ["Game Ports", "Game ports", "Games that run on Android without an emulator, including recomps and decomps."],
+    ["Frontend", "Game launchers", "Browse and start your games from one place."],
+    ["PC Emulation", "PC games", "Run Windows games and other PC games on your device."],
+    ["Streaming", "Game streaming", "Play games from your PC over a network."],
+    ["Utilities", "Tools", "Change device settings, manage game files and more. In dual-screen packs, this includes second-screen apps."],
+    ["Track Only", "Track-only", "Obtainium tells you about new versions of these, such as GPU drivers, but doesn't install them."],
   ];
   const MIN_ANDROID = 8, MAX_ANDROID = 17;
   // True once each one is detected or chosen.
@@ -291,6 +306,22 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   }
   $("android").append(option("7", "Android 7 or older"));
 
+  for (const [category, title, about] of CATEGORIES) {
+    const box = el("div", "choice"), input = el("input"), label = el("label", "", title), note = el("p", "", about);
+    input.type = "checkbox";
+    input.value = category;
+    input.checked = true;
+    input.autocomplete = "off";
+    input.id = label.htmlFor = "type-" + category.toLowerCase().replace(" ", "-");
+    note.id = input.id + "-note";
+    input.setAttribute("aria-describedby", note.id);
+    label.append(el("span", "count"));
+    box.append(input, label, note);
+    $("types").append(box);
+  }
+  const typeInputs = [...$("types").querySelectorAll("input")];
+  const chosenTypes = () => typeInputs.filter((i) => i.checked).map((i) => i.value);
+
   function device() {
     const g = $("gpu").value, a = $("android").value;
     return {
@@ -319,9 +350,6 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       : "Not confirmed for the faster ARMSX2 and ARMSX3 builds";
 
     $("find-help").hidden = known.gpu && known.android;
-    $("builds-info").textContent =
-      !recs.length ? "Choose your GPU and Android version in step 1 to see them."
-      : "Some emulators come in different versions, called builds. Your pack is already set up with the choices below.";
     $("apps").replaceChildren(...recs.map((rec) => {
       const li = el("li"), pick = el("div", "pick"), more = el("details");
       pick.append(el("p", "build", rec.build));
@@ -343,26 +371,49 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       li.append(name, pick, el("span", "verdict " + rec.status, VERDICT[rec.status]));
       return li;
     }));
+    renderBuildsInfo(recs);
     renderSave(recs);
     renderPack();
   }
 
-  function makePack() {
+  function renderBuildsInfo(recs = R.recommend(device())) {
+    const included = chosenTypes().includes("Emulator");
+    $("apps").hidden = !included;
+    $("builds-info").textContent =
+      !included ? "You've left emulators out of your pack. To see them here, turn on Emulators under Choose what to include in step 2."
+      : !recs.length ? "Choose your GPU and Android version in step 1 to see them."
+      : "Some emulators come in different versions, called builds. Your pack is already set up with the choices below.";
+  }
+
+  function makePack(types = chosenTypes()) {
     return R.buildPack(packs.base, R.recommend(device()), {
       checkAll: $("check-all").checked,
       dual: $("screens").value === "dual" ? packs.dual : null,
+      types,
     });
   }
 
-  // Lists the apps in the pack. It's parsed only to show them. The saved file uses the text.
+  // Shows the choices and lists the apps in the pack. It's parsed only to show
+  // them. The saved file uses the text.
   function renderPack() {
-    const show = !!packs;
-    $("pack-apps").hidden = !show;
-    if (!show) return;
+    const types = chosenTypes(), all = types.length === CATEGORIES.length;
+    $("type-options").hidden = !packs || (downloadsReady && !downloads);
+    $("type-title").textContent = "Choose what to include" + (all ? "" : ` (${types.length} of ${CATEGORIES.length} types)`);
+    $("pack-apps").hidden = !packs || !types.length;
+    if (!packs) return;
+    // The count next to each type also covers the types that are turned off.
+    const every = JSON.parse(makePack(null)).apps;
+    for (const input of typeInputs) {
+      input.labels[0].querySelector(".count").textContent = ` (${every.filter((a) => a.categories.includes(input.value)).length})`;
+    }
+    if (!types.length) return;
     const { apps } = JSON.parse(makePack());
     // Until the device is known, this includes apps that might be left out for it.
-    $("pack-title").textContent = known.gpu && known.android ? `See the ${apps.length} apps in your pack` : `See all ${apps.length} apps`;
-    $("pack-list").replaceChildren(...CATEGORIES.flatMap(([category, title, note]) => {
+    $("pack-title").textContent =
+      known.gpu && known.android ? `See the ${apps.length} apps in your pack`
+      : all ? `See all ${apps.length} apps` : `See the ${apps.length} apps you've chosen`;
+    $("pack-list").replaceChildren(...CATEGORIES.flatMap(([category, title, about]) => {
+      const note = category === "Track Only" && about;
       const list = el("ul"), found = apps.filter((a) => a.categories.includes(category));
       if (!found.length) return [];
       for (const app of found.sort((a, b) => a.name.localeCompare(b.name, "en"))) {
@@ -377,10 +428,11 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   function renderSave(recs = R.recommend(device())) {
     const ready = known.gpu && known.android && recs.length > 0;
     $("save").hidden = $("more-options").hidden = downloadsReady && !downloads;
-    $("save").disabled = saving || checking || !ready || !packs || !downloads;
+    $("save").disabled = saving || checking || !ready || !packs || !downloads || !chosenTypes().length;
     $("save-status").textContent =
       downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup in each emulator's details below."
       : packsFailed ? "The pack didn't load. Reload the page to save it."
+      : !chosenTypes().length ? "Choose at least one type of app to include."
       : !ready ? "First, choose your GPU and Android version in step 1."
       : !packs ? "Loading the apps..."
       : "After you save it, go to step 3.";
@@ -401,8 +453,9 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     $("screens-note").textContent = "Using the screen type you chose.";
   });
   // Clear the last save message, since that file used the other choice.
-  for (const id of ["screens", "check-all"]) $(id).addEventListener("change", () => { if (packs) renderSave(); });
-  $("screens").addEventListener("change", renderPack);
+  for (const id of ["screens", "check-all", "types"]) $(id).addEventListener("change", () => { if (packs) renderSave(); });
+  for (const id of ["screens", "types"]) $(id).addEventListener("change", renderPack);
+  $("types").addEventListener("change", () => renderBuildsInfo());
 
   function readRenderer() {
     try {
@@ -501,13 +554,14 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   };
   $("save").addEventListener("click", async () => {
     const d = device(), checkAll = $("check-all").checked, dual = $("screens").value === "dual";
+    const custom = chosenTypes().length < CATEGORIES.length;
     let message;
     try {
       const data = makePack();
       const gpuName = d.gpu.kind === "adreno" ? `adreno-${d.gpu.model}` : "other-gpu";
       saving = true; $("save").disabled = true;
       const { status } = await downloads.save({
-        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}-${dual ? "dual" : "single"}-screen${checkAll ? "-check-all" : ""}.json`, data,
+        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}-${dual ? "dual" : "single"}-screen${custom ? "-custom" : ""}${checkAll ? "-check-all" : ""}.json`, data,
       });
       message = (status === "started" ? "Download started." : "Saved.") +
         " Go to step 3 to add it to Obtainium." +
@@ -550,6 +604,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     else try { downloads = (await window.claude.use("downloads")) || null; } catch { downloads = null; }
     downloadsReady = true;
     renderSave();
+    renderPack();
   })();
 })();
 </script>

@@ -210,7 +210,7 @@
   // would turn 8.0 into 8, and Obtainium would store the wrong type.
   // options.checkAll: include apps that aren't installed in update checks.
   // options.dual: the text of dual.json, to make a dual-screen pack.
-  function buildPack(raw, recs, { checkAll = false, dual = null } = {}) {
+  function buildPack(raw, recs, { checkAll = false, dual = null, types = null } = {}) {
     const cut = raw.lastIndexOf(',"settings":');
     if (!raw.startsWith('{"apps":[') || cut < 0) throw new Error("Unexpected pack format");
     const settings = raw.slice(cut);
@@ -221,6 +221,7 @@
       const rec = byId.get(app.id);
       byId.delete(app.id);
       if (rec && rec.remove) continue;
+      if (types && !app.categories.some((c) => types.includes(c))) continue;
       if (rec && rec.settings) {
         app.additionalSettings = JSON.stringify({ ...JSON.parse(app.additionalSettings), ...rec.settings });
       }
@@ -228,6 +229,7 @@
       out.push(app);
     }
     if (byId.size) throw new Error("Not in the pack: " + [...byId.keys()].join(", "));
+    if (!out.length) throw new Error("No apps chosen");
     return '{"apps":' + JSON.stringify(out) + (checkAll ? checkAllApps(settings) : settings);
   }
 

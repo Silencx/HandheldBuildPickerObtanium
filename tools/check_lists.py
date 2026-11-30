@@ -5,12 +5,13 @@
 
 It never changes the packs. For each GitHub app, it picks a release much as
 Obtainium does, then reads the APK's package ID and signing key with range
-requests, so it doesn't download whole APKs. It doesn't check apps from other
-sources. With GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads
-GitHub's web pages.
+requests, so it doesn't download whole APKs. If the APK is inside a ZIP, it
+reads the ZIP into memory. It doesn't check apps from other sources. With
+GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads GitHub's web pages.
 """
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -20,6 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -30,6 +32,7 @@ SAVED = ROOT / "sources.json"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; release-check)"}
 MAX_PART = 24_000_000  # the most to read from an APK at once
+MAX_ZIP = 100_000_000  # the largest ZIP to read, and the most to unpack from it
 MAX_RELEASES = 10
 RETRY_AFTER = 15  # seconds
 MAX_APKS = 12  # some releases have a separate APK for each package ID
@@ -38,6 +41,7 @@ LISTS = {
     "Obtainium Emulation Pack": "https://raw.githubusercontent.com/RJNY/Obtainium-Emulation-Pack/HEAD/src/applications.json",
     "Obtainium Recomp Decomp": "https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp/raw/branch/main/README.md",
     "Dual-Screen Games": "https://raw.githubusercontent.com/codm2000/Dual-Screen-Games/HEAD/README.md",
+    "Obtainium Android Recomps": "https://raw.githubusercontent.com/heyalmoo/Obtainium-Android-Recomps/HEAD/obtainium-android-recomps.json",
 }
 
 
@@ -159,9 +163,11 @@ def in_order(releases, settings, latest=None):
 
 
 def pick_apks(releases, settings):
-    """Finds the APKs Obtainium would offer. Returns their download links."""
+    """Finds the APKs, or the ZIPs they're in, that Obtainium would offer.
+    Returns their download links."""
     title = settings.get("filterReleaseTitlesByRegEx")
     names = settings.get("apkFilterRegEx")
+    kinds = (".apk", ".zip") if settings.get("includeZips") else (".apk",)
     usable = [r for r in releases
               if (settings.get("includePrereleases") or not r["pre"]) and (not title or re.search(title, r["title"]))]
     if not usable:
@@ -169,16 +175,13 @@ def pick_apks(releases, settings):
     if settings.get("trackOnly"):
         return []
     for release in usable[:MAX_RELEASES if settings.get("fallbackToOlderReleases") else 1]:
-        found = release["assets"]()
-        apks = [a for a in found if a[0].lower().endswith(".apk")]
+        apks = [a for a in release["assets"]() if a[0].lower().endswith(kinds)]
         if names:
             apks = [a for a in apks if bool(re.search(names, a[0])) != bool(settings.get("invertAPKFilter"))]
         if len(apks) > 1 and settings.get("autoApkFilterByArch"):
             apks = [a for a in apks if re.search(r"arm64|aarch64", a[0], re.I)] or apks
         if apks:
             return [link for _, link, _ in apks]
-        if settings.get("includeZips") and any(a[0].lower().endswith(".zip") for a in found):
-            return []  # the APK is inside a ZIP, so it can't be checked here
     raise Problem("no matching APK")
 
 
@@ -243,6 +246,36 @@ class RemoteApk:
                         found.add(hashlib.sha256(cert).hexdigest())
             p += 8 + length
         return sorted(found)
+
+
+class LocalApk(RemoteApk):
+    """An APK that's already in memory."""
+
+    def __init__(self, data):
+        self.data, self.size = data, len(data)
+
+    def read(self, start, length):
+        if length <= 0 or start < 0 or start + length > self.size:
+            raise ValueError("unexpected APK layout")
+        return self.data[start:start + length]
+
+
+def open_apks(link, settings):
+    """Returns the APK at a link, or the matching APKs inside it if it's a ZIP."""
+    if not link.lower().endswith(".zip"):
+        return [RemoteApk(link)]
+    data = fetch(link, limit=MAX_ZIP + 1)[2]
+    if len(data) > MAX_ZIP:
+        raise ValueError("the ZIP is too large to check")
+    names = settings.get("zippedApkFilterRegEx")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        apks = [f for f in z.infolist() if f.filename.lower().endswith(".apk")
+                and (not names or re.search(names, f.filename))]
+        if not apks:
+            raise Problem("no matching APK in the ZIP")
+        if sum(f.file_size for f in apks) > MAX_ZIP:
+            raise ValueError("the APKs in the ZIP are too large to check")
+        return [LocalApk(z.read(f)) for f in apks]
 
 
 def sized(data, at=0):
@@ -312,8 +345,7 @@ def check_once(app):
         if archived:
             found["archived"] = True
         links, others = pick_apks(in_order(releases, settings, latest), settings), set()
-        for link in links[:MAX_APKS]:
-            apk = RemoteApk(link)
+        for apk in (apk for link in links[:MAX_APKS] for apk in open_apks(link, settings)):
             directory, entry = apk.directory()
             actual = package_id(apk.manifest(entry))
             if actual == app["id"]:
@@ -334,7 +366,7 @@ def check_once(app):
 
 def read_list(name, text):
     """Returns each list entry and a value that changes when its setup does."""
-    if name == "Obtainium Emulation Pack":
+    if LISTS[name].endswith(".json"):
         return {
             f"{a['id']} {a['url']}": hashlib.sha256(json.dumps(a, sort_keys=True).encode()).hexdigest()[:16]
             for a in json.loads(text)["apps"]

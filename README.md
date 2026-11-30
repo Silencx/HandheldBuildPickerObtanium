@@ -2,16 +2,16 @@
 
 **[Open Handheld Build Picker](https://silencx.github.io/HandheldBuildPickerObtanium/)**
 
-This page combines apps from three lists into one [Obtainium](https://github.com/ImranR98/Obtainium) pack of Android emulators, game ports and tools. It also picks suitable emulator builds and includes dual-screen apps if your device has two screens. You can see every app in the pack before you save it, and the page explains how to add it to Obtainium.
+This page combines apps from four lists into one [Obtainium](https://github.com/ImranR98/Obtainium) pack of Android emulators, game ports and tools. It also picks suitable emulator builds and includes dual-screen apps if your device has two screens. You can choose which types of app to include and see every app in the pack before you save it. The page also explains how to add it to Obtainium.
 
 It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The recommendations come from the developers' notes and build files. The builds haven't been speed tested. Browsers don't share the CPU model, so the page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3.
 
 ## Single or dual screen
 
-- **Single screen** has 92 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 139 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 95 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 142 apps. It adds the dual-screen apps to the single-screen ones.
 
-Those are the totals before the page leaves out builds your device can't use.
+Those are the totals with every type of app included, before the page leaves out builds your device can't use.
 
 Browsers on Android can't count a device's screens, so the page checks its model instead. It recognizes the AYN Thor, Retroid Pocket Duo and AYANEO Pocket DS. For any other dual-screen device, including the Anbernic RG DS, choose **Dual screen** yourself. You can always change the choice.
 
@@ -23,19 +23,36 @@ Dual-screen packs also include Eden Duo. It installs separately from Eden, and y
 
 If you've already imported one of the original lists, leaving an app out of this pack doesn't remove it from Obtainium. Remove old entries yourself, especially those from Obtainium Recomp Decomp. When checked, 28 of its 31 entries had a different app ID from the app's APK. Obtainium stops those installs after import. This pack uses the IDs from the APKs, so you may see both the old and new entries.
 
+## Choose what to include
+
+Every type of app is included at first. To leave some out, open **Choose what to include** in step 2 on the page and turn off the ones you don't want. The choices are:
+
+- **Emulators**
+- **Game ports**, including recomps and decomps
+- **Game launchers**
+- **PC games**
+- **Game streaming**
+- **Tools**. In dual-screen packs, this includes second-screen apps
+- **Track-only**. Obtainium tells you about new versions of these but doesn't install them
+
+The list of apps in your pack changes with your choices, and the saved file's name includes `custom`. If you leave out emulators, the page doesn't show its recommended builds.
+
+Leaving out a type doesn't remove its apps from Obtainium or your device. You can include it later by saving and importing a new pack.
+
 ## Before you install
 
-Importing the pack doesn't install any apps. These are unofficial projects, and **nobody has reviewed their code for this pack**. For the apps added from the other two lists, only the app IDs, signing keys, file names, some suspicious archives and the projects' notes were checked. That can't prove an app is safe or contains no game files. The apps weren't installed or run.
+Importing the pack doesn't install any apps. These are unofficial projects, and **nobody has reviewed their code for this pack**. For the apps added from the other three lists, only the app IDs, signing keys, file names, some suspicious archives and the projects' notes were checked. That can't prove an app is safe or contains no game files. The apps weren't installed or run.
 
 - Most game ports need files from your own copy of the game. This pack doesn't include any.
+- Ship of Harkinian and Ghostship each have an older and a newer version, with the developer's name beside each. They have different app IDs, so you can install both. Nobody has checked whether saves from the older versions work in the newer ones. If you already use an older version, back up your saves and keep it until you've tried the newer one.
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
-- The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, gen1recomp, Gen2Recomped, Legacy of Darkness Recompiled, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
-- Of the apps added from the other two lists, Dragon Age: Origins Duo, Eden Duo, Grand Theft Companion, Megingiard, Skate 3 Mobile and Wind Waker HD Recompiled need Android 13 or newer. The page doesn't check the Android version for game ports and companion apps.
+- Of the apps added from the other three lists, Dragon Age: Origins Duo, Eden Duo, Grand Theft Companion, Megingiard, Skate 3 Mobile and Wind Waker HD Recompiled need Android 13 or newer. The page doesn't check the Android version for game ports and companion apps.
 
 ## If versions show as "Unknown"
 
@@ -58,15 +75,15 @@ Some apps may still show an update after you refresh, because their release name
 
 Once this repo is on GitHub, a check runs every Monday. You can also start it under **Actions > Check the lists > Run workflow**. It reports:
 
-- apps and links added to or removed from the three lists
-- changed setups in Obtainium Emulation Pack
+- apps and links added to or removed from the four lists
+- changed setups in Obtainium Emulation Pack and Obtainium Android Recomps
 - GitHub repos that are missing, moved or archived
 - apps with no matching release or APK
 - APKs with a different app ID or signing key
 
 For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it.
 
-It checks only apps from GitHub. It can't read IDs or keys from track-only apps or APKs inside ZIP files. New Eden Duo companions aren't reported because they all link to the same repo.
+It checks only apps from GitHub. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 100 MB or less. New Eden Duo companions aren't reported because they all link to the same repo.
 
 The check doesn't change the pack or the page. If it finds something to review, the run fails and its summary lists the changes. GitHub can email you about failed runs, depending on your notification settings. In public repos, GitHub pauses scheduled checks after 60 days without activity. You can turn them back on under **Actions**.
 
@@ -122,7 +139,9 @@ python tests/test_check_lists.py
 
 Keep `pack.json` and `dual.json` as one-line files. If an app in `dual.json` has the same ID as one in `pack.json`, it replaces that app in dual-screen packs. Otherwise, it's added.
 
-Use the app ID from the APK. Obtainium stops an install if the ID is different, unless the entry has a temporary numeric ID.
+Use the app ID from the APK. Obtainium stops an install if the ID is different, unless the entry has a temporary numeric ID. Only use temporary IDs for track-only apps. Obtainium replaces a temporary ID when it installs the app, so importing the pack again adds a second entry.
+
+Give each app exactly one category, because the page uses categories as its app types. If you add a category, add it to `CATEGORIES` in `index.html` too.
 
 `pack.json` must include the five apps that the page chooses builds for and the `onlyCheckInstalledOrTrackOnlyApps` setting. The tests expect that setting to be `true`.
 
@@ -140,6 +159,10 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 - RACiT
 - Stardew Thor Dual Screen: a mod
 
+**No longer on GitHub**
+
+- Galaxy Android: its project and owner pages weren't found
+
 **Not on GitHub**
 
 - Fallout Pip-Boy: the list says to get its APK from a reupload
@@ -156,6 +179,7 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 - Fanmake Pokémon Maps and Pixel Navigator: include large amounts of map or game-related data
 - OpenFusion Pocket: has a 75 MB game data file that couldn't be checked
 - Showdown DS: the source of its announcer clips isn't clear
+- Halo CE Android: has a 19 MB program file. It looks like it was built from the project's decompiled code, but where all of it came from couldn't be confirmed. Its APK is signed with a debug key
 - Silent Hill: includes character models from an unclear source. It also has only test releases, with several APKs in one release
 
 **Other concerns**
@@ -168,7 +192,7 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 **Replaced**
 
 - Dual Screen Dex is archived. DualDex is included instead
-- OpenMW for Android is no longer developed. OpenMW-DS is included instead and works with one screen
+- The old OpenMW for Android app (`xyzz/openmw-android`) is no longer developed. OpenMW and OpenMW-DS, which also works with one screen, are included instead
 - The old Super Metroid app has been replaced by its developer's MetroidArch, which is in the dual-screen pack
 
 ## Credits
@@ -177,6 +201,7 @@ The apps come from these lists:
 
 - [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) v8.0.1 is the base for the pack and is released under the Unlicense.
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
+- [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, and their descriptions were written for this pack.
 
 Each app belongs to its developer and has its own license.
 
@@ -187,6 +212,7 @@ Changes to apps and settings from the original pack:
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
+- uses RetroArch's real app ID, so importing the pack again doesn't add it twice
 - flags apps as old after 365 days instead of 180
 
 GPU and chip names come from [Wikipedia's Adreno list](https://en.wikipedia.org/wiki/Adreno). The Thor and Pocket Duo model names come from [Megingiard](https://github.com/stormpanda/megingiard). The Pocket DS name comes from [Geekbench](https://browser.geekbench.com/v6/cpu/15726678).
