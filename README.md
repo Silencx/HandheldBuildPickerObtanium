@@ -1,5 +1,7 @@
 # Handheld Build Picker
 
+**[Open Handheld Build Picker](https://silencx.github.io/HandheldBuildPickerObtanium/)**
+
 Some Android emulators offer several builds. This page checks your handheld's GPU and Android version, recommends builds, and saves an [Obtainium](https://github.com/ImranR98/Obtainium) pack set up to use them.
 
 It covers Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. Recommendations follow the developers' notes and build files, not speed tests. Browsers don't share the CPU model, so the page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3.
