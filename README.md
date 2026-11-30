@@ -6,6 +6,23 @@ Some Android emulators offer several builds. This page checks your handheld's GP
 
 It covers Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. Recommendations follow the developers' notes and build files, not speed tests. Browsers don't share the CPU model, so the page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3.
 
+## If versions show as "Unknown"
+
+Importing a pack replaces matching apps in Obtainium and clears their saved versions. Obtainium shows "Unknown" until it checks each app again. Refresh the app list to check installed and track-only apps.
+
+By default, the pack skips update checks for apps you haven't installed. To get an app's version, open its page in Obtainium and pull down to refresh.
+
+To check them all, turn on **Include apps I haven't installed in update checks** before you save the pack. First, add a GitHub access token in Obtainium under **Settings > Source-specific**. Without one, GitHub allows only 60 requests an hour. Checking the whole pack takes more than that, so you may see errors. After importing, refresh the app list.
+
+### Installed apps that show an update
+
+After an import, installed apps can show an update to "Unknown" even if there isn't a new version. Refresh the app list before you use **Update** or **Mark updated**:
+
+- **Update** may reinstall the version you already have.
+- **Mark updated** can save "Unknown" as the installed version.
+
+Some apps may still show an update after you refresh, because their release names don't always match the version on your device. Use **Mark updated** only if you're sure you have the latest release. Otherwise, update the app normally. If MelonDS Nightly is installed, expect this after each import, because the pack uses its release date as the version. The update check option doesn't change this.
+
 ## Host it on GitHub Pages
 
 1. Publish this repo to GitHub. On GitHub Free, it must be public to use Pages.
@@ -40,9 +57,9 @@ node --test
 
 ## Update the pack
 
-Replace `pack.json` with a new one-line pack, then run the tests. It must include all five apps listed above.
+Replace `pack.json` with a new one-line pack, then run the tests. It must include all five apps listed above and the `onlyCheckInstalledOrTrackOnlyApps` setting. The tests expect that setting to be `true`.
 
-Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and Obtainium then stores that setting as the wrong number type. The page avoids this by copying the settings text unchanged.
+Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and Obtainium then stores that setting as the wrong number type. The page avoids this by keeping the settings as text. The update check option changes only `onlyCheckInstalledOrTrackOnlyApps`.
 
 ## Credits
 

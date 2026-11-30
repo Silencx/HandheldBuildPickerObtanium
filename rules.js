@@ -174,11 +174,21 @@
     ];
   }
 
-  // Rewrites only the apps. The settings text is copied as is: parsing it in
-  // JavaScript would turn 8.0 into 8, and Obtainium would store the wrong type.
-  function buildPack(raw, recs) {
+  // Makes update checks include apps that aren't installed. Edits the settings
+  // as text for the reason given above buildPack.
+  function checkAllApps(settings) {
+    const setting = /"onlyCheckInstalledOrTrackOnlyApps":(?:true|false)/g;
+    if ((settings.match(setting) || []).length !== 1) throw new Error("Update check setting not found exactly once");
+    return settings.replace(setting, '"onlyCheckInstalledOrTrackOnlyApps":false');
+  }
+
+  // Parses only the apps. The settings stay as text: parsing them in JavaScript
+  // would turn 8.0 into 8, and Obtainium would store the wrong type.
+  // options.checkAll: include apps that aren't installed in update checks.
+  function buildPack(raw, recs, { checkAll = false } = {}) {
     const cut = raw.lastIndexOf(',"settings":');
     if (!raw.startsWith('{"apps":[') || cut < 0) throw new Error("Unexpected pack format");
+    const settings = raw.slice(cut);
     const { apps } = JSON.parse(raw.slice(0, cut) + "}");
     const out = [];
     const byId = new Map(recs.map((r) => [r.id, r]));
@@ -193,7 +203,7 @@
       out.push(app);
     }
     if (byId.size) throw new Error("Not in the pack: " + [...byId.keys()].join(", "));
-    return '{"apps":' + JSON.stringify(out) + raw.slice(cut);
+    return '{"apps":' + JSON.stringify(out) + (checkAll ? checkAllApps(settings) : settings);
   }
 
   const api = { CHIPS, FAST_CPU, CITRON_ELITE, parseRenderer, androidFromUserAgent, cpuInfo, recommend, buildPack };

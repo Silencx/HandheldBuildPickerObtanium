@@ -61,6 +61,10 @@ dl { margin: 0; display: grid; gap: .6rem; }
 dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
 dd.raw { font: 400 .875rem/1.5 var(--mono); }
+.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; }
+.choice input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.choice label { font-size: 1rem; font-weight: 500; color: var(--fg); cursor: pointer; }
+.choice p { grid-column: 2; font-size: .875rem; color: var(--muted); max-width: 60ch; }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 button { min-height: 2.75rem; padding: .5rem 1.1rem; font: 600 1rem var(--body); color: var(--accent-fg); background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
 button:disabled { color: var(--muted); background: var(--skip-bg); cursor: not-allowed; }
@@ -110,6 +114,11 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
       <div><dt>CPU check</dt><dd id="cpu"></dd></div>
       <div id="raw-row" hidden><dt>Browser reports</dt><dd class="raw" id="raw"></dd></div>
     </dl>
+    <div class="choice" id="check-all-row">
+      <input type="checkbox" id="check-all" autocomplete="off" aria-describedby="check-all-note">
+      <label for="check-all">Include apps I haven't installed in update checks</label>
+      <p id="check-all-note">Obtainium shows their versions as Unknown until it checks them. If you turn this on, first add a GitHub access token in Obtainium under Settings &gt; Source-specific. Without one, update checks can go over GitHub's limit of 60 requests an hour and show errors. After importing, refresh the app list.</p>
+    </div>
     <div class="save">
       <button id="save" type="button" disabled>Save pack for this device</button>
       <p id="save-status" role="status"></p>
@@ -126,7 +135,9 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
     <h2 id="about-title">How it decides</h2>
     <p>Browsers share the GPU name but not the CPU model. This page works out the chip from the GPU. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
     <p>The recommendations follow the developers' notes and build files, not speed tests. Other apps in the pack stay the same. Obtainium already picks between 32-bit and 64-bit builds.</p>
-    <p>Importing a pack replaces your Obtainium settings for the apps in it, so export a backup first. Apps left out of the saved pack aren't removed from Obtainium.</p>
+    <p>Importing a pack replaces matching apps in Obtainium, including their saved versions. It also changes any Obtainium settings included in the pack, so export a backup first. Apps left out of the saved pack aren't removed from Obtainium.</p>
+    <p>Versions show as Unknown until Obtainium checks each app. Refresh the app list to check installed and track-only apps. For an app you haven't installed, open its page and pull down to refresh, or save the pack with the update check option above turned on.</p>
+    <p>Until that check, installed apps can show an update to Unknown even if there isn't a new version. Refresh the app list before you use Update or Mark updated. If an app still shows an update after that, use Mark updated only if you're sure you have the latest release. Otherwise, update it normally. If MelonDS Nightly is installed, expect this after each import, because the pack uses its release date as the version.</p>
     <p>GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>. The device check runs in your browser and doesn't send the results anywhere. Fonts load from Google Fonts.</p>
   </section>
 </main>
@@ -212,7 +223,7 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
 
   function renderSave(recs = R.recommend(device())) {
     const ready = !example && known.gpu && known.android && recs.length > 0;
-    $("save").hidden = downloadsReady && !downloads;
+    $("save").hidden = $("check-all-row").hidden = downloadsReady && !downloads;
     $("save").disabled = saving || !ready || !packText || !downloads;
     $("save-status").textContent =
       downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup under each app."
@@ -235,6 +246,8 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
   }
   $("gpu").addEventListener("change", () => onChoose("gpu"));
   $("android").addEventListener("change", () => onChoose("android"));
+  // Clear the last save message, since that file used the other choice.
+  $("check-all").addEventListener("change", () => { if (packText) renderSave(); });
 
   function readRenderer() {
     try {
@@ -293,15 +306,18 @@ code { font: 400 .875rem var(--mono); background: var(--skip-bg); padding: .1rem
     host_unavailable: "This app can't save files. Open the page in a browser instead.",
   };
   $("save").addEventListener("click", async () => {
-    const d = device();
+    const d = device(), checkAll = $("check-all").checked;
     let message;
     try {
-      const data = R.buildPack(packText, R.recommend(d));
+      const data = R.buildPack(packText, R.recommend(d), { checkAll });
       const gpuName = d.gpu.kind === "adreno" ? `adreno-${d.gpu.model}` : "other-gpu";
       saving = true; $("save").disabled = true;
-      const { status } = await downloads.save({ filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}.json`, data });
+      const { status } = await downloads.save({
+        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}${checkAll ? "-check-all" : ""}.json`, data,
+      });
       message = (status === "started" ? "Download started." : "Saved.") +
-        " Export a backup in Obtainium, then import this file under Import/export.";
+        " Export a backup in Obtainium, then import this file under Import/export." +
+        (checkAll ? " Add your GitHub token if you haven't already, then refresh the app list." : "");
     } catch (e) {
       message = SAVE_ERRORS[e?.code] || "The pack couldn't be saved. Reload the page and try again, or use the manual setup under each app.";
     }

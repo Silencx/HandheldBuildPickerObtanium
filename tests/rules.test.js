@@ -87,3 +87,23 @@ test("saved packs change only the recommended apps and keep the settings text", 
     }
   }
 });
+
+test("the update check option changes only its own setting", () => {
+  const on = '"onlyCheckInstalledOrTrackOnlyApps":true';
+  const off = '"onlyCheckInstalledOrTrackOnlyApps":false';
+  for (const [gpu, android] of [[adreno(740), 13], [adreno(830), 15], [adreno(650), 10], [mali, 14]]) {
+    const recs = R.recommend({ gpu, android });
+    const normal = R.buildPack(raw, recs);
+    const all = R.buildPack(raw, recs, { checkAll: true });
+    assert.equal(R.buildPack(raw, recs, { checkAll: false }), normal);
+    assert.equal(normal.split(on).length, 2);
+    assert.equal(all, normal.replace(on, off));
+    assert.equal(JSON.parse(all).settings.onlyCheckInstalledOrTrackOnlyApps, false);
+    assert.match(all, /"updateIntervalSliderVal":8\.0\b/);
+  }
+  // A pack that already has it off stays the same. A missing or repeated setting stops the save.
+  const alreadyOff = raw.replace(on, off);
+  assert.equal(R.buildPack(alreadyOff, [], { checkAll: true }), alreadyOff);
+  assert.throws(() => R.buildPack(raw.replace(on + ",", ""), [], { checkAll: true }), /exactly once/);
+  assert.throws(() => R.buildPack(raw.replace(on, on + "," + on), [], { checkAll: true }), /exactly once/);
+});
