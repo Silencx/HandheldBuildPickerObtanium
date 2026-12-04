@@ -79,7 +79,7 @@ Some apps may still show an update after you refresh, because their release name
 
 ## Keep the lists up to date
 
-Once this repo is on GitHub, a check runs every Monday. You can also start it under **Actions > Check the lists > Run workflow**. It reports:
+Once this repo is on GitHub, a check runs every day at 06:17 UTC. You can also start it under **Actions > Check the lists > Run workflow**. It reports:
 
 - apps and links added to or removed from the four lists
 - changed setups in Obtainium Emulation Pack and Obtainium Android Recomps
@@ -91,7 +91,7 @@ For each app, it checks the release that Obtainium 1.7.5 should choose, based on
 
 It checks only apps from GitHub. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 100 MB or less. New Eden Duo companions aren't reported because they all link to the same repo.
 
-The check doesn't change the pack or the page. If it finds something to review, the run fails and its summary lists the changes. GitHub can email you about failed runs, depending on your notification settings. In public repos, GitHub pauses scheduled checks after 60 days without activity. You can turn them back on under **Actions**.
+The check doesn't change the pack or the page. If it finds something new to review, the run fails and its summary lists the changes. GitHub can email you about failed runs, depending on your notification settings. Later runs list the same changes until you've saved the new results, but they fail only if something else turns up. That way, you aren't emailed about the same changes every day. The last run's changes are kept in the Actions cache, so if GitHub clears the cache, the next run fails again with the same changes. In public repos, GitHub pauses scheduled checks after 60 days without activity. You can turn them back on under **Actions**.
 
 After reviewing the changes and updating the packs, save the new results with Python 3:
 
@@ -135,11 +135,11 @@ python tests/test_check_lists.py
 - `rules.js`: the GPU list, build and screen rules, and code that creates the saved pack
 - `pack.json`: the single-screen pack
 - `dual.json`: the dual-screen apps
-- `sources.json`: the results the weekly check compares with
+- `sources.json`: the results the daily check compares with
 - `tools/check_lists.py`: checks the apps and lists
-- `.github/workflows/check-lists.yml`: runs that check each week
+- `.github/workflows/check-lists.yml`: runs that check each day
 - `tests/rules.test.js`: tests for the rules and saved packs
-- `tests/test_check_lists.py`: tests for the weekly check
+- `tests/test_check_lists.py`: tests for the daily check
 
 ## Update the packs
 
@@ -192,7 +192,7 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 **Other concerns**
 
 - AYN Thor WoW Launcher: saves your Battle.net login on the device and writes it to a file that the game reads. Its APK is signed with a debug key
-- Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The weekly check can't read its APK's signing key
+- Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The daily check can't read its APK's signing key
 - Peanuts Native: has only test releases and needs Switch keys
 - ReRAC: uses a test app ID that could change
 - retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found

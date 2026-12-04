@@ -1,4 +1,4 @@
-"""Tests that the weekly check picks the same releases and files as Obtainium.
+"""Tests that the daily check picks the same releases and files as Obtainium.
 
 The release tests run on GitHub's API data and on its web pages, because the
 check uses the API on GitHub and the web pages elsewhere. Nothing here goes online.
@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import sys
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -206,6 +207,16 @@ class Reports(unittest.TestCase):
         report = check.compare_app("App", before, {"repo": "a/b", "keys": ["new"]}, None)
         self.assertEqual(len(report), 1)
         self.assertIn("signing key changed", report[0])
+
+    def test_only_changes_missing_from_the_last_report_are_new(self):
+        with tempfile.TemporaryDirectory() as folder:
+            last = Path(folder) / "last-report.txt"
+            self.assertEqual(check.new_since(["a", "b"], last), ["a", "b"])
+            self.assertEqual(check.new_since(["a", "b"], last), [])
+            self.assertEqual(check.new_since(["b", "c\nd"], last), ["c\nd"])
+            self.assertEqual(check.new_since(["c\nd"], last), [])
+            self.assertEqual(check.new_since([], last), [])
+            self.assertEqual(check.new_since(["a"], last), ["a"])
 
 
 if __name__ == "__main__":

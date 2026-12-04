@@ -1,7 +1,9 @@
 """Checks the packs and the lists they come from, then reports what changed.
 
-    python tools/check_lists.py            compare with sources.json
-    python tools/check_lists.py --accept   save the current results there
+    python tools/check_lists.py                      compare with sources.json
+    python tools/check_lists.py --accept             save the current results there
+    python tools/check_lists.py --last-report FILE   fail only for changes that
+        aren't in FILE, then save this run's changes there
 
 It never changes the packs. For each GitHub app, it picks a release much as
 Obtainium does, then reads the APK's package ID and signing key with range
@@ -407,8 +409,19 @@ def plain(text):
     return re.sub(r"[^\w .,:;/@'()+=?%#&~!-]", "?", text)[:300]
 
 
+def new_since(notes, last_report):
+    """Returns the notes that weren't in the last report, then saves these notes as
+    the last report. If there's no last report yet, every note is new."""
+    lines = [plain(n) for n in notes]
+    seen = set(last_report.read_text("utf-8").splitlines()) if last_report.exists() else set()
+    last_report.write_text("".join(f"{line}\n" for line in lines), "utf-8", newline="\n")
+    return [n for n, line in zip(notes, lines) if line not in seen]
+
+
 def main():
-    accept = "--accept" in sys.argv[1:]
+    args = sys.argv[1:]
+    accept = "--accept" in args
+    last_report = Path(args[args.index("--last-report") + 1]) if "--last-report" in args else None
     saved = json.loads(SAVED.read_text("utf-8")) if SAVED.exists() else {"apps": {}, "lists": {}}
     apps = {}
     for file in ("pack.json", "dual.json"):
@@ -441,6 +454,12 @@ def main():
 
     lines = [f"Checked {len(apps)} GitHub apps and {len(LISTS)} lists.", ""]
     lines += [f"- {plain(n)}" for n in notes] or ["Nothing has changed."]
+    fresh = new_since(notes, last_report) if last_report else notes
+    if notes and not fresh:
+        lines += ["", "All of these were in the last report, so the run doesn't fail again. "
+                      "They're still waiting for review."]
+    elif len(fresh) < len(notes):
+        lines += ["", f"{len(notes) - len(fresh)} of these were in the last report too."]
     report = "\n".join(lines) + "\n"
     sys.stdout.reconfigure(encoding="utf-8")
     print(report)
@@ -451,7 +470,7 @@ def main():
         SAVED.write_text(json.dumps(new, indent=1, ensure_ascii=False, sort_keys=True) + "\n", "utf-8", newline="\n")
         print("Saved these results to sources.json. Apps with problems weren't updated.")
         return 0
-    return 1 if notes else 0
+    return 1 if fresh else 0
 
 
 if __name__ == "__main__":
