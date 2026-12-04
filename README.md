@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 96 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 143 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 104 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 154 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds your device can't use.
 
@@ -41,19 +41,24 @@ Leaving out a type doesn't remove its apps from Obtainium or your device. You ca
 
 ## Before you install
 
-Importing the pack doesn't install any apps. These are unofficial projects, and **nobody has reviewed their code for this pack**. For the apps added from the other three lists, only the app IDs, signing keys, file names, some suspicious archives and the projects' notes were checked. That can't prove an app is safe or contains no game files. The apps weren't installed or run.
+Importing the pack doesn't install any apps. These are unofficial projects, and **nobody has reviewed their code for this pack**. For the apps added from the other three lists, and those added to Obtainium Emulation Pack since v8.0.1, only the app IDs, signing keys, file names, some suspicious archives and the projects' notes were checked. That can't prove an app is safe or contains no game files. The apps weren't installed or run.
 
 - Most game ports need files from your own copy of the game. This pack doesn't include any.
 - Ship of Harkinian and Ghostship each have an older and a newer version, with the developer's name beside each. They have different app IDs, so you can install both. Nobody has checked whether saves from the older versions work in the newer ones. If you already use an older version, back up your saves and keep it until you've tried the newer one.
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
-- The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device, which the page doesn't check. It can also install its own updates. If it does, refresh the app list in Obtainium.
-- ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Only sign in if you trust the developer.
+- Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
+- Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
+- ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
+- Quiver Launcher sends usage data, including which apps are installed, unless you turn it off. Its notes say you can do that when you first start it or in **Settings**.
+- Thor XIV Companion needs its Dalamud plugin on a Windows PC running Final Fantasy XIV, and it connects only over your local network. Its notes say Dalamud is a third-party tool covered by the game's terms, so use it at your own risk.
+- GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. It has been tested only on the AYN Thor.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
-- Of the apps added from the other three lists, Dragon Age: Origins Duo, Eden Duo, Grand Theft Companion, Megingiard, Skate 3 Mobile and Wind Waker HD Recompiled need Android 13 or newer. The page doesn't check the Android version for game ports and companion apps.
+- Of the apps checked for this, Dragon Age: Origins Duo, Eden Duo, Game Twin, GR2port, Grand Theft Companion, Megingiard, Skate 3 Mobile, Thor XIV Companion and Wind Waker HD Recompiled need Android 13 or newer. Lemon and SLOT. need Android 12 or newer. The page doesn't check the Android version for these apps.
 
 ## If versions show as "Unknown"
 
@@ -150,7 +155,7 @@ Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and O
 
 ## Apps left out
 
-These were checked on November 30, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here, except Cemu, which is now in the single-screen pack.
+These were checked on November 30 and December 4, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here, except Cemu, which is now in the single-screen pack.
 
 **No Android APK in the releases checked**
 
@@ -169,7 +174,6 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 - Fallout Pip-Boy: the list says to get its APK from a reupload
 - Hermit Browser: Native Alpha, an open-source alternative, is included instead
 - JourneyMap Web Map, Pokétch and Stardual Valley
-- PokeDaisy: the release files checked were on its own website
 
 **Contains, or may contain, game content**
 
@@ -180,14 +184,18 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 - Fanmake Pokémon Maps and Pixel Navigator: include large amounts of map or game-related data
 - OpenFusion Pocket: has a 75 MB game data file that couldn't be checked
 - Showdown DS: the source of its announcer clips isn't clear
+- LegacyTrilogy-Thor: its file names suggest it includes game maps and resources. It has no license, and its APK is signed with a debug key
+- Wave Launcher: no source code was found, and its file names suggest it includes PS3 system sounds and avatars
 - Halo CE Android: has a 19 MB program file. It looks like it was built from the project's decompiled code, but where all of it came from couldn't be confirmed. Its APK is signed with a debug key
 - Silent Hill: includes character models from an unclear source. It also has only test releases, with several APKs in one release
 
 **Other concerns**
 
 - AYN Thor WoW Launcher: saves your Battle.net login on the device and writes it to a file that the game reads. Its APK is signed with a debug key
+- Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The weekly check can't read its APK's signing key
 - Peanuts Native: has only test releases and needs Switch keys
 - ReRAC: uses a test app ID that could change
+- retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found
 - Sephiria Companion: has no README, and no license was found
 
 **Replaced**
@@ -200,7 +208,7 @@ These were checked on November 30, 2026. Being left out doesn't mean an app is u
 
 The apps come from these lists:
 
-- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) v8.0.1 is the base for the pack and is released under the Unlicense.
+- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack follows its list from December 4, 2026, after v8.1.0.
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
 - [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, and their descriptions were written for this pack.
 
@@ -208,9 +216,7 @@ Each app belongs to its developer and has its own license.
 
 Changes to apps and settings from the original pack:
 
-- moves Citron Neo to its new release server
 - adds [GBADuo](https://github.com/khumam/gba-duo)
-- adds [Joey64](https://github.com/JoeysRetroHandhelds/Joey64)
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
