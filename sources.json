@@ -453,6 +453,12 @@
    ],
    "repo": "izzy2lost/xemu"
   },
+  "pack.json: com.joeysretro.joey64": {
+   "keys": [
+    "0defa68321fa580a1436342042fcdbaa9797593f352081b3112b6a728c308df0"
+   ],
+   "repo": "JoeysRetroHandhelds/Joey64"
+  },
   "pack.json: com.jrickey.battleship": {
    "keys": [
     "fcf996399e5f2e81e88d2070515cb0424a3e355e7bd6ca0775a16d2d4ffafa2e"

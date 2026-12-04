@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 95 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 142 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 96 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 143 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds your device can't use.
 
@@ -48,6 +48,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
 - The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device, which the page doesn't check. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
@@ -209,6 +210,7 @@ Changes to apps and settings from the original pack:
 
 - moves Citron Neo to its new release server
 - adds [GBADuo](https://github.com/khumam/gba-duo)
+- adds [Joey64](https://github.com/JoeysRetroHandhelds/Joey64)
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
