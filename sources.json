@@ -581,7 +581,7 @@
    "keys": [
     "fa2deb5d870f52bc24c706804db8d8b62dc622f32303ac0c7263631175ea4901"
    ],
-   "repo": "tgeorgiadis/quiver-launcher"
+   "repo": "QuiverLauncher/quiver-launcher"
   },
   "pack.json: com.raofflineproxy": {
    "keys": [
@@ -841,6 +841,12 @@
     "99ea1ec9971be91de245778dfb3c5cdde835243bde274fc1236c1cae54b27a78"
    ],
    "repo": "mmatyas/pegasus-frontend"
+  },
+  "pack.json: org.safehouse.android": {
+   "keys": [
+    "55197cfd8c900bc4d8d27696a39e230d65f79379faa1ef1275a635ba71e991e4"
+   ],
+   "repo": "FridiNaTor1/SafeHouse"
   },
   "pack.json: org.vita3k.emulator": {
    "keys": [
