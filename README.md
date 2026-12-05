@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 105 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 155 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 106 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 156 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds your device can't use.
 
@@ -50,6 +50,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device, which the page doesn't check. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - SafeHouse's Android version is a preview, and its Sly 3 port isn't fully playable yet. It needs OpenGL ES 3.2 or Vulkan 1.1. It checks for its own updates when it starts. To leave updates to Obtainium, turn off **Settings > Launcher > Check for updates**.
+- Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs a Snapdragon GPU with Vulkan 1.3 and at least 12 GB of RAM, which the page doesn't check. Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
 - Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
 - Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
@@ -59,7 +60,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. It has been tested only on the AYN Thor.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
-- Of the apps checked for this, Dragon Age: Origins Duo, Eden Duo, Game Twin, GR2port, Grand Theft Companion, Megingiard, Skate 3 Mobile, Thor XIV Companion and Wind Waker HD Recompiled need Android 13 or newer. Lemon and SLOT. need Android 12 or newer. The page doesn't check the Android version for these apps.
+- Of the apps checked for this, Dragon Age: Origins Duo, Eden Duo, Game Twin, GR2port, Grand Theft Companion, Megingiard, Peanuts Native, Skate 3 Mobile, Thor XIV Companion and Wind Waker HD Recompiled need Android 13 or newer. Lemon and SLOT. need Android 12 or newer. The page doesn't check the Android version for these apps.
 
 ## If versions show as "Unknown"
 
@@ -194,7 +195,6 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 
 - AYN Thor WoW Launcher: saves your Battle.net login on the device and writes it to a file that the game reads. Its APK is signed with a debug key
 - Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The daily check can't read its APK's signing key
-- Peanuts Native: has only test releases and needs Switch keys
 - ReRAC: uses a test app ID that could change
 - retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found
 - Sephiria Companion: has no README, and no license was found
@@ -204,6 +204,7 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 - Dual Screen Dex is archived. DualDex is included instead
 - The old OpenMW for Android app (`xyzz/openmw-android`) is no longer developed. OpenMW and OpenMW-DS, which also works with one screen, are included instead
 - The old Super Metroid app has been replaced by its developer's MetroidArch, which is in the dual-screen pack
+- Dual-Screen Games links to a contributor's fork of Peanuts Native. The pack uses the main project, `igawa6/peanuts-native`, instead
 
 ## Credits
 
@@ -219,6 +220,7 @@ Changes to apps and settings from the original pack:
 
 - adds [GBADuo](https://github.com/khumam/gba-duo)
 - adds [SafeHouse](https://github.com/FridiNaTor1/SafeHouse)
+- adds [Peanuts Native](https://github.com/igawa6/peanuts-native)
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE

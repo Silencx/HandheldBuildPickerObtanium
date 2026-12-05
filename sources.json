@@ -698,6 +698,12 @@
    ],
    "repo": "HarbourMasters/Ghostship"
   },
+  "pack.json: dev.nxnative.android.peanuts": {
+   "keys": [
+    "91e91c79fa67c0e0a372106e599b49910b2237f194f5285d11b796e49d3bf4d1"
+   ],
+   "repo": "igawa6/peanuts-native"
+  },
   "pack.json: dev.picori.tmc": {
    "keys": [
     "3e9d065e36d575e0907aad30ea8e817a1bc1fffadb86c4edfcdd038a43eaa202"
