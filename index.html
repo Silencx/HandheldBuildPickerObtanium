@@ -62,13 +62,16 @@ a { color: var(--accent); }
 .small { font-size: .9375rem; color: var(--muted); }
 .origin { font-weight: 500; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-.field { display: grid; gap: .3rem; min-width: 0; }
+.field { display: grid; gap: .3rem; min-width: 0; align-content: start; }
 label, dt { font-size: .9375rem; color: var(--muted); }
 select { width: 100%; min-height: 3rem; padding: .4rem .6rem; font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
 dl { margin: 0; display: grid; gap: .6rem; }
 dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
 dd.raw { font: 400 .9375rem/1.5 var(--mono); }
+#extra summary { padding-block: .35rem 0; font-size: .9375rem; }
+.extra { display: grid; gap: .75rem; padding-top: .6rem; }
+.extra p { padding: 0; font-size: .9375rem; color: var(--muted); }
 .hints { display: grid; gap: .5rem; }
 .hints p { font-size: .9375rem; color: var(--muted); max-width: 62ch; }
 .choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; align-content: start; padding-block: .25rem .5rem; }
@@ -105,6 +108,7 @@ details dl { padding-block: .25rem .5rem; }
 #pack-list li { border-top: 1px solid var(--line); padding-block: .5rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 1rem; overflow-wrap: anywhere; }
 #pack-list h3 + ul, #pack-list p + ul { margin-top: .4rem; }
 #pack-list li span, #pack-list p { font-size: .9375rem; color: var(--muted); }
+#pack-list .need { display: block; color: var(--warn); }
 code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1rem .35rem; border-radius: 3px; overflow-wrap: anywhere; user-select: all; }
 .help { display: grid; }
 .help h2 { padding-bottom: .5rem; }
@@ -131,7 +135,38 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     <p class="origin" id="origin" role="status">Open this page on your handheld, or choose your device's details below.</p>
     <button id="detect" class="secondary" type="button">Detect device again</button>
     <div class="fields">
-      <div class="field"><label for="gpu">Graphics chip (GPU)</label><select id="gpu"></select></div>
+      <div class="field">
+        <label for="gpu">Graphics chip (GPU)</label><select id="gpu"></select>
+        <details id="extra">
+          <summary id="extra-title">RAM and Vulkan version (optional)</summary>
+          <div class="extra">
+            <p id="extra-note">A few apps need more RAM or a newer Vulkan version. If you know yours, add them here. Otherwise, the pack keeps those apps and warns you about them.</p>
+            <div class="field">
+              <label for="ram">RAM</label>
+              <select id="ram" autocomplete="off" aria-describedby="extra-note">
+                <option value="">Not sure</option>
+                <option value="24">24 GB or more</option>
+                <option value="16">16 GB</option>
+                <option value="12">12 GB</option>
+                <option value="8">8 GB</option>
+                <option value="6">6 GB or less</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vulkan">Vulkan version</label>
+              <select id="vulkan" autocomplete="off" aria-describedby="extra-note vulkan-note">
+                <option value="">Not sure</option>
+                <option value="1.4">Vulkan 1.4 or newer</option>
+                <option value="1.3">Vulkan 1.3</option>
+                <option value="1.2">Vulkan 1.2</option>
+                <option value="1.1">Vulkan 1.1</option>
+                <option value="1.0">Vulkan 1.0</option>
+              </select>
+            </div>
+            <p id="vulkan-note">Your RAM is usually under Settings &gt; About. Browsers rarely share the Vulkan version, so look up your device online or check a device info app.</p>
+          </div>
+        </details>
+      </div>
       <div class="field"><label for="android">Android version</label><select id="android"></select></div>
       <div class="field">
         <label for="screens">Built-in screens</label>
@@ -246,6 +281,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       <summary>How does this page choose?</summary>
       <p>Browsers share the GPU name but not the CPU model, so this page uses the GPU to work out the chip. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
       <p>The recommendations come from the developers' notes and build files. The builds haven't been speed tested. Obtainium already picks between 32-bit and 64-bit builds. GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>.</p>
+      <p>Some apps need a newer Android version, a Snapdragon GPU, more RAM or a newer Vulkan version. The Android versions come from the apps' APKs, and the rest from their developers' notes. The pack leaves out apps that won't run with the device details in step 1. If the page can't tell, it keeps the app and marks it with <b>Check first</b> in the list of apps in step 2. Browsers rarely share the RAM and Vulkan version, so you can add them under the GPU in step 1.</p>
       <p>Browsers on Android can't count a device's screens, so this page checks its model instead. It recognizes the AYN Thor, Retroid Pocket Duo and AYANEO Pocket DS. For any other dual-screen device, choose Dual screen yourself.</p>
     </details>
     <details>
@@ -283,6 +319,9 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   let deviceChosen = false, screensChosen = false;
   // The text of pack.json and dual.json, once both have loaded.
   let packs = null, packsFailed = false;
+  // The daily check's results, with the oldest Android version of each app's
+  // APK. If they don't load, the page checks only the requirements in rules.js.
+  let sources = null;
   let checking = false, downloads = null, downloadsReady = false, saving = false;
 
   const option = (value, text) => {
@@ -327,7 +366,15 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     return {
       gpu: !g ? null : g === "other" ? { kind: "other" } : { kind: "adreno", model: Number(g) },
       android: a ? Number(a) : null,
+      ram: $("ram").value ? Number($("ram").value) : null,
+      vulkan: $("vulkan").value || null,
     };
+  }
+
+  // Shows the RAM and Vulkan version in the title while they're hidden.
+  function renderExtra() {
+    const chosen = ["ram", "vulkan"].filter((id) => $(id).value).map((id) => $(id).selectedOptions[0].textContent);
+    $("extra-title").textContent = "RAM and Vulkan version" + (chosen.length ? ": " + chosen.join(", ") : " (optional)");
   }
 
   function manualSteps(rec) {
@@ -371,6 +418,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       li.append(name, pick, el("span", "verdict " + rec.status, VERDICT[rec.status]));
       return li;
     }));
+    renderExtra();
     renderBuildsInfo(recs);
     renderSave(recs);
     renderPack();
@@ -385,11 +433,17 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       : "Some emulators come in different versions, called builds. Your pack is already set up with the choices below.";
   }
 
-  function makePack(types = chosenTypes()) {
-    return R.buildPack(packs.base, R.recommend(device()), {
+  // The apps that won't run on this device, or might not.
+  const needs = (d = device()) => R.requirements(d, R.androidLevels(sources, $("screens").value === "dual"));
+
+  // Leaves out the apps that won't run on this device, unless leaveOut is false.
+  function makePack(types = chosenTypes(), leaveOut = true) {
+    const d = device();
+    return R.buildPack(packs.base, R.recommend(d), {
       checkAll: $("check-all").checked,
       dual: $("screens").value === "dual" ? packs.dual : null,
       types,
+      skip: leaveOut ? needs(d).filter((n) => n.status === "skip").map((n) => n.id) : null,
     });
   }
 
@@ -408,21 +462,45 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     }
     if (!types.length) return;
     const { apps } = JSON.parse(makePack());
+    // Apps that won't run, or might not. Empty until the GPU and Android version are known.
+    const needed = new Map(needs().map((n) => [n.id, n]));
+    const byName = (a, b) => a.name.localeCompare(b.name, "en");
+    const left = JSON.parse(makePack(types, false)).apps.filter((a) => needed.get(a.id)?.status === "skip").sort(byName);
+    const checks = apps.filter((a) => needed.get(a.id)?.status === "check").length;
+    const counts = [left.length && `${left.length} left out`, checks && `${checks} to check first`].filter(Boolean);
     // Until the device is known, this includes apps that might be left out for it.
     $("pack-title").textContent =
-      known.gpu && known.android ? `See the ${apps.length} apps in your pack`
-      : all ? `See all ${apps.length} apps` : `See the ${apps.length} apps you've chosen`;
-    $("pack-list").replaceChildren(...CATEGORIES.flatMap(([category, title, about]) => {
+      (known.gpu && known.android ? `See the ${apps.length} apps in your pack`
+      : all ? `See all ${apps.length} apps` : `See the ${apps.length} apps you've chosen`) +
+      (counts.length ? ` (${counts.join(", ")})` : "");
+    const item = (name, ...about) => {
+      const li = el("li"), info = el("span");
+      info.append(...about);
+      li.append(el("strong", "", name), info);
+      return li;
+    };
+    const sections = CATEGORIES.flatMap(([category, title, about]) => {
       const note = category === "Track Only" && about;
       const list = el("ul"), found = apps.filter((a) => a.categories.includes(category));
       if (!found.length) return [];
-      for (const app of found.sort((a, b) => a.name.localeCompare(b.name, "en"))) {
-        const li = el("li");
-        li.append(el("strong", "", app.name), el("span", "", JSON.parse(app.additionalSettings).about));
-        list.append(li);
+      for (const app of found.sort(byName)) {
+        const details = [JSON.parse(app.additionalSettings).about], need = needed.get(app.id);
+        if (need?.status === "check") {
+          const warning = el("span", "need");
+          warning.append(el("b", "", "Check first: "), need.why);
+          details.push(warning);
+        }
+        list.append(item(app.name, ...details));
       }
       return [el("h3", "", `${title} (${found.length})`), ...(note ? [el("p", "", note)] : []), list];
-    }));
+    });
+    if (left.length) {
+      const list = el("ul");
+      for (const app of left) list.append(item(app.name, needed.get(app.id).why));
+      sections.push(el("h3", "", `Left out for your device (${left.length})`),
+        el("p", "", "These apps won't run with the device details in step 1, so your pack doesn't include them."), list);
+    }
+    $("pack-list").replaceChildren(...sections);
   }
 
   function renderSave(recs = R.recommend(device())) {
@@ -448,6 +526,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   }
   $("gpu").addEventListener("change", () => onChoose("gpu"));
   $("android").addEventListener("change", () => onChoose("android"));
+  for (const id of ["ram", "vulkan"]) $(id).addEventListener("change", () => { deviceChosen = true; render(); });
   $("screens").addEventListener("change", () => {
     screensChosen = true;
     $("screens-note").textContent = "Using the screen type you chose.";
@@ -516,6 +595,13 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       $("android").value = String(Math.max(7, Math.min(MAX_ANDROID, android)));
       known.android = true;
     }
+    // Only some browsers name the Vulkan version, and only for the GPU found above.
+    const vulkan = gpu && gpu.exact && R.vulkanFromRenderer(renderer);
+    $("vulkan").value = vulkan ? [...$("vulkan").options].find((o) => o.value && R.vulkanAtLeast(vulkan, o.value))?.value || "" : "";
+    // Chrome rounds the RAM to a power of two and reports 8 GB at most, so
+    // only 4 GB or less says anything: the device has 6 GB or less.
+    const memory = navigator.deviceMemory;
+    $("ram").value = memory > 0 && memory <= 4 ? "6" : "";
     const unrecognized = renderer && !gpu;
     $("origin").textContent =
       known.gpu && known.android ? "Found your GPU and Android version. If everything below looks right, go to step 2."
@@ -574,14 +660,15 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     $("save-status").textContent = message;
   });
 
-  $("gpu").value = $("android").value = "";
+  $("gpu").value = $("android").value = $("ram").value = $("vulkan").value = "";
   $("screens").value = "single";
   render();
   detect();
   detectScreens();
 
   const load = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
-  Promise.all([load("pack.json"), load("dual.json")])
+  const loadSources = () => load("sources.json").then((text) => { sources = JSON.parse(text); }).catch(() => {});
+  Promise.all([load("pack.json"), load("dual.json"), loadSources()])
     .then(([base, dual]) => { packs = { base, dual }; renderSave(); renderPack(); })
     .catch(() => { packs = null; packsFailed = true; renderSave(); renderPack(); });
   // On a normal website the browser downloads the file. Inside claude.ai, page

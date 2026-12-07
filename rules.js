@@ -172,7 +172,8 @@
         : "This build (4248) includes Turnip graphics drivers, but its developer doesn't list this GPU. If games don't start, use NetherSX2." };
   }
 
-  // device: { gpu: {kind, model|name} | null, android: number | null }
+  // device: { gpu: {kind, model|name} | null, android: number | null }. Other
+  // fields, such as ram, are ignored here.
   function recommend(device) {
     const { gpu, android } = device;
     if (!gpu || !android) return [];
@@ -184,6 +185,115 @@
         extra: "Even Legacy may not start on this chip." }),
       turnip(gpu),
     ];
+  }
+
+  // What some apps need, from their developers' notes. The oldest Android
+  // version each APK installs on comes from the daily check instead (see
+  // androidLevels), so it's listed here only if the notes ask for more.
+  //   android: the oldest Android version it runs games on.
+  //   adreno: the oldest Adreno GPU it supports. It doesn't support other GPUs.
+  //   otherGpu: a warning for other GPUs, for apps made for Adreno that might
+  //     still run on some of them.
+  //   vulkan: the Vulkan version it needs. ownDriver: on Adreno, it can use its
+  //     own Turnip driver, so an older Vulkan version on the device might not matter.
+  //   ram: the RAM it needs, in GB.
+  const NEEDS = [
+    { id: "dev.lemon.lemon_emulator", app: "Lemon",
+      otherGpu: "Its developer supports only Adreno and Mali GPUs." },
+    // It installs on Android 12, but games need Android 13.
+    { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, ram: 12,
+      otherGpu: "Its developer lists a Snapdragon GPU, so it might not run on this one." },
+    // Dual-screen apps
+    { id: "org.gr2port.android", app: "GR2port", vulkan: "1.3", ownDriver: true },
+    { id: "com.ducvd89.bloodborne", app: "Bloodborne", adreno: 600 },
+    { id: "com.ptport.app", app: "P.T. Android", adreno: 600 },
+    { id: "com.ds2recomp.android", app: "Dark Souls II Recomp",
+      otherGpu: "It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far." },
+  ];
+
+  // Compares Vulkan versions such as "1.3".
+  function vulkanAtLeast(have, need) {
+    const [a, b] = [have, need].map((v) => v.split(".").map(Number));
+    return a[0] !== b[0] ? a[0] > b[0] : a[1] >= b[1];
+  }
+
+  // Some browsers name the Vulkan driver, as in
+  // "ANGLE (Qualcomm, Vulkan 1.3.128 (Adreno (TM) 740 ...". Returns "1.3", or null.
+  function vulkanFromRenderer(text) {
+    const m = /\bVulkan (\d+)\.(\d+)/.exec(text || "");
+    return m ? `${Number(m[1])}.${Number(m[2])}` : null;
+  }
+
+  // Android versions by API level, up to Android 12L. From Android 13 (API
+  // level 33), the version is the level minus 20.
+  const ANDROID_LEVELS = { 21: "5", 22: "5.1", 23: "6", 24: "7", 25: "7.1", 26: "8", 27: "8.1",
+    28: "9", 29: "10", 30: "11", 31: "12", 32: "12L" };
+
+  // Returns { major, name, point }, where point is true for versions such as
+  // 8.1 that the page's Android choices can't tell apart from 8. Returns null
+  // for levels before Android 5, which never matter here.
+  function androidForLevel(level) {
+    const name = level >= 33 ? String(level - 20) : ANDROID_LEVELS[level];
+    return name ? { major: parseInt(name, 10), name, point: !/^\d+$/.test(name) } : null;
+  }
+
+  // The oldest API level each app's APK installs on, by app ID, from the daily
+  // check's results in sources.json. Dual-screen packs use the dual-screen
+  // version of apps that are in both packs.
+  function androidLevels(sources, dual = false) {
+    const levels = {};
+    for (const [key, found] of Object.entries((sources && sources.apps) || {})) {
+      const [file, id] = key.split(": ");
+      if (!Number.isInteger(found.minSdk)) continue;
+      if (file === "dual.json" ? dual : file === "pack.json" && !(id in levels)) levels[id] = found.minSdk;
+    }
+    return levels;
+  }
+
+  // device: as for recommend, plus ram (GB) and vulkan ("1.3"), each null if unknown.
+  // levels: from androidLevels. Returns the apps that won't run (status
+  // "skip") or might not (status "check"), with the reasons. It checks
+  // nothing until the GPU and Android version are known.
+  function requirements(device, levels = {}) {
+    const { gpu, android, ram = null, vulkan = null } = device;
+    if (!gpu || !android) return [];
+    // The emulators the page picks builds for follow their own Android rules.
+    const own = new Set(recommend(device).map((r) => r.id));
+    const byId = new Map(NEEDS.map((n) => [n.id, n]));
+    const out = [];
+    for (const id of new Set([...byId.keys(), ...Object.keys(levels)])) {
+      if (own.has(id)) continue;
+      const need = byId.get(id) || {}, apk = levels[id] ? androidForLevel(levels[id]) : null;
+      const stop = [], warn = [], missing = [];
+      const adreno = gpu.kind === "adreno";
+      if (need.android && android < need.android) stop.push(`Needs Android ${need.android} or newer.`);
+      else if (apk && android < apk.major) stop.push(`Needs Android ${apk.name} or newer.`);
+      else if (apk && apk.point && android === apk.major) warn.push(`Needs Android ${apk.name} or newer.`);
+      if (need.adreno && !adreno) stop.push("Needs a Snapdragon (Adreno) GPU.");
+      else if (need.adreno && gpu.model < need.adreno) stop.push(`Needs an Adreno ${need.adreno} or newer GPU.`);
+      if (need.otherGpu && !adreno) warn.push(need.otherGpu);
+      if (need.vulkan) {
+        const ownDriver = need.ownDriver && adreno;
+        if (vulkan && !vulkanAtLeast(vulkan, need.vulkan)) {
+          if (ownDriver) warn.push(`Needs Vulkan ${need.vulkan}. It can use its own graphics driver, which might support it.`);
+          else stop.push(`Needs Vulkan ${need.vulkan} or newer.`);
+        } else if (!vulkan && !ownDriver) {
+          warn.push(`Needs Vulkan ${need.vulkan} or newer.`);
+          missing.push("Vulkan version");
+        }
+      }
+      if (need.ram && ram && ram < need.ram) stop.push(`Needs ${need.ram} GB of RAM or more.`);
+      else if (need.ram && !ram) {
+        warn.push(`Needs ${need.ram} GB of RAM or more.`);
+        missing.unshift("RAM");
+      }
+      if (missing.length) {
+        warn.push(`If you know your device's ${missing.join(" and ")}, add ${missing.length > 1 ? "them" : "it"} in step 1.`);
+      }
+      if (stop.length) out.push({ id, status: "skip", why: stop.join(" ") });
+      else if (warn.length) out.push({ id, status: "check", why: warn.join(" ") });
+    }
+    return out;
   }
 
   // Makes update checks include apps that aren't installed. Edits the settings
@@ -210,7 +320,10 @@
   // would turn 8.0 into 8, and Obtainium would store the wrong type.
   // options.checkAll: include apps that aren't installed in update checks.
   // options.dual: the text of dual.json, to make a dual-screen pack.
-  function buildPack(raw, recs, { checkAll = false, dual = null, types = null } = {}) {
+  // options.types: the app types to include. options.skip: IDs of apps to
+  // leave out, such as those requirements() says won't run. It ignores IDs
+  // that aren't in the pack, because some apps are only in dual-screen packs.
+  function buildPack(raw, recs, { checkAll = false, dual = null, types = null, skip = null } = {}) {
     const cut = raw.lastIndexOf(',"settings":');
     if (!raw.startsWith('{"apps":[') || cut < 0) throw new Error("Unexpected pack format");
     const settings = raw.slice(cut);
@@ -221,6 +334,7 @@
       const rec = byId.get(app.id);
       byId.delete(app.id);
       if (rec && rec.remove) continue;
+      if (skip && skip.includes(app.id)) continue;
       if (types && !app.categories.some((c) => types.includes(c))) continue;
       if (rec && rec.settings) {
         app.additionalSettings = JSON.stringify({ ...JSON.parse(app.additionalSettings), ...rec.settings });
@@ -233,7 +347,10 @@
     return '{"apps":' + JSON.stringify(out) + (checkAll ? checkAllApps(settings) : settings);
   }
 
-  const api = { CHIPS, FAST_CPU, CITRON_ELITE, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo, recommend, buildPack };
+  const api = {
+    CHIPS, FAST_CPU, CITRON_ELITE, NEEDS, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo,
+    recommend, vulkanAtLeast, vulkanFromRenderer, androidForLevel, androidLevels, requirements, buildPack,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PackRules = api;
 })(typeof self !== "undefined" ? self : this);

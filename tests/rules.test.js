@@ -209,6 +209,156 @@ test("single-screen packs leave out the apps that need two screens", () => {
   assert.equal(single.get("dev.twilitrealm.dusk").url, "https://github.com/TwilitRealm/dusklight");
 });
 
+test("every app with requirements is in a pack under the same name", () => {
+  const names = new Map([...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps].map((a) => [a.id, a.name]));
+  assert.equal(new Set(R.NEEDS.map((n) => n.id)).size, R.NEEDS.length);
+  for (const need of R.NEEDS) assert.equal(names.get(need.id), need.app, need.id);
+});
+
+test("reads and compares Vulkan versions", () => {
+  assert.equal(R.vulkanFromRenderer("ANGLE (Qualcomm, Vulkan 1.3.128 (Adreno (TM) 740 (0x43050A01)), Adreno Vulkan Driver-512.744.0)"), "1.3");
+  assert.equal(R.vulkanFromRenderer("ANGLE (ARM, Vulkan 1.4.303 (Mali-G715 (0x...)), Mali driver)"), "1.4");
+  for (const text of ["Adreno (TM) 740", "ANGLE (Qualcomm, Adreno (TM) 830, OpenGL ES 3.2)", "", null]) {
+    assert.equal(R.vulkanFromRenderer(text), null, String(text));
+  }
+  assert.ok(R.vulkanAtLeast("1.3", "1.3"));
+  assert.ok(R.vulkanAtLeast("1.4", "1.3"));
+  assert.ok(R.vulkanAtLeast("2.0", "1.3"));
+  assert.ok(!R.vulkanAtLeast("1.2", "1.3"));
+  assert.ok(!R.vulkanAtLeast("1.0", "1.3"));
+});
+
+// Made-up APK versions, so these tests don't change when an app's real one does.
+const LEVELS = {
+  "com.joeysretro.joey64": 29, "dev.lemon.lemon_emulator": 31, "fyi.slot.konkr": 31, "dev.nxnative.android.peanuts": 31,
+  "dev.igawa6.edenduo": 33, "org.wwhdrecomp.wwhd": 33, "org.gr2port.android": 33,
+  "com.k2.consolelauncher": 27, "com.moonbench.bifrost": 32, "com.armsx2": 30, "com.armsx3": 30,
+};
+const names = new Map([...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps].map((a) => [a.id, a.name]));
+
+test("requirements leave out apps that won't run and warn about ones the page can't check", () => {
+  const needs = (device) => Object.fromEntries(R.requirements(device, LEVELS).map((n) => [names.get(n.id), n]));
+  const status = (device) => Object.fromEntries(R.requirements(device, LEVELS).map((n) => [names.get(n.id), n.status]));
+  // Nothing changes until the GPU and Android version are known.
+  assert.deepEqual(R.requirements({ gpu: null, android: 13, ram: 4, vulkan: "1.0" }, LEVELS), []);
+  assert.deepEqual(R.requirements({ gpu: mali, android: null, ram: 4, vulkan: "1.0" }, LEVELS), []);
+
+  // An AYN Thor: only the RAM is unknown, and only Peanuts Native needs it.
+  assert.deepEqual(status({ gpu: adreno(740), android: 13 }), { "Peanuts Native": "check" });
+  assert.match(needs({ gpu: adreno(740), android: 13 })["Peanuts Native"].why, /12 GB of RAM.*add it in step 1/);
+  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 16 }), {});
+  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 12, vulkan: "1.3" }), {});
+  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 8 }), { "Peanuts Native": "skip" });
+
+  // Android versions come from the APKs.
+  const old = status({ gpu: adreno(740), android: 9, ram: 16, vulkan: "1.3" });
+  assert.equal(old.Joey64, "skip");
+  assert.equal(old.Lemon, "skip");
+  assert.equal(old["SLOT."], "skip");
+  assert.equal(old["Eden Duo"], "skip");
+  assert.equal(needs({ gpu: adreno(740), android: 9 })["Eden Duo"].why, "Needs Android 13 or newer.");
+  const a12 = status({ gpu: adreno(740), android: 12, ram: 16, vulkan: "1.3" });
+  assert.equal(a12.Lemon, undefined);
+  assert.equal(a12["SLOT."], undefined);
+  assert.equal(a12["Wind Waker HD Recompiled"], "skip");
+  assert.equal(status({ gpu: adreno(740), android: 10, ram: 16 }).Joey64, undefined);
+  // The notes can ask for more than the APK: Peanuts Native installs on Android 12, but games need 13.
+  assert.equal(a12["Peanuts Native"], "skip");
+  assert.equal(needs({ gpu: adreno(740), android: 12 })["Peanuts Native"].why, "Needs Android 13 or newer.");
+  // Android 8.1 and 12L can't be chosen, so on 8 and 12 those apps get a warning.
+  assert.equal(needs({ gpu: adreno(740), android: 8 })["Console Launcher"].status, "check");
+  assert.equal(needs({ gpu: adreno(740), android: 8 })["Console Launcher"].why, "Needs Android 8.1 or newer.");
+  assert.equal(status({ gpu: adreno(740), android: 7 })["Console Launcher"], "skip");
+  assert.equal(status({ gpu: adreno(740), android: 9 })["Console Launcher"], undefined);
+  assert.equal(needs({ gpu: adreno(740), android: 12 }).Bifrost.why, "Needs Android 12L or newer.");
+  assert.equal(status({ gpu: adreno(740), android: 11 }).Bifrost, "skip");
+  // The emulators the page picks builds for follow their own rules, such as
+  // ARMSX2's Legacy build for Android 8.
+  for (const android of [7, 8, 10, 13]) {
+    assert.equal(status({ gpu: adreno(740), android }).ARMSX2, undefined);
+    assert.equal(status({ gpu: adreno(740), android }).ARMSX3, undefined);
+  }
+
+  // Other GPUs.
+  const m = status({ gpu: mali, android: 14 });
+  assert.equal(m.Bloodborne, "skip");
+  assert.equal(m["P.T. Android"], "skip");
+  assert.equal(m["Dark Souls II Recomp"], "check");
+  assert.equal(m.Lemon, "check");
+  assert.equal(m["Peanuts Native"], "check");
+  assert.equal(m.GR2port, "check");
+  assert.equal(status({ gpu: adreno(650), android: 14, ram: 12 })["Dark Souls II Recomp"], undefined);
+  assert.equal(status({ gpu: adreno(540), android: 14 }).Bloodborne, "skip");
+
+  // Vulkan: on Adreno, these apps can use their own driver, so an older version only warns.
+  assert.equal(status({ gpu: adreno(650), android: 13, ram: 12, vulkan: "1.1" })["Peanuts Native"], "check");
+  assert.equal(status({ gpu: adreno(650), android: 13, vulkan: "1.1" }).GR2port, "check");
+  assert.equal(status({ gpu: adreno(650), android: 13 }).GR2port, undefined);
+  assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.2" })["Peanuts Native"], "skip");
+  assert.equal(status({ gpu: mali, android: 14, vulkan: "1.2" }).GR2port, "skip");
+  assert.equal(status({ gpu: mali, android: 14, vulkan: "1.3" }).GR2port, undefined);
+  assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.4" })["Peanuts Native"], "check"); // still a warning for the GPU
+
+  // A left-out app gives only the reasons it won't run.
+  assert.equal(needs({ gpu: adreno(650), android: 12, ram: 8, vulkan: "1.1" })["Peanuts Native"].why,
+    "Needs Android 13 or newer. Needs 12 GB of RAM or more.");
+  // Without APK versions, only the requirements from the notes count.
+  assert.deepEqual(R.requirements({ gpu: adreno(740), android: 9, ram: 16 }).map((n) => names.get(n.id)), ["Peanuts Native"]);
+});
+
+test("Android versions are read from the daily check's results", () => {
+  assert.deepEqual(R.androidForLevel(33), { major: 13, name: "13", point: false });
+  assert.deepEqual(R.androidForLevel(36), { major: 16, name: "16", point: false });
+  assert.deepEqual(R.androidForLevel(32), { major: 12, name: "12L", point: true });
+  assert.deepEqual(R.androidForLevel(27), { major: 8, name: "8.1", point: true });
+  assert.deepEqual(R.androidForLevel(26), { major: 8, name: "8", point: false });
+  assert.equal(R.androidForLevel(20), null);
+
+  const sources = { apps: {
+    "pack.json: a.both": { minSdk: 28 }, "dual.json: a.both": { minSdk: 30 },
+    "dual.json: a.dual": { minSdk: 33 }, "pack.json: a.single": { minSdk: 26 },
+    "pack.json: a.unknown": { keys: [] }, "pack.json: a.preview": { minSdk: "Baklava" },
+  } };
+  assert.deepEqual(R.androidLevels(sources, false), { "a.both": 28, "a.single": 26 });
+  assert.deepEqual(R.androidLevels(sources, true), { "a.both": 30, "a.dual": 33, "a.single": 26 });
+  assert.deepEqual(R.androidLevels(null), {});
+
+  // The real results: every level is a number the page knows, and the notes in
+  // NEEDS only ask for a newer version than the APK, never the same one.
+  const real = JSON.parse(read("sources.json"));
+  for (const dual of [false, true]) {
+    const levels = R.androidLevels(real, dual);
+    assert.ok(Object.keys(levels).length > (dual ? 120 : 80));
+    // Levels before Android 5 (21) never matter, because the oldest choice on the page is Android 7.
+    for (const [id, level] of Object.entries(levels)) assert.ok(level < 21 || R.androidForLevel(level), id);
+  }
+  const levels = R.androidLevels(real, true);
+  for (const need of R.NEEDS.filter((n) => n.android && levels[n.id])) {
+    assert.ok(need.android > R.androidForLevel(levels[need.id]).major, need.app);
+  }
+});
+
+test("left-out apps are removed from the pack and nothing else changes", () => {
+  const settings = raw.slice(raw.lastIndexOf(',"settings":'));
+  const real = JSON.parse(read("sources.json"));
+  for (const device of [
+    { gpu: adreno(740), android: 9, ram: 16 }, { gpu: mali, android: 14, ram: 6, vulkan: "1.1" }, { gpu: adreno(740), android: 13 },
+    { gpu: adreno(650), android: 7 },
+  ]) {
+    const recs = R.recommend(device);
+    for (const dual of [null, dualRaw]) {
+      const skip = R.requirements(device, R.androidLevels(real, !!dual)).filter((n) => n.status === "skip").map((n) => n.id);
+      const full = JSON.parse(R.buildPack(raw, recs, { dual })).apps;
+      const out = R.buildPack(raw, recs, { dual, skip });
+      assert.ok(out.endsWith(settings));
+      assert.deepEqual(JSON.parse(out).apps, full.filter((a) => !skip.includes(a.id)));
+    }
+  }
+  // IDs that aren't in this pack, such as dual-screen apps in a single-screen pack, are ignored.
+  assert.equal(R.buildPack(raw, [], { skip: ["org.gr2port.android", "not.in.pack"] }), raw);
+  assert.equal(R.buildPack(raw, [], { skip: [] }), raw);
+});
+
 test("every app has the details Obtainium needs", () => {
   const categories = JSON.parse(JSON.parse(raw).settings.categories);
   for (const app of [...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps]) {

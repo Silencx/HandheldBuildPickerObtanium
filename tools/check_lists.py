@@ -6,10 +6,14 @@
         aren't in FILE, then save this run's changes there
 
 It never changes the packs. For each GitHub app, it picks a release much as
-Obtainium does, then reads the APK's package ID and signing key with range
-requests, so it doesn't download whole APKs. If the APK is inside a ZIP, it
-reads the ZIP into memory. It doesn't check apps from other sources. With
-GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads GitHub's web pages.
+Obtainium does, then reads the APK's package ID, signing key and oldest
+supported Android version with range requests, so it doesn't download whole
+APKs. If the APK is inside a ZIP, it reads the ZIP into memory. It doesn't check
+apps from other sources. With GITHUB_TOKEN set it uses the GitHub API.
+Otherwise it reads GitHub's web pages.
+
+It also watches the developers' notes that the page's requirement checks and
+build choices come from (see NOTES), and reports when they change.
 """
 import hashlib
 import html
@@ -44,6 +48,27 @@ LISTS = {
     "Obtainium Recomp Decomp": "https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp/raw/branch/main/README.md",
     "Dual-Screen Games": "https://raw.githubusercontent.com/codm2000/Dual-Screen-Games/HEAD/README.md",
     "Obtainium Android Recomps": "https://raw.githubusercontent.com/heyalmoo/Obtainium-Android-Recomps/HEAD/obtainium-android-recomps.json",
+}
+
+# The developers' notes and build files that the page's rules come from (NEEDS
+# and the build rules in rules.js). Each entry is a link and the part to watch:
+# a Markdown heading for that section, ASSETS for the APK names in a release,
+# or None for the whole file. A change doesn't mean a rule is wrong, only that
+# someone should read it and check the rules.
+ASSETS = "release files"
+NOTES = {
+    "Peanuts Native requirements": ("https://raw.githubusercontent.com/igawa6/peanuts-native/HEAD/README.md", "## What you need"),
+    "Lemon supported GPUs": ("https://raw.githubusercontent.com/Ghael-V/Lemon-Project/HEAD/README.md", "## Scope"),
+    "GR2port requirements": ("https://raw.githubusercontent.com/gabew100/GR2port-android/HEAD/README.md", "## Requirements"),
+    "Bloodborne devices": ("https://raw.githubusercontent.com/ducvd89/Bloodborne-Android/HEAD/README.md", "## Devices"),
+    "P.T. Android devices": ("https://raw.githubusercontent.com/StoneColdOS/pt-pc/HEAD/README.md", "## Will it run on my device?"),
+    "Dark Souls II Recomp GPUs": ("https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/HEAD/README.md",
+                                  "## Phones and GPUs: what to expect"),
+    "Citron Neo builds": ("https://git.mythrax-rs.org/Citron-NEO/CI/raw/branch/main/scripts/apply-android-8elite.py", None),
+    "Eden builds": ("https://stable.eden-emu.dev/latest/release.json", ASSETS),
+    "ARMSX2 builds": ("https://raw.githubusercontent.com/ARMSX2/ARMSX2/HEAD/platforms/android/tools/build-release-targets.sh", None),
+    "ARMSX3 builds": ("https://raw.githubusercontent.com/ARMSX2/ARMSX3/HEAD/android/build-variants.sh", None),
+    "NetherSX2-Turnip drivers": ("https://raw.githubusercontent.com/nckstwrt/NetherSX2-Turnip/HEAD/README.md", "## Changes"),
 }
 
 
@@ -286,9 +311,21 @@ def sized(data, at=0):
     return data[at + 4:at + 4 + length], at + 4 + length
 
 
-def package_id(data):
-    """Reads the package ID from a binary Android manifest."""
-    strings, p = [], 8
+MIN_SDK = 0x0101020C  # the resource ID of android:minSdkVersion
+
+# Android versions by API level, for the report.
+ANDROID = {21: "5", 22: "5.1", 23: "6", 24: "7", 25: "7.1", 26: "8", 27: "8.1", 28: "9", 29: "10",
+           30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16", 37: "17"}
+
+
+def android_name(level):
+    return f"Android {ANDROID[level]} (API level {level})" if level in ANDROID else f"API level {level}"
+
+
+def manifest_info(data):
+    """Reads a binary Android manifest. Returns the package ID and the oldest
+    API level the app installs on, or None if the manifest doesn't say."""
+    strings, resources, package, min_sdk, p = [], [], None, None, 8
     while p + 8 <= len(data):
         kind, head, size = struct.unpack("<HHI", data[p:p + 8])
         if size < 8:
@@ -311,16 +348,25 @@ def package_id(data):
                         length = (length & 0x7FFF) << 16 | struct.unpack("<H", data[q:q + 2])[0]
                         q += 2
                     strings.append(data[q:q + 2 * length].decode("utf-16-le", "replace"))
+        elif kind == 0x0180:  # the resource ID of each attribute name, in string order
+            resources = struct.unpack(f"<{(size - head) // 4}I", data[p + head:p + size])
         elif kind == 0x0102:  # start tag
             _, name, start, step, count = struct.unpack("<IIHHH", data[p + 16:p + 30])
-            if strings[name] == "manifest":
-                for i in range(count):
-                    q = p + 16 + start + i * step
-                    attribute, value = struct.unpack("<II", data[q + 4:q + 12])
-                    if strings[attribute] == "package":
-                        return strings[value]
+            for i in range(count):
+                q = p + 16 + start + i * step
+                attribute, raw = struct.unpack("<II", data[q + 4:q + 12])
+                value_type, value = data[q + 15], struct.unpack("<I", data[q + 16:q + 20])[0]
+                if strings[name] == "manifest" and strings[attribute] == "package":
+                    package = strings[raw]
+                # Some apps strip attribute names, so the resource ID counts too.
+                elif strings[name] == "uses-sdk" and (strings[attribute] == "minSdkVersion"
+                                                      or attribute < len(resources) and resources[attribute] == MIN_SDK):
+                    # A number, or the code name of an Android preview.
+                    min_sdk = value if value_type in (0x10, 0x11) else strings[raw] if raw < len(strings) else None
         p += size
-    raise ValueError("no package ID")
+    if package is None:
+        raise ValueError("no package ID")
+    return package, min_sdk
 
 
 # --- Checks ---
@@ -349,9 +395,11 @@ def check_once(app):
         links, others = pick_apks(in_order(releases, settings, latest), settings), set()
         for apk in (apk for link in links[:MAX_APKS] for apk in open_apks(link, settings)):
             directory, entry = apk.directory()
-            actual = package_id(apk.manifest(entry))
+            actual, min_sdk = manifest_info(apk.manifest(entry))
             if actual == app["id"]:
                 found["keys"] = apk.keys(directory)
+                if min_sdk is not None:
+                    found["minSdk"] = min_sdk
                 break
             others.add(actual)
         else:
@@ -395,6 +443,9 @@ def compare_app(label, before, now, problem):
                    "Uninstalling the old version can delete saves")
     elif now["repo"] != before["repo"]:
         out.append(f"{label}: the pack now uses {now['repo']}")
+    if now["repo"] == before["repo"] and "minSdk" in now and "minSdk" in before and now["minSdk"] != before["minSdk"]:
+        out.append(f"{label}: the APK now needs {android_name(now['minSdk'])} or newer, instead of "
+                   f"{android_name(before['minSdk'])}. The page uses the new version once you accept it")
     return out
 
 
@@ -402,6 +453,51 @@ def compare_list(name, before, now):
     out = [f"{name}: new entry {x}" for x in sorted(now.keys() - before.keys())]
     out += [f"{name}: removed entry {x}" for x in sorted(before.keys() - now.keys())]
     return out + [f"{name}: changed entry {x}" for x in sorted(now.keys() & before.keys()) if now[x] != before[x]]
+
+
+def section(text, heading):
+    """Returns a Markdown section, from its heading to the next heading of the
+    same or a higher level. Lines in code blocks aren't headings."""
+    level, found, code = len(heading.split(" ")[0]), None, False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            code = not code
+        mark = None if code else re.match(r"(#{1,6}) ", line)
+        if found is None:
+            if mark and re.sub(r"<!--.*?-->", "", line).strip() == heading:
+                found = []
+        elif mark and len(mark[1]) <= level:
+            break
+        else:
+            found.append(line)
+    if found is None:
+        raise ValueError(f"no {heading} section")
+    return "\n".join(found)
+
+
+def watched(text, part):
+    """Returns what to compare for a NOTES entry. For text, it's a hash that
+    ignores spacing and HTML comments. For a release, it's the APK names
+    without the version."""
+    if part == ASSETS:
+        release = json.loads(text)
+        tag = release["tag_name"]
+        return sorted({a["name"].replace(tag, "").replace(tag.lstrip("v"), "")
+                       for a in release["assets"] if a["name"].lower().endswith(".apk")})
+    text = re.sub(r"<!--.*?-->", "", section(text, part) if part else text, flags=re.S)
+    return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()[:16]
+
+
+def compare_notes(label, url, part, before, now):
+    if before is None:
+        return [f"{label}: not in sources.json yet"]
+    if now == before:
+        return []
+    if part == ASSETS:
+        return [f"{label}: the APKs in the newest release at {url} are now named {', '.join(now)}, without the "
+                "version. Check whether the build choices in rules.js still match"]
+    where = f"the {part.lstrip('# ')} section of {url}" if part else url
+    return [f"{label}: {where} changed. Read it and check whether rules.js still matches"]
 
 
 def plain(text):
@@ -422,14 +518,14 @@ def main():
     args = sys.argv[1:]
     accept = "--accept" in args
     last_report = Path(args[args.index("--last-report") + 1]) if "--last-report" in args else None
-    saved = json.loads(SAVED.read_text("utf-8")) if SAVED.exists() else {"apps": {}, "lists": {}}
+    saved = json.loads(SAVED.read_text("utf-8")) if SAVED.exists() else {"apps": {}, "lists": {}, "notes": {}}
     apps = {}
     for file in ("pack.json", "dual.json"):
         for app in json.loads((ROOT / file).read_text("utf-8"))["apps"]:
             if app.get("overrideSource") == "GitHub":
                 apps[f"{file}: {app['id']}"] = app
 
-    notes, new = [], {"checked": date.today().isoformat(), "apps": {}, "lists": {}}
+    notes, new = [], {"checked": date.today().isoformat(), "apps": {}, "lists": {}, "notes": {}}
     with ThreadPoolExecutor(4) as pool:
         for (key, app), (now, problem) in zip(apps.items(), pool.map(check_app, apps.values())):
             before = saved["apps"].get(key)
@@ -452,7 +548,19 @@ def main():
             notes += compare_list(name, before, now)
         new["lists"][name] = now
 
-    lines = [f"Checked {len(apps)} GitHub apps and {len(LISTS)} lists.", ""]
+    for label, (url, part) in NOTES.items():
+        before = saved.get("notes", {}).get(label)
+        try:
+            now = watched(fetch(url)[2].decode("utf-8"), part)
+        except Exception as e:  # report it, then check the others
+            notes.append(f"{label}: couldn't be checked: {type(e).__name__}: {e}")
+            now = before
+        else:
+            notes += compare_notes(label, url, part, before, now)
+        if now is not None:
+            new["notes"][label] = now
+
+    lines = [f"Checked {len(apps)} GitHub apps, {len(LISTS)} lists and {len(NOTES)} developer notes.", ""]
     lines += [f"- {plain(n)}" for n in notes] or ["Nothing has changed."]
     fresh = new_since(notes, last_report) if last_report else notes
     if notes and not fresh:

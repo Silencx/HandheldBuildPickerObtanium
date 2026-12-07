@@ -6,15 +6,19 @@ check uses the API on GitHub and the web pages elsewhere. Nothing here goes onli
 import importlib.util
 import io
 import json
+import re
+import struct
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import zipfile
 from pathlib import Path
 from unittest import mock
 
 sys.dont_write_bytecode = True
-PATH = Path(__file__).resolve().parent.parent / "tools" / "check_lists.py"
+ROOT = Path(__file__).resolve().parent.parent
+PATH = ROOT / "tools" / "check_lists.py"
 spec = importlib.util.spec_from_file_location("check_lists", PATH)
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
@@ -65,6 +69,119 @@ def fake_fetch(releases, latest):
                     '<relative-time datetime="2099-01-01T00:00:00Z"></relative-time></li>')
         return final, {}, page.encode()
     return fetch
+
+
+def binary_manifest(package, min_sdk=None, utf8=True, names=True):
+    """Makes a small binary Android manifest, like the ones in APKs. Without
+    names, the android: attribute names are blank and only their resource IDs
+    say what they are, as in some apps."""
+    strings = ["package", "minSdkVersion" if names else "", "manifest", "uses-sdk", package]
+    if isinstance(min_sdk, str):
+        strings.append(min_sdk)
+    data = b""
+    offsets = []
+    for s in strings:
+        offsets.append(len(data))
+        raw = s.encode("utf-8" if utf8 else "utf-16-le")
+        data += (bytes([len(s), len(raw)]) + raw + b"\0") if utf8 else (struct.pack("<H", len(s)) + raw + b"\0\0")
+    data += b"\0" * (-len(data) % 4)
+    start = 28 + 4 * len(strings)
+    pool = struct.pack("<HHIIIIII", 1, 28, start + len(data), len(strings), 0, 0x100 if utf8 else 0, start, 0)
+    pool += struct.pack(f"<{len(strings)}I", *offsets) + data
+    ids = struct.pack("<HHI", 0x180, 8, 16) + struct.pack("<II", 0, 0x0101020C)
+
+    def tag(name, attributes):
+        body = struct.pack("<IIHHHHHH", 0xFFFFFFFF, name, 20, 20, len(attributes), 0, 0, 0)
+        for attribute, raw, value_type, value in attributes:
+            body += struct.pack("<IIIHBBI", 0xFFFFFFFF, attribute, raw, 8, 0, value_type, value)
+        return struct.pack("<HHIII", 0x102, 16, 16 + len(body), 1, 0xFFFFFFFF) + body
+
+    chunks = pool + ids + tag(2, [(0, 4, 3, 4)])
+    if isinstance(min_sdk, int):
+        chunks += tag(3, [(1, 0xFFFFFFFF, 0x10, min_sdk)])
+    elif isinstance(min_sdk, str):
+        chunks += tag(3, [(1, 5, 3, 5)])
+    return struct.pack("<HHI", 3, 8, 8 + len(chunks)) + chunks
+
+
+class Manifests(unittest.TestCase):
+    def test_reads_the_package_id_and_oldest_android_version(self):
+        for utf8 in (True, False):
+            for names in (True, False):
+                self.assertEqual(check.manifest_info(binary_manifest("a.b", 33, utf8, names)), ("a.b", 33))
+        self.assertEqual(check.manifest_info(binary_manifest("a.b")), ("a.b", None))
+        self.assertEqual(check.manifest_info(binary_manifest("a.b", "Baklava")), ("a.b", "Baklava"))
+
+    def test_a_newer_android_version_is_reported(self):
+        before = {"repo": "a/b", "keys": ["k"], "minSdk": 31}
+        self.assertEqual(check.compare_app("App", before, dict(before), None), [])
+        report = check.compare_app("App", before, {**before, "minSdk": 33}, None)
+        self.assertEqual(len(report), 1)
+        self.assertIn("Android 13 (API level 33) or newer, instead of Android 12 (API level 31)", report[0])
+        # Not reported until both runs could read it.
+        self.assertEqual(check.compare_app("App", {"repo": "a/b", "keys": ["k"]}, before, None), [])
+        self.assertEqual(check.compare_app("App", before, {"repo": "a/b", "keys": ["k"]}, None), [])
+
+
+class Notes(unittest.TestCase):
+    TEXT = ("# App\n\nIntro\n\n## What you need\n\n- Android 13 <!-- note -->\n\n### Details\n\nMore\n"
+            "```sh\n# a comment, not a heading\n```\n\n## Install\n\nSteps\n")
+
+    def test_reads_a_section_up_to_the_next_heading_at_its_level(self):
+        part = check.section(self.TEXT, "## What you need")
+        self.assertIn("### Details", part)
+        self.assertIn("# a comment, not a heading", part)
+        self.assertNotIn("Steps", part)
+        self.assertNotIn("Intro", part)
+        with self.assertRaisesRegex(ValueError, "no ## Requirements section"):
+            check.section(self.TEXT, "## Requirements")
+
+    def test_only_changes_to_the_watched_part_count(self):
+        part = "## What you need"
+        before = check.watched(self.TEXT, part)
+        for same in (self.TEXT.replace("Steps", "Other steps"), self.TEXT.replace("Intro", "New intro"),
+                     self.TEXT.replace("- Android 13", "-   Android   13"), self.TEXT.replace("<!-- note -->", "")):
+            self.assertEqual(check.watched(same, part), before)
+        self.assertNotEqual(check.watched(self.TEXT.replace("Android 13", "Android 14"), part), before)
+        self.assertNotEqual(check.watched(self.TEXT.replace("More", "Less"), part), before)
+        self.assertNotEqual(check.watched(self.TEXT.replace("Intro", "New intro"), None), check.watched(self.TEXT, None))
+
+    def test_release_files_are_compared_without_the_version(self):
+        def release(tag, builds):
+            return json.dumps({"tag_name": tag, "assets": [{"name": f"App-Android-{tag}-{b}.apk"} for b in builds]
+                               + [{"name": f"App-Windows-{tag}.zip"}]})
+        before = check.watched(release("v0.2.1", ["legacy", "standard"]), check.ASSETS)
+        self.assertEqual(before, ["App-Android--legacy.apk", "App-Android--standard.apk"])
+        self.assertEqual(check.watched(release("v0.3.0", ["standard", "legacy"]), check.ASSETS), before)
+        now = check.watched(release("v0.3.0", ["legacy", "standard", "optimized"]), check.ASSETS)
+        report = check.compare_notes("App builds", "https://example.com/release.json", check.ASSETS, before, now)
+        self.assertEqual(len(report), 1)
+        self.assertIn("App-Android--optimized.apk", report[0])
+
+    def test_changes_are_reported_once_there_is_a_saved_value(self):
+        url, part = "https://example.com/README.md", "## What you need"
+        self.assertEqual(check.compare_notes("App", url, part, "a", "a"), [])
+        self.assertEqual(check.compare_notes("App", url, part, None, "a"), ["App: not in sources.json yet"])
+        report = check.compare_notes("App", url, part, "a", "b")
+        self.assertEqual(report, [f"App: the What you need section of {url} changed. "
+                                  "Read it and check whether rules.js still matches"])
+
+    def test_every_hardware_requirement_has_its_notes_watched(self):
+        # Android versions come from the APKs, but the GPU, Vulkan and RAM
+        # requirements in rules.js come from the developers' notes.
+        rules = (ROOT / "rules.js").read_text("utf-8")
+        needs = rules[rules.index("const NEEDS = ["):]
+        needs = needs[:needs.index("];")]
+        apps = {a["id"]: a for file in ("pack.json", "dual.json")
+                for a in json.loads((ROOT / file).read_text("utf-8"))["apps"]}
+        watched = " ".join(url.lower() for url, _ in check.NOTES.values())
+        entries = needs.split("{ id: ")[1:]
+        self.assertGreater(len(entries), 3)
+        for entry in entries:
+            app_id = entry.split('"')[1]
+            if re.search(r"\b(adreno|otherGpu|vulkan|ram):", entry):
+                repo = urllib.parse.urlsplit(apps[app_id]["url"]).path.strip("/").lower()
+                self.assertIn(f"/{repo}/", watched, app_id)
 
 
 class ReleaseOrder(unittest.TestCase):

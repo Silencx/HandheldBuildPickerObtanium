@@ -11,11 +11,11 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 - **Single screen** has 106 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
 - **Dual screen** has 156 apps. It adds the dual-screen apps to the single-screen ones.
 
-Those are the totals with every type of app included, before the page leaves out builds your device can't use.
+Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
 Browsers on Android can't count a device's screens, so the page checks its model instead. It recognizes the AYN Thor, Retroid Pocket Duo and AYANEO Pocket DS. For any other dual-screen device, including the Anbernic RG DS, choose **Dual screen** yourself. You can always change the choice.
 
-**Detect device again** starts a new check of the GPU, Android version and model. It replaces any choices you made earlier, and clears the GPU or Android version if it can't be detected. If your browser isn't reporting an Android device, your choices stay the same. On a handheld, try turning off **Desktop site** in the browser menu.
+**Detect device again** starts a new check of the GPU, Android version and model, and of the RAM and Vulkan version if the browser shares them. It replaces any choices you made earlier, and clears any detail it can't detect. If your browser isn't reporting an Android device, your choices stay the same. On a handheld, try turning off **Desktop site** in the browser menu.
 
 Cemu, CTR Native and Dusklight each have a single-screen and a dual-screen version with the same app ID. Obtainium keeps only one app per ID, so dual-screen packs use the dual-screen version. The two versions are signed with different keys, so Android won't install one over the other. You'd have to uninstall the one you have first. **Back up your saves before you do, because uninstalling can delete them.**
 
@@ -48,9 +48,9 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
 - The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
-- Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device, which the page doesn't check. It can also install its own updates. If it does, refresh the app list in Obtainium.
+- Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device. The page checks the Android version but not whether the device is 64-bit. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - SafeHouse's Android version is a preview, and its Sly 3 port isn't fully playable yet. It needs OpenGL ES 3.2 or Vulkan 1.1. It checks for its own updates when it starts. To leave updates to Obtainium, turn off **Settings > Launcher > Check for updates**.
-- Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs a Snapdragon GPU with Vulkan 1.3 and at least 12 GB of RAM, which the page doesn't check. Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
+- Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs Android 13 or newer, a Snapdragon GPU with Vulkan 1.3 and at least 12 GB of RAM. The page checks these as described in [Apps with requirements](#apps-with-requirements). Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
 - Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
 - Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
@@ -60,7 +60,24 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. It has been tested only on the AYN Thor.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
-- Of the apps checked for this, Dragon Age: Origins Duo, Eden Duo, Game Twin, GR2port, Grand Theft Companion, Megingiard, Peanuts Native, Skate 3 Mobile, Thor XIV Companion and Wind Waker HD Recompiled need Android 13 or newer. Lemon and SLOT. need Android 12 or newer. The page doesn't check the Android version for these apps.
+
+## Apps with requirements
+
+Some apps need a newer Android version, a Snapdragon GPU, more RAM or a newer Vulkan version. The page leaves out apps that won't run with the device details in step 1, and lists them under **Left out for your device** in the list of apps in step 2. If it can't tell, it keeps the app and marks it with **Check first**. It doesn't check anything until it knows the GPU and Android version.
+
+The Android versions come from the apps' APKs. The daily check reads the oldest version each APK installs on and saves it in `sources.json`, and the page loads that file. This covers the apps from GitHub, except track-only apps. When the check finds a new version and you accept it, the page uses it too. Android 8.1 and 12L aren't choices on the page, so apps that need them are marked **Check first** on Android 8 or 12. The emulators the page picks builds for, such as ARMSX2, follow their own rules instead, because their builds need different versions.
+
+The other requirements come from the developers' notes:
+
+| App | Left out when | Marked Check first when |
+| --- | --- | --- |
+| Peanuts Native | Android 12 or older, because games need Android 13 even though the app installs on 12. Also less than 12 GB of RAM, or a GPU other than Adreno with Vulkan older than 1.3 | The RAM isn't known, the GPU isn't Adreno, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app can download its own driver. |
+| GR2port | A GPU other than Adreno with Vulkan older than 1.3 | A GPU other than Adreno has an unknown Vulkan version, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
+| Bloodborne and P.T. Android | The GPU isn't Adreno 6xx or newer | |
+| Lemon | | The GPU isn't Adreno. Its developer supports only Adreno and Mali GPUs, and the page's GPU choice puts Mali together with other GPUs. |
+| Dark Souls II Recomp | | The GPU isn't Adreno. It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far. |
+
+Browsers rarely share the RAM and Vulkan version. If you know them, open **RAM and Vulkan version** under the GPU in step 1 and choose them. Chrome only reports up to 8 GB of RAM, so the page fills in the RAM only if it's 6 GB or less. It fills in the Vulkan version only if the browser names it with the GPU.
 
 ## If versions show as "Unknown"
 
@@ -88,8 +105,12 @@ Once this repo is on GitHub, a check runs every day at 06:17 UTC. You can also s
 - GitHub repos that are missing, moved or archived
 - apps with no matching release or APK
 - APKs with a different app ID or signing key
+- APKs that need a newer or older Android version than before
+- changes to the developers' notes that the page's requirement checks and build choices come from
 
-For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it.
+For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
+
+The notes it watches are listed in `NOTES` in `tools/check_lists.py`. For README files, it watches only the section about requirements or supported devices, so other edits aren't reported. It ignores spacing and HTML comments. For Eden, it watches the names of the APKs in the newest release, without the version. A change doesn't mean a rule is wrong. Read the notes and update `NEEDS` or the build rules in `rules.js` if needed. If you add an app to `NEEDS` with a GPU, Vulkan or RAM requirement, add its notes to `NOTES` too. A test checks this.
 
 It checks only apps from GitHub. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 100 MB or less. New Eden Duo companions aren't reported because they all link to the same repo.
 
