@@ -375,3 +375,118 @@ test("every app has the details Obtainium needs", () => {
     assert.ok(!settings["github-creds"], app.id); // never publish a token
   }
 });
+
+// An export as Obtainium 1.7.5 makes it, from a pack the person imported earlier.
+// Obtainium adds its own fields and keeps the person's own app settings.
+function exportOf(text, change = (apps) => apps) {
+  const { apps, settings } = JSON.parse(text);
+  const saved = apps.map((a) => ({
+    ...a, installedVersion: "1.0", latestVersion: "1.0", apkUrls: "[]", pinned: false,
+    additionalSettings: JSON.stringify({ ...JSON.parse(a.additionalSettings), about: "", skipUpdateNotifications: true }),
+  }));
+  return JSON.stringify({
+    schemaVersion: 2, exportedAt: "2026-12-01T10:00:00", appVersion: "1.7.5", apps: change(saved),
+    settings: { categories: settings.categories, updateIntervalSliderVal: 4.0, theme: 1 },
+  });
+}
+const packFor = (gpu, android, options = {}) => R.buildPack(raw, R.recommend({ gpu, android }), options);
+
+test("reads Obtainium exports in every format, and nothing else", () => {
+  const text = packFor(adreno(740), 13);
+  const current = R.readExport(exportOf(text));
+  assert.equal(current.apps.size, JSON.parse(text).apps.length);
+  assert.ok(current.categories.Emulator);
+  // The older format with apps and settings, and a plain list of apps.
+  assert.equal(R.readExport(text).apps.size, current.apps.size);
+  const list = R.readExport(JSON.stringify(JSON.parse(text).apps));
+  assert.equal(list.apps.size, current.apps.size);
+  assert.equal(list.categories, null);
+  // Settings without categories mean the person has none yet.
+  assert.deepEqual(R.readExport('{"apps":[],"settings":{"theme":1}}').categories, {});
+  assert.equal(R.readExport('{"apps":[],"settings":{"categories":"not json"}}').categories, null);
+  for (const bad of ["", "not json", "{}", '{"apps":{}}', '{"apps":[{"name":"No ID"}]}', "[1,2]", "null"]) {
+    assert.throws(() => R.readExport(bad), /Not an Obtainium export/, bad);
+  }
+});
+
+test("an export of the same pack has nothing new or changed", () => {
+  for (const [gpu, android] of [[adreno(740), 13], [adreno(830), 15], [mali, 12]]) {
+    const text = packFor(gpu, android);
+    assert.equal(R.compareApps(text, R.readExport(exportOf(text))).size, 0);
+  }
+});
+
+test("finds new apps, moved apps and apps set up differently", () => {
+  const text = packFor(adreno(740), 13);
+  const { apps } = JSON.parse(text);
+  const byName = (name) => apps.find((a) => a.name === name);
+  const quiver = byName("Quiver Launcher"), aps3e = byName("aPS3e"), ppsspp = byName("PPSSPP"), track = apps.find((a) => a.categories.includes("Track Only"));
+  const exported = R.readExport(exportOf(text, (saved) => {
+    const out = saved.filter((a) => a.id !== aps3e.id && a.id !== ppsspp.id);
+    const edit = (id, change) => {
+      const app = out.find((a) => a.id === id);
+      Object.assign(app, change(app, JSON.parse(app.additionalSettings)));
+    };
+    edit(quiver.id, () => ({ url: "https://github.com/old-owner/quiver-launcher" }));
+    // Older Obtainium versions store some settings with another type or key order.
+    edit(byName("Dolphin Emulator").id, (app, s) => ({
+      additionalSettings: JSON.stringify({ ...s, versionDetection: String(s.versionDetection), requestHeader: [] }),
+    }));
+    edit(byName("ARMSX2").id, (app, s) => ({ additionalSettings: JSON.stringify({ ...s, apkFilterRegEx: "old" }) }));
+    edit(track.id, (app, s) => ({ additionalSettings: JSON.stringify({ ...s, trackOnly: false, includePrereleases: !s.includePrereleases }) }));
+    // A setting this Obtainium version doesn't have is skipped.
+    edit(byName("Eden").id, (app, s) => {
+      delete s.customLinkFilterRegex;
+      return { additionalSettings: JSON.stringify(s) };
+    });
+    // aPS3e from another list, with a different app ID.
+    out.push({ id: "12345", url: "https://github.com/aenu1/aps3e/", name: "aPS3e (old)", additionalSettings: "{}" });
+    return out;
+  }));
+  const found = Object.fromEntries([...R.compareApps(text, exported)].map(([id, c]) => [apps.find((a) => a.id === id).name, c]));
+  assert.deepEqual(Object.keys(found).sort(), ["ARMSX2", "PPSSPP", "Quiver Launcher", "aPS3e", track.name].sort());
+  assert.equal(found.PPSSPP.status, "new");
+  assert.equal(found.PPSSPP.why, null);
+  assert.equal(found.aPS3e.status, "new");
+  assert.match(found.aPS3e.why, /already has "aPS3e \(old\)" from the same address/);
+  assert.equal(found["Quiver Launcher"].status, "changed");
+  assert.match(found["Quiver Launcher"].why, /^The pack gets it from github\.com\//);
+  assert.equal(found.ARMSX2.why, "The pack picks a different APK.");
+  assert.match(found[track.name].why, /only tracks it/);
+  assert.match(found[track.name].why, /preview releases/);
+});
+
+test("a new device's builds show as changed", () => {
+  const before = packFor(adreno(740), 13), after = packFor(adreno(830), 15);
+  const found = [...R.compareApps(after, R.readExport(exportOf(before))).keys()];
+  const differ = JSON.parse(after).apps.filter((a, i) => a.additionalSettings !== JSON.parse(before).apps[i].additionalSettings);
+  assert.ok(differ.length > 0);
+  assert.deepEqual(found.sort(), differ.map((a) => a.id).sort());
+});
+
+test("the update pack has only the new and changed apps, and none of the pack's settings", () => {
+  const text = packFor(adreno(740), 13);
+  const { apps, settings } = JSON.parse(text);
+  const gone = apps.filter((a) => a.categories.includes("Streaming")).map((a) => a.id);
+  const exported = R.readExport(exportOf(text, (saved) => saved.filter((a) => !gone.includes(a.id))));
+  const changes = R.compareApps(text, exported);
+  const update = JSON.parse(R.updatePack(text, changes, exported));
+  assert.deepEqual(update.apps.map((a) => a.id), gone);
+  // The apps are copied from the pack as they are.
+  assert.deepEqual(update.apps, apps.filter((a) => gone.includes(a.id)));
+  // The person still has the Streaming category, so no settings change.
+  assert.equal(update.settings, undefined);
+
+  // A category they don't have is added with the pack's color, keeping theirs.
+  const own = { "My apps": 4280391411, Emulator: 4278190080 };
+  const update2 = JSON.parse(R.updatePack(text, changes, { ...exported, categories: own }));
+  assert.deepEqual(Object.keys(update2.settings), ["categories"]);
+  assert.deepEqual(JSON.parse(update2.settings.categories),
+    { ...own, Streaming: JSON.parse(settings.categories).Streaming });
+  // Without the person's categories, it leaves them to Obtainium.
+  assert.equal(JSON.parse(R.updatePack(text, changes, { ...exported, categories: null })).settings, undefined);
+  // The update check option is the only other setting it can change.
+  assert.deepEqual(JSON.parse(R.updatePack(packFor(adreno(740), 13, { checkAll: true }), changes, exported, { checkAll: true })).settings,
+    { onlyCheckInstalledOrTrackOnlyApps: false });
+  assert.throws(() => R.updatePack(text, new Map(), exported), /No new or changed apps/);
+});

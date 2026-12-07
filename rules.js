@@ -347,9 +347,134 @@
     return '{"apps":' + JSON.stringify(out) + (checkAll ? checkAllApps(settings) : settings);
   }
 
+  // Reads an Obtainium export: the current format, the older {apps, settings}
+  // one or a plain list of apps. Returns its apps by ID, and its categories if
+  // it includes settings. Otherwise categories is null. Throws if the text
+  // isn't an export.
+  function readExport(text) {
+    let data;
+    try { data = JSON.parse(text); } catch { throw new Error("Not an Obtainium export"); }
+    const apps = Array.isArray(data) ? data : data && data.apps;
+    if (!Array.isArray(apps) || !apps.every((a) => a && typeof a.id === "string" && typeof a.url === "string")) {
+      throw new Error("Not an Obtainium export");
+    }
+    const settings = !Array.isArray(data) && data.settings;
+    let categories = null;
+    if (settings && typeof settings === "object" && !Array.isArray(settings)) {
+      // Obtainium leaves the setting out until someone has categories.
+      if (settings.categories === undefined) categories = {};
+      else try {
+        const saved = JSON.parse(settings.categories);
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) categories = saved;
+      } catch { /* unreadable, so the update pack leaves categories alone */ }
+    }
+    return { apps: new Map(apps.map((a) => [a.id, a])), categories };
+  }
+
+  // App settings that are the person's own choices, not how Obtainium finds
+  // the app. Their export can differ from the pack in these.
+  const OWN_SETTINGS = new Set(["about", "appName", "appAuthor", "github-creds", "GHReqPrefix",
+    "exemptFromBackgroundUpdates", "skipUpdateNotifications", "refreshBeforeDownload",
+    "shizukuPretendToBeGooglePlay", "allowInsecure", "requestHeader"]);
+  const APK_SETTINGS = new Set(["apkFilterRegEx", "invertAPKFilter", "autoApkFilterByArch",
+    "includeZips", "zippedApkFilterRegEx", "customLinkFilterRegex"]);
+
+  const address = (url) => String(url).trim().toLowerCase().replace(/\/+$/, "").replace(/\.git$/, "");
+  const settingsOf = (app) => {
+    try {
+      const s = typeof app.additionalSettings === "string" ? JSON.parse(app.additionalSettings) : app.additionalSettings;
+      return s && typeof s === "object" ? s : {};
+    } catch { return {}; }
+  };
+  // Obtainium can store a setting with a different type or key order, so
+  // "true" and true count as the same.
+  function same(a, b) {
+    if (a === b) return true;
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") {
+      return a !== null && b !== null && typeof a !== "object" && typeof b !== "object" && String(a) === String(b);
+    }
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((k) => k in b && same(a[k], b[k]));
+  }
+
+  // Why an app in the pack is set up differently from the same app in an
+  // export, or null if it isn't. Settings missing from either side are skipped,
+  // because older Obtainium versions don't have them all.
+  function differences(app, old) {
+    const why = [];
+    if (address(app.url) !== address(old.url)) {
+      why.push(`The pack gets it from ${app.url.replace(/^https?:\/\//, "").replace(/\/+$/, "")} instead.`);
+    }
+    const now = settingsOf(app), before = settingsOf(old), changed = [];
+    for (const key of Object.keys(now)) {
+      if (!OWN_SETTINGS.has(key) && key in before && !same(now[key], before[key])) changed.push(key);
+    }
+    if (changed.some((k) => APK_SETTINGS.has(k))) why.push("The pack picks a different APK.");
+    if (changed.includes("trackOnly")) {
+      why.push(now.trackOnly ? "The pack only tracks it, without installing it." : "The pack installs it, instead of only tracking it.");
+    }
+    if (changed.includes("includePrereleases")) {
+      why.push(now.includePrereleases ? "The pack includes preview releases." : "The pack skips preview releases.");
+    }
+    if (changed.some((k) => !APK_SETTINGS.has(k) && k !== "trackOnly" && k !== "includePrereleases")) {
+      why.push("The pack checks for new versions differently.");
+    }
+    return why.length ? why.join(" ") : null;
+  }
+
+  // Compares a pack made by buildPack with an export from readExport. Returns
+  // the pack's apps that the export doesn't have ("new") or has set up
+  // differently ("changed"), by ID. Obtainium matches apps by ID only, so a
+  // new app may also be in the export under another ID. Then why says so.
+  function compareApps(text, exported) {
+    const { apps } = JSON.parse(text);
+    const ids = new Set(apps.map((a) => a.id));
+    const elsewhere = new Map();
+    for (const old of exported.apps.values()) {
+      if (!ids.has(old.id) && !elsewhere.has(address(old.url))) elsewhere.set(address(old.url), old.name || old.id);
+    }
+    const out = new Map();
+    for (const app of apps) {
+      const old = exported.apps.get(app.id);
+      if (!old) {
+        const name = elsewhere.get(address(app.url));
+        out.set(app.id, { status: "new", why: name
+          ? `Your Obtainium already has "${name}" from the same address, under another app ID. After the import you'll see both, and you can remove the old entry without uninstalling the app.`
+          : null });
+        continue;
+      }
+      const why = differences(app, old);
+      if (why) out.set(app.id, { status: "changed", why });
+    }
+    return out;
+  }
+
+  // Makes a pack with only the apps in changes, from compareApps. It leaves
+  // out the pack's settings, so the import keeps the person's own. It adds
+  // the colors of any categories their export doesn't have yet, keeping
+  // theirs, and turns on update checks for all apps if checkAll is true.
+  function updatePack(text, changes, exported, { checkAll = false } = {}) {
+    const pack = JSON.parse(text);
+    const apps = pack.apps.filter((a) => changes.has(a.id));
+    if (!apps.length) throw new Error("No new or changed apps");
+    const settings = {};
+    if (exported.categories) {
+      const colors = JSON.parse(pack.settings.categories);
+      const missing = [...new Set(apps.flatMap((a) => a.categories))]
+        .filter((c) => !Object.prototype.hasOwnProperty.call(exported.categories, c) && c in colors);
+      if (missing.length) {
+        settings.categories = JSON.stringify({ ...exported.categories, ...Object.fromEntries(missing.map((c) => [c, colors[c]])) });
+      }
+    }
+    if (checkAll) settings.onlyCheckInstalledOrTrackOnlyApps = false;
+    return JSON.stringify(Object.keys(settings).length ? { apps, settings } : { apps });
+  }
+
   const api = {
     CHIPS, FAST_CPU, CITRON_ELITE, NEEDS, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo,
     recommend, vulkanAtLeast, vulkanFromRenderer, androidForLevel, androidLevels, requirements, buildPack,
+    readExport, compareApps, updatePack,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PackRules = api;

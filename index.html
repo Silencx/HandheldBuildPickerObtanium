@@ -86,6 +86,11 @@ button { min-height: 3rem; padding: .5rem 1.25rem; font: 600 1rem var(--body); c
 button:disabled { color: var(--muted); background: var(--skip-bg); cursor: not-allowed; }
 button.secondary { justify-self: start; color: var(--accent); background: transparent; border: 1px solid var(--line); }
 .save p { color: var(--muted); flex: 1 1 14rem; min-width: 0; }
+.update { display: grid; gap: .6rem; padding-bottom: .5rem; }
+.update p { padding: 0; }
+#export-status { color: var(--muted); overflow-wrap: anywhere; }
+input[type="file"] { max-width: 100%; font: 400 .9375rem var(--body); color: var(--muted); }
+input[type="file"]::file-selector-button { min-height: 3rem; margin-right: .75rem; padding: .5rem 1.25rem; font: 600 1rem var(--body); color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
 
 .results { display: grid; gap: .5rem; }
 .apps { list-style: none; margin: 0; padding: 0; }
@@ -118,7 +123,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   .apps li { grid-template-columns: minmax(0, 1fr) auto; }
   .pick { grid-column: 1 / -1; grid-row: 2; }
   .step { padding: 1.1rem 1rem; }
-  #save { width: 100%; }
+  #save, #save-new { width: 100%; }
   #pack-list li { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
@@ -201,7 +206,17 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
         <div id="types"></div>
       </fieldset>
     </details>
+    <details id="update" hidden>
+      <summary id="update-title">Already use Obtainium? Save only what's new</summary>
+      <div class="update">
+        <p id="update-note">Choose an export of your Obtainium apps, and you can save a smaller pack with only the apps that are new or set up differently. Importing it leaves your other apps and your settings as they are. The file stays on your device.</p>
+        <p>To make an export, open Obtainium and go to <b>Settings &gt; Import/export</b>. If you haven't picked a backup folder yet, choose one with <b>Pick export directory</b>. Then select <b>Obtainium export</b>.</p>
+        <input type="file" id="export-file" autocomplete="off" aria-describedby="update-note export-status">
+        <p id="export-status" role="status"></p>
+      </div>
+    </details>
     <div class="save">
+      <button id="save-new" type="button" hidden disabled>Save only new and changed apps</button>
       <button id="save" type="button" disabled>Save pack for this device</button>
       <p id="save-status" role="status"></p>
     </div>
@@ -225,8 +240,8 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     <h2 id="step-3"><span class="num">3</span> Add it to Obtainium</h2>
     <ol>
       <li>If you don't have Obtainium, install it from its <a href="https://github.com/ImranR98/Obtainium#installation">official page</a>.</li>
-      <li>If you already use Obtainium, back it up first, because importing replaces matching apps and changes some settings. Go to <b>Settings &gt; Import/export</b>. If you haven't picked a backup folder yet, choose one with <b>Pick export directory</b>. Then select <b>Obtainium export</b>.</li>
-      <li>In <b>Settings &gt; Import/export</b>, select <b>Obtainium import</b> and choose the pack you saved. It's usually in Downloads, and its name starts with <span class="file">obtainium-emulation-pack</span>.</li>
+      <li>If you already use Obtainium, back it up first, because importing replaces matching apps. The full pack also changes some settings. Go to <b>Settings &gt; Import/export</b>. If you haven't picked a backup folder yet, choose one with <b>Pick export directory</b>. Then select <b>Obtainium export</b>. If you just made an export for step&nbsp;2, you can skip this.</li>
+      <li>In <b>Settings &gt; Import/export</b>, select <b>Obtainium import</b> and choose the pack you saved. It's usually in Downloads, and its name starts with <span class="file">obtainium-emulation-pack</span>. If Obtainium says it will replace apps, select <b>Continue</b>.</li>
       <li>Go back to your apps and pull the list down to refresh it.</li>
       <li>Read the notes below, then open an app you want and select <b>Install</b>. This works even if its version says Unknown, because Obtainium finds the latest version before it downloads.</li>
     </ol>
@@ -264,7 +279,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     </details>
     <details>
       <summary>Why do versions say Unknown?</summary>
-      <p>Importing a pack clears the saved versions of matching apps. They show as Unknown until Obtainium checks each app again. To check installed and track-only apps, refresh the app list.</p>
+      <p>Importing a pack clears the saved versions of matching apps. They show as Unknown until Obtainium checks each app again. To check installed and track-only apps, refresh the app list. If you save only new and changed apps in step 2, this happens only to the changed ones.</p>
       <p>You can install an app even if it still says Unknown. If you want to see its version first, open its page in Obtainium and pull down. To include every app in update checks, open <b>More options</b> in step 2 before you save your pack.</p>
     </details>
     <details>
@@ -275,6 +290,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     <details>
       <summary>What happens to apps already in Obtainium?</summary>
       <p>Importing replaces matching apps, including their saved versions. It also changes any Obtainium settings included in the pack, so export a backup first.</p>
+      <p>To change as little as possible, choose your export in step 2 and save only new and changed apps. That pack has only the apps that aren't in your Obtainium yet, or that the pack sets up differently, such as an app that moved to a new address. It keeps your settings, apart from adding any app categories you don't have yet. If you turn on the update check option under <b>More options</b>, it changes that setting too.</p>
       <p>Other apps stay in Obtainium, including old entries from other lists and any types you left out of your pack. If you remove an old entry, don't uninstall the app from your device unless you've backed up its saves.</p>
     </details>
     <details>
@@ -291,7 +307,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     </details>
     <details>
       <summary>Does this page share my device details?</summary>
-      <p>The device check runs in your browser and doesn't send the results anywhere. Fonts load from Google Fonts.</p>
+      <p>The device check runs in your browser and doesn't send the results anywhere. If you choose your Obtainium export in step 2, the page reads it in your browser too, and doesn't upload it or keep it after you close the page. Fonts load from Google Fonts.</p>
     </details>
   </section>
 </main>
@@ -322,6 +338,9 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   // The daily check's results, with the oldest Android version of each app's
   // APK. If they don't load, the page checks only the requirements in rules.js.
   let sources = null;
+  // The person's Obtainium export, once they choose one in step 2. It's read
+  // only in this browser. exportProblem says why a file couldn't be used.
+  let exported = null, exportName = "", exportProblem = "";
   let checking = false, downloads = null, downloadsReady = false, saving = false;
 
   const option = (value, text) => {
@@ -447,10 +466,37 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     });
   }
 
+  // The apps in the pack that are new to the export or set up differently,
+  // by ID. Null until there's an export and a pack.
+  function changes() {
+    if (!exported || !packs || !chosenTypes().length) return null;
+    try { return R.compareApps(makePack(), exported); } catch { return null; }
+  }
+  const counted = (diff, status) => diff ? [...diff.values()].filter((c) => c.status === status).length : 0;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  function renderUpdate(diff) {
+    $("update").hidden = !packs || (downloadsReady && !downloads);
+    const added = counted(diff, "new"), changed = counted(diff, "changed");
+    $("update-title").textContent = diff
+      ? `Compared with your Obtainium: ${added} new, ${changed} changed`
+      : "Already use Obtainium? Save only what's new";
+    $("export-status").textContent =
+      exportProblem || !exported ? exportProblem
+      : `${exportName} has ${plural(exported.apps.size, "app", "apps")}.` + (
+        !diff ? ""
+        : !diff.size ? " It already has every app in your pack, set up the same way."
+        : " Your pack has " + [
+          added && `${plural(added, "app", "apps")} that ${added === 1 ? "isn't" : "aren't"} in it yet`,
+          changed && `${plural(changed, "app", "apps")} set up differently`,
+        ].filter(Boolean).join(", and ") + ". They're listed first in the list of apps below.");
+  }
+
   // Shows the choices and lists the apps in the pack. It's parsed only to show
   // them. The saved file uses the text.
   function renderPack() {
-    const types = chosenTypes(), all = types.length === CATEGORIES.length;
+    const types = chosenTypes(), all = types.length === CATEGORIES.length, diff = changes();
+    renderUpdate(diff);
     $("type-options").hidden = !packs || (downloadsReady && !downloads);
     $("type-title").textContent = "Choose what to include" + (all ? "" : ` (${types.length} of ${CATEGORIES.length} types)`);
     $("pack-apps").hidden = !packs || !types.length;
@@ -467,7 +513,9 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     const byName = (a, b) => a.name.localeCompare(b.name, "en");
     const left = JSON.parse(makePack(types, false)).apps.filter((a) => needed.get(a.id)?.status === "skip").sort(byName);
     const checks = apps.filter((a) => needed.get(a.id)?.status === "check").length;
-    const counts = [left.length && `${left.length} left out`, checks && `${checks} to check first`].filter(Boolean);
+    const added = counted(diff, "new"), changed = counted(diff, "changed");
+    const counts = [left.length && `${left.length} left out`, checks && `${checks} to check first`,
+      added && `${added} new`, changed && `${changed} changed`].filter(Boolean);
     // Until the device is known, this includes apps that might be left out for it.
     $("pack-title").textContent =
       (known.gpu && known.android ? `See the ${apps.length} apps in your pack`
@@ -494,6 +542,32 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       }
       return [el("h3", "", `${title} (${found.length})`), ...(note ? [el("p", "", note)] : []), list];
     });
+    // With an export, the apps that are new to it or set up differently come first.
+    if (diff && diff.size) {
+      const first = [];
+      const newApps = apps.filter((a) => diff.get(a.id)?.status === "new").sort(byName);
+      const changedApps = apps.filter((a) => diff.get(a.id)?.status === "changed").sort(byName);
+      if (newApps.length) {
+        const list = el("ul");
+        for (const app of newApps) {
+          const details = [JSON.parse(app.additionalSettings).about], why = diff.get(app.id).why;
+          if (why) {
+            const warning = el("span", "need");
+            warning.append(el("b", "", "Already in Obtainium? "), why);
+            details.push(warning);
+          }
+          list.append(item(app.name, ...details));
+        }
+        first.push(el("h3", "", `Not in your Obtainium yet (${newApps.length})`), list);
+      }
+      if (changedApps.length) {
+        const list = el("ul");
+        for (const app of changedApps) list.append(item(app.name, diff.get(app.id).why));
+        first.push(el("h3", "", `Set up differently in your Obtainium (${changedApps.length})`),
+          el("p", "", "Importing replaces your entries for these apps, so their versions show as Unknown until Obtainium checks them again."), list);
+      }
+      sections.unshift(...first);
+    }
     if (left.length) {
       const list = el("ul");
       for (const app of left) list.append(item(app.name, needed.get(app.id).why));
@@ -504,15 +578,23 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
   }
 
   function renderSave(recs = R.recommend(device())) {
-    const ready = known.gpu && known.android && recs.length > 0;
-    $("save").hidden = $("more-options").hidden = downloadsReady && !downloads;
+    const ready = known.gpu && known.android && recs.length > 0, diff = changes();
+    const unavailable = downloadsReady && !downloads;
+    $("save").hidden = $("more-options").hidden = unavailable;
+    $("save-new").hidden = unavailable || !exported;
+    // With an export, the smaller pack is the main choice.
+    $("save").classList.toggle("secondary", !!exported);
+    $("save").textContent = exported ? "Save full pack" : "Save pack for this device";
+    $("save-new").textContent = "Save only new and changed apps" + (diff && diff.size ? ` (${diff.size})` : "");
     $("save").disabled = saving || checking || !ready || !packs || !downloads || !chosenTypes().length;
+    $("save-new").disabled = $("save").disabled || !diff || !diff.size;
     $("save-status").textContent =
-      downloadsReady && !downloads ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup in each emulator's details below."
+      unavailable ? "Saving isn't available in this view. Open the page in a signed-in browser, or use the manual setup in each emulator's details below."
       : packsFailed ? "The pack didn't load. Reload the page to save it."
       : !chosenTypes().length ? "Choose at least one type of app to include."
       : !ready ? "First, choose your GPU and Android version in step 1."
       : !packs ? "Loading the apps..."
+      : diff && !diff.size ? "Your Obtainium already has every app in this pack, set up the same way, so there's nothing new to save."
       : "After you save it, go to step 3.";
   }
 
@@ -638,19 +720,22 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     rate_limited: "A save is already open, or there were too many tries. Wait a moment, then try again.",
     host_unavailable: "This app can't save files. Open the page in a browser instead.",
   };
-  $("save").addEventListener("click", async () => {
+  // onlyChanges: save only the apps that are new to the export or set up differently.
+  async function save(onlyChanges) {
     const d = device(), checkAll = $("check-all").checked, dual = $("screens").value === "dual";
     const custom = chosenTypes().length < CATEGORIES.length;
     let message;
     try {
-      const data = makePack();
+      const full = makePack();
+      const data = onlyChanges ? R.updatePack(full, R.compareApps(full, exported), exported, { checkAll }) : full;
       const gpuName = d.gpu.kind === "adreno" ? `adreno-${d.gpu.model}` : "other-gpu";
-      saving = true; $("save").disabled = true;
+      saving = true; $("save").disabled = $("save-new").disabled = true;
       const { status } = await downloads.save({
-        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}-${dual ? "dual" : "single"}-screen${custom ? "-custom" : ""}${checkAll ? "-check-all" : ""}.json`, data,
+        filename: `obtainium-emulation-pack-${gpuName}-android-${d.android}-${dual ? "dual" : "single"}-screen${custom ? "-custom" : ""}${checkAll ? "-check-all" : ""}${onlyChanges ? "-new-and-changed" : ""}.json`, data,
       });
       message = (status === "started" ? "Download started." : "Saved.") +
         " Go to step 3 to add it to Obtainium." +
+        (onlyChanges ? " It adds the new apps and replaces your entries for the changed ones." : "") +
         (checkAll ? " If you haven't added a GitHub access token yet, do that first." : "");
     } catch (e) {
       message = SAVE_ERRORS[e?.code] || "The pack couldn't be saved. Reload the page and try again, or use the manual setup in each emulator's details below.";
@@ -658,9 +743,28 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
     saving = false;
     renderSave();
     $("save-status").textContent = message;
+  }
+  $("save").addEventListener("click", () => save(false));
+  $("save-new").addEventListener("click", () => save(true));
+
+  // Reads the export in this browser. Nothing is uploaded.
+  $("export-file").addEventListener("change", async () => {
+    const file = $("export-file").files[0];
+    exported = null; exportName = ""; exportProblem = "";
+    if (file) {
+      try {
+        if (file.size > 50 * 1024 * 1024) throw new Error("Too large");
+        exported = R.readExport(await file.text());
+        exportName = file.name;
+      } catch {
+        exportProblem = "This file isn't an Obtainium export. Make an export in Obtainium as described above, then choose that file.";
+      }
+    }
+    renderSave();
+    renderPack();
   });
 
-  $("gpu").value = $("android").value = $("ram").value = $("vulkan").value = "";
+  $("gpu").value = $("android").value = $("ram").value = $("vulkan").value = $("export-file").value = "";
   $("screens").value = "single";
   render();
   detect();

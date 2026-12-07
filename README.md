@@ -39,6 +39,17 @@ The list of apps in your pack changes with your choices, and the saved file's na
 
 Leaving out a type doesn't remove its apps from Obtainium or your device. You can include it later by saving and importing a new pack.
 
+## Save only what's new
+
+If you already use Obtainium, you can save a smaller pack with only the apps that are new or set up differently. First, make an export in Obtainium under **Settings > Import/export**. Then, in step 2 on the page, open **Already use Obtainium? Save only what's new** and choose that file. The page reads it in your browser and doesn't upload it.
+
+The page compares the export with your pack the same way Obtainium matches apps, by app ID. The list of apps in step 2 then starts with:
+
+- **Not in your Obtainium yet**: apps your export doesn't have. If your export has the same app under another ID, for example from an older list, the page says so. You'll see both entries after the import, and you can remove the old one without uninstalling the app.
+- **Set up differently in your Obtainium**: apps that moved to a new address, or whose settings for choosing a release or APK are different. This includes a different emulator build after you change your device details. The page ignores your own choices, such as notifications and background updates.
+
+**Save only new and changed apps** saves just those apps, and the file's name ends in `new-and-changed`. Importing it adds the new apps and replaces your entries for the changed ones. Your other apps, their saved versions and your settings stay the same. The page only adds the categories for any new types of app, and turns on update checks for all apps if you choose that under **More options**. **Save full pack** still saves every app.
+
 ## Before you install
 
 Importing the pack doesn't install any apps. These are unofficial projects, and **nobody has reviewed their code for this pack**. For every app added since Obtainium Emulation Pack v8.0.1, whichever list it came from, only the app IDs, signing keys, file names, some suspicious archives and the projects' notes were checked. That can't prove an app is safe or contains no game files. The apps weren't installed or run.
@@ -81,7 +92,7 @@ Browsers rarely share the RAM and Vulkan version. If you know them, open **RAM a
 
 ## If versions show as "Unknown"
 
-Importing a pack replaces matching apps in Obtainium and clears their saved versions. Obtainium shows "Unknown" until it checks each app again. Refresh the app list to check installed and track-only apps. You can install an app even if it still says "Unknown", because Obtainium finds the latest version before it downloads.
+Importing a pack replaces matching apps in Obtainium and clears their saved versions. Obtainium shows "Unknown" until it checks each app again. To keep this to fewer apps, [save only what's new](#save-only-whats-new). Refresh the app list to check installed and track-only apps. You can install an app even if it still says "Unknown", because Obtainium finds the latest version before it downloads.
 
 By default, the pack skips update checks for apps you haven't installed. To see an app's version first, open its page in Obtainium and pull down to refresh.
 
@@ -155,7 +166,7 @@ python tests/test_check_lists.py
 ## Files
 
 - `index.html`: the page
-- `rules.js`: the GPU list, build and screen rules, and code that creates the saved pack
+- `rules.js`: the GPU list, build and screen rules, and code that creates the saved pack and compares it with an Obtainium export
 - `pack.json`: the single-screen pack
 - `dual.json`: the dual-screen apps
 - `sources.json`: the results the daily check compares with
