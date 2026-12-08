@@ -772,7 +772,7 @@
    "keys": [
     "3a00bcdf9e7c390b7cc5c528ad02df3d34cac508c4a63c03fce310f9c2d86bdf"
    ],
-   "minSdk": 24,
+   "minSdk": 26,
    "repo": "zneko-org/zneko-launcher"
   },
   "pack.json: de.langerhans.odintools": {
@@ -1036,7 +1036,7 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-11-30",
+ "checked": "2026-12-08",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",
@@ -1192,6 +1192,7 @@
    "dev.eden.eden_nightly https://nightly.eden-emu.dev/latest/release.json": "0fca43d983e7fd6b",
    "dev.igawa6.edenduo https://github.com/igawa6/eden-duo": "cbaf9b91212590b0",
    "dev.lemon.lemon_emulator https://github.com/Ghael-V/Lemon-Project": "24f3112673765feb",
+   "dev.nxnative.android.peanuts https://github.com/igawa6/peanuts-native": "04b289a23f71a731",
    "emu.x360mobile.com https://github.com/Ashnar2602/X360-Mobile---OFFICIAL": "068d49bbb17d2a6d",
    "fyi.slot.konkr https://github.com/Baggio94/slot-for-android": "7717bc6a45bd0c82",
    "gamehub.lite https://github.com/Producdevity/gamehub-lite": "b10a38b9bd0f8123",

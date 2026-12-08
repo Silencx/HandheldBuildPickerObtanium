@@ -242,7 +242,7 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 
 The apps come from these lists:
 
-- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack follows its list from December 4, 2026, after v8.1.0.
+- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack follows its list from December 7, 2026, v8.2.0.
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
 - [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, and their descriptions were written for this pack.
 
@@ -252,7 +252,7 @@ Changes to apps and settings from the original pack:
 
 - adds [GBADuo](https://github.com/khumam/gba-duo)
 - adds [SafeHouse](https://github.com/FridiNaTor1/SafeHouse)
-- adds [Peanuts Native](https://github.com/igawa6/peanuts-native)
+- lists [Peanuts Native](https://github.com/igawa6/peanuts-native) with the game ports instead of the emulators, because it runs your games natively instead of emulating them
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
