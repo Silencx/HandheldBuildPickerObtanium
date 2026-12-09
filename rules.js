@@ -200,6 +200,8 @@
   const NEEDS = [
     { id: "dev.lemon.lemon_emulator", app: "Lemon",
       otherGpu: "Its developer supports only Adreno and Mali GPUs." },
+    // Its README says it's made only for Adreno GPUs, and others aren't supported or tested.
+    { id: "io.github.rfandango.azahar", app: "Azahar RF", adreno: 600 },
     // It installs on Android 12, but games need Android 13.
     { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, ram: 12,
       otherGpu: "Its developer lists a Snapdragon GPU, so it might not run on this one." },

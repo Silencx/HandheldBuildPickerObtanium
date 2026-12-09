@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 106 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 156 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 107 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 157 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
@@ -58,10 +58,11 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - Ship of Harkinian and Ghostship each have an older and a newer version, with the developer's name beside each. They have different app IDs, so you can install both. Nobody has checked whether saves from the older versions work in the newer ones. If you already use an older version, back up your saves and keep it until you've tried the newer one.
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
-- The single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- Azahar RF, the single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device. The page checks the Android version but not whether the device is 64-bit. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - SafeHouse's Android version is a preview, and its Sly 3 port isn't fully playable yet. It needs OpenGL ES 3.2 or Vulkan 1.1. It checks for its own updates when it starts. To leave updates to Obtainium, turn off **Settings > Launcher > Check for updates**.
 - Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs Android 13 or newer, a Snapdragon GPU with Vulkan 1.3 and at least 12 GB of RAM. The page checks these as described in [Apps with requirements](#apps-with-requirements). Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
+- Azahar RF is an experimental fork of Azahar, made only for Adreno GPUs. It installs next to Azahar, and its developer asks you not to report its problems to the Azahar project. It includes its own graphics driver, based on Mesa's Turnip, and 60 FPS, 120 FPS and widescreen mods for some games. To turn them on, long-press a game and open **Mods**. Its developer sometimes publishes test builds as full releases, so Obtainium may offer one.
 - Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
 - Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
 - ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
@@ -85,6 +86,7 @@ The other requirements come from the developers' notes:
 | Peanuts Native | Android 12 or older, because games need Android 13 even though the app installs on 12. Also less than 12 GB of RAM, or a GPU other than Adreno with Vulkan older than 1.3 | The RAM isn't known, the GPU isn't Adreno, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app can download its own driver. |
 | GR2port | A GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno, because its developer says support for Mali and Xclipse GPUs is experimental. Also when an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
 | Bloodborne and P.T. Android | The GPU isn't Adreno 6xx or newer | |
+| Azahar RF | The GPU isn't Adreno. Its developer says other GPUs aren't supported or tested. | |
 | Lemon | | The GPU isn't Adreno. Its developer supports only Adreno and Mali GPUs, and the page's GPU choice puts Mali together with other GPUs. |
 | Dark Souls II Recomp | | The GPU isn't Adreno. It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far. |
 
@@ -252,6 +254,7 @@ Changes to apps and settings from the original pack:
 
 - adds [GBADuo](https://github.com/khumam/gba-duo)
 - adds [SafeHouse](https://github.com/FridiNaTor1/SafeHouse)
+- adds [Azahar RF](https://github.com/rfandango/azahar-rf)
 - lists [Peanuts Native](https://github.com/igawa6/peanuts-native) with the game ports instead of the emulators, because it runs your games natively instead of emulating them
 - uses regular Cemu in single-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter

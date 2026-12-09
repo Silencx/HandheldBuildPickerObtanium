@@ -881,6 +881,13 @@
    "minSdk": 26,
    "repo": "Matteo842/CrashBandicoot-Launcher"
   },
+  "pack.json: io.github.rfandango.azahar": {
+   "keys": [
+    "576c2a1e2146d80714a4e854059fcd80c91e967cd6b6cd8b05664e752dcfbc34"
+   ],
+   "minSdk": 29,
+   "repo": "rfandango/azahar-rf"
+  },
   "pack.json: io.navivani.swiff": {
    "keys": [
     "35d208f861f1ecf6b3c3ca11fe815d60eb2eb496e0da51c793cf62415f25f6ed"
@@ -1266,6 +1273,7 @@
  "notes": {
   "ARMSX2 builds": "03ed1c2030a157d7",
   "ARMSX3 builds": "90d4959f599faaa6",
+  "Azahar RF GPUs": "d56d84fd3e15cffa",
   "Bloodborne devices": "0471571c836bee06",
   "Citron Neo builds": "cb51ff52314f0f87",
   "Dark Souls II Recomp GPUs": "d3e5dbfebe6692c8",

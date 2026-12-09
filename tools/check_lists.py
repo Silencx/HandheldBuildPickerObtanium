@@ -59,6 +59,8 @@ ASSETS = "release files"
 NOTES = {
     "Peanuts Native requirements": ("https://raw.githubusercontent.com/igawa6/peanuts-native/HEAD/README.md", "## What you need"),
     "Lemon supported GPUs": ("https://raw.githubusercontent.com/Ghael-V/Lemon-Project/HEAD/README.md", "## Scope"),
+    # Its GPU support is in the introduction, so this covers the whole README, including its list of game mods.
+    "Azahar RF GPUs": ("https://raw.githubusercontent.com/rfandango/azahar-rf/HEAD/README.md", "# Azahar RF"),
     # Its README covers the PC, Mac and Android versions since December 8, 2026.
     "GR2port requirements": ("https://raw.githubusercontent.com/gabew100/GR2port-android/HEAD/README.md", "# **System Requirements**"),
     "Bloodborne devices": ("https://raw.githubusercontent.com/ducvd89/Bloodborne-Android/HEAD/README.md", "## Devices"),
