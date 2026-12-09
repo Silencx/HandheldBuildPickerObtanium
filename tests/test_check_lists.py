@@ -136,6 +136,32 @@ class Notes(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no ## Requirements section"):
             check.section(self.TEXT, "## Requirements")
 
+    def test_says_when_a_watched_section_is_gone(self):
+        page = lambda url: ("", {}, self.TEXT.encode())
+        url = "https://example.com/README.md"
+        found, now = check.check_note("App notes", url, "# **Requirements**", "saved", page)
+        self.assertEqual(now, "saved")
+        self.assertIn(f"App notes: the Requirements section isn't in {url} anymore", found[0])
+        self.assertIn("update its entry in NOTES", found[0])
+        # Other problems are reported as before, and the saved value stays.
+        def offline(url):
+            raise OSError("no network")
+        self.assertEqual(check.check_note("App notes", url, "## What you need", "saved", offline),
+                         (["App notes: couldn't be checked: OSError: no network"], "saved"))
+        # A section that's still there is compared as usual.
+        found, now = check.check_note("App notes", url, "## What you need", "saved", page)
+        self.assertEqual(now, check.watched(self.TEXT, "## What you need"))
+        self.assertEqual(found, [f"App notes: the What you need section of {url} changed. "
+                                 "Read it and check whether rules.js still matches"])
+
+    def test_reads_headings_written_in_bold(self):
+        text = ("# App\n\n# **System Requirements**  \n\nAndroid 11+\n\n## PC\n\nTable\n\n"
+                "# **Features**\n\nMore\n")
+        part = check.section(text, "# **System Requirements**")
+        self.assertIn("Android 11+", part)
+        self.assertIn("Table", part)
+        self.assertNotIn("More", part)
+
     def test_only_changes_to_the_watched_part_count(self):
         part = "## What you need"
         before = check.watched(self.TEXT, part)

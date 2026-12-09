@@ -68,7 +68,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Quiver Launcher sends usage data, including which apps are installed, unless you turn it off. Its notes say you can do that when you first start it or in **Settings**.
 - Thor XIV Companion needs its Dalamud plugin on a Windows PC running Final Fantasy XIV, and it connects only over your local network. Its notes say Dalamud is a third-party tool covered by the game's terms, so use it at your own risk.
-- GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. It has been tested only on the AYN Thor.
+- GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. Its developer recommends a Snapdragon 8 Gen 2 or G2 Gen 2 with at least 8 GB of RAM for a steady 30 fps at 1080p, and says support for Mali and Xclipse GPUs is experimental.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
 
@@ -83,7 +83,7 @@ The other requirements come from the developers' notes:
 | App | Left out when | Marked Check first when |
 | --- | --- | --- |
 | Peanuts Native | Android 12 or older, because games need Android 13 even though the app installs on 12. Also less than 12 GB of RAM, or a GPU other than Adreno with Vulkan older than 1.3 | The RAM isn't known, the GPU isn't Adreno, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app can download its own driver. |
-| GR2port | A GPU other than Adreno with Vulkan older than 1.3 | A GPU other than Adreno has an unknown Vulkan version, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
+| GR2port | A GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno, because its developer says support for Mali and Xclipse GPUs is experimental. Also when an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
 | Bloodborne and P.T. Android | The GPU isn't Adreno 6xx or newer | |
 | Lemon | | The GPU isn't Adreno. Its developer supports only Adreno and Mali GPUs, and the page's GPU choice puts Mali together with other GPUs. |
 | Dark Souls II Recomp | | The GPU isn't Adreno. It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far. |

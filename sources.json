@@ -1036,7 +1036,7 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-12-08",
+ "checked": "2026-12-09",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",
@@ -1275,7 +1275,7 @@
    "Eden-Android--optimized.apk",
    "Eden-Android--standard.apk"
   ],
-  "GR2port requirements": "698dbb86695d5c81",
+  "GR2port requirements": "fb9df6bd3eb6c88f",
   "Lemon supported GPUs": "b13bc1938db3ac37",
   "NetherSX2-Turnip drivers": "de57de8b2cb4e654",
   "P.T. Android devices": "72ce704d921f0095",

@@ -59,7 +59,8 @@ ASSETS = "release files"
 NOTES = {
     "Peanuts Native requirements": ("https://raw.githubusercontent.com/igawa6/peanuts-native/HEAD/README.md", "## What you need"),
     "Lemon supported GPUs": ("https://raw.githubusercontent.com/Ghael-V/Lemon-Project/HEAD/README.md", "## Scope"),
-    "GR2port requirements": ("https://raw.githubusercontent.com/gabew100/GR2port-android/HEAD/README.md", "## Requirements"),
+    # Its README covers the PC, Mac and Android versions since December 8, 2026.
+    "GR2port requirements": ("https://raw.githubusercontent.com/gabew100/GR2port-android/HEAD/README.md", "# **System Requirements**"),
     "Bloodborne devices": ("https://raw.githubusercontent.com/ducvd89/Bloodborne-Android/HEAD/README.md", "## Devices"),
     "P.T. Android devices": ("https://raw.githubusercontent.com/StoneColdOS/pt-pc/HEAD/README.md", "## Will it run on my device?"),
     "Dark Souls II Recomp GPUs": ("https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/HEAD/README.md",
@@ -455,6 +456,15 @@ def compare_list(name, before, now):
     return out + [f"{name}: changed entry {x}" for x in sorted(now.keys() & before.keys()) if now[x] != before[x]]
 
 
+class MissingSection(ValueError):
+    """The heading a NOTES entry watches isn't in the notes."""
+
+
+def heading_name(heading):
+    """The heading's text, without the # marks or bold."""
+    return heading.lstrip("#").strip().strip("*").strip()
+
+
 def section(text, heading):
     """Returns a Markdown section, from its heading to the next heading of the
     same or a higher level. Lines in code blocks aren't headings."""
@@ -471,7 +481,7 @@ def section(text, heading):
         else:
             found.append(line)
     if found is None:
-        raise ValueError(f"no {heading} section")
+        raise MissingSection(f"no {heading} section")
     return "\n".join(found)
 
 
@@ -496,8 +506,22 @@ def compare_notes(label, url, part, before, now):
     if part == ASSETS:
         return [f"{label}: the APKs in the newest release at {url} are now named {', '.join(now)}, without the "
                 "version. Check whether the build choices in rules.js still match"]
-    where = f"the {part.lstrip('# ')} section of {url}" if part else url
+    where = f"the {heading_name(part)} section of {url}" if part else url
     return [f"{label}: {where} changed. Read it and check whether rules.js still matches"]
+
+
+def check_note(label, url, part, before, get=None):
+    """Checks a NOTES entry. Returns what to report and the value to save, which
+    stays the same if the notes couldn't be read."""
+    try:
+        now = watched((get or fetch)(url)[2].decode("utf-8"), part)
+    except MissingSection:
+        return [f"{label}: the {heading_name(part)} section isn't in {url} anymore, so the notes may have been "
+                "rewritten. Read them, then update its entry in NOTES in tools/check_lists.py, and rules.js if "
+                "needed"], before
+    except Exception as e:  # report it, then check the others
+        return [f"{label}: couldn't be checked: {type(e).__name__}: {e}"], before
+    return compare_notes(label, url, part, before, now), now
 
 
 def plain(text):
@@ -549,14 +573,8 @@ def main():
         new["lists"][name] = now
 
     for label, (url, part) in NOTES.items():
-        before = saved.get("notes", {}).get(label)
-        try:
-            now = watched(fetch(url)[2].decode("utf-8"), part)
-        except Exception as e:  # report it, then check the others
-            notes.append(f"{label}: couldn't be checked: {type(e).__name__}: {e}")
-            now = before
-        else:
-            notes += compare_notes(label, url, part, before, now)
+        found, now = check_note(label, url, part, saved.get("notes", {}).get(label))
+        notes += found
         if now is not None:
             new["notes"][label] = now
 

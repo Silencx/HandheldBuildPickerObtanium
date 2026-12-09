@@ -204,7 +204,10 @@
     { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, ram: 12,
       otherGpu: "Its developer lists a Snapdragon GPU, so it might not run on this one." },
     // Dual-screen apps
-    { id: "org.gr2port.android", app: "GR2port", vulkan: "1.3", ownDriver: true },
+    // Its own Turnip driver is described in its old Android notes, now on the
+    // archive/android-main branch. The current README covers only Mali and Xclipse.
+    { id: "org.gr2port.android", app: "GR2port", vulkan: "1.3", ownDriver: true,
+      otherGpu: "Its developer says support for Mali and Xclipse GPUs is experimental." },
     { id: "com.ducvd89.bloodborne", app: "Bloodborne", adreno: 600 },
     { id: "com.ptport.app", app: "P.T. Android", adreno: 600 },
     { id: "com.ds2recomp.android", app: "Dark Souls II Recomp",
