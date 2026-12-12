@@ -38,7 +38,7 @@ SAVED = ROOT / "sources.json"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; release-check)"}
 MAX_PART = 24_000_000  # the most to read from an APK at once
-MAX_ZIP = 100_000_000  # the largest ZIP to read, and the most to unpack from it
+MAX_ZIP = 200_000_000  # the largest ZIP to read, and the most to unpack from it (GR2port's is about 104 MB)
 MAX_RELEASES = 10
 RETRY_AFTER = 15  # seconds
 MAX_APKS = 12  # some releases have a separate APK for each package ID
@@ -62,7 +62,7 @@ NOTES = {
     # Its GPU support is in the introduction, so this covers the whole README, including its list of game mods.
     "Azahar RF GPUs": ("https://raw.githubusercontent.com/rfandango/azahar-rf/HEAD/README.md", "# Azahar RF"),
     # Its README covers the PC, Mac and Android versions since December 8, 2026.
-    "GR2port requirements": ("https://raw.githubusercontent.com/gabew100/GR2port-android/HEAD/README.md", "# **System Requirements**"),
+    "GR2port requirements": ("https://raw.githubusercontent.com/junminlee2004/GR2port/HEAD/README.md", "# **System Requirements**"),
     "Bloodborne devices": ("https://raw.githubusercontent.com/ducvd89/Bloodborne-Android/HEAD/README.md", "## Devices"),
     "P.T. Android devices": ("https://raw.githubusercontent.com/StoneColdOS/pt-pc/HEAD/README.md", "## Will it run on my device?"),
     "Dark Souls II Recomp GPUs": ("https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/HEAD/README.md",

@@ -8,7 +8,7 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 107 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Single screen** has 108 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
 - **Dual screen** has 157 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
@@ -69,7 +69,8 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Quiver Launcher sends usage data, including which apps are installed, unless you turn it off. Its notes say you can do that when you first start it or in **Settings**.
 - Thor XIV Companion needs its Dalamud plugin on a Windows PC running Final Fantasy XIV, and it connects only over your local network. Its notes say Dalamud is a third-party tool covered by the game's terms, so use it at your own risk.
-- GR2port needs your own Gravity Rush 2 base game and its v1.11 update, as repacked PS4 packages (FPKGs) or extracted folders. It also needs a 64-bit device with a Vulkan 1.3 driver and about 28 GB of free space. Its developer recommends a Snapdragon 8 Gen 2 or G2 Gen 2 with at least 8 GB of RAM for a steady 30 fps at 1080p, and says support for Mali and Xclipse GPUs is experimental.
+- GR2port needs your own Gravity Rush 2 game and its v1.11 update, dumped as folders rather than PKG files. Its instructions explain how to extract PKG files on a computer. It also needs Android 11 or newer on a 64-bit device, and a GPU with Vulkan 1.3. Its developer recommends a Snapdragon 8 Gen 2 or G2 Gen 2 with at least 8 GB of RAM for a steady 30 fps at 1080p, and says support for Mali and Xclipse GPUs is experimental. The first time you play, it rebuilds the game for your device, which takes about 15 minutes. Its Android build comes in a ZIP file, and Obtainium installs the APK inside it. Uninstalling the app deletes your saves.
+- The earlier GR2port Android port from gabew100, with a second-screen map, was archived in December 2026 and doesn't get updates anymore. The pack now has the official version instead, whose notes don't mention a second-screen map, so it's in both packs. It has a different app ID, so it installs next to the earlier port, and Android doesn't move the earlier port's saves to it.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
 
@@ -239,6 +240,7 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 - The old OpenMW for Android app (`xyzz/openmw-android`) is no longer developed. OpenMW and OpenMW-DS, which also works with one screen, are included instead
 - The old Super Metroid app has been replaced by its developer's MetroidArch, which is in the dual-screen pack
 - Dual-Screen Games links to a contributor's fork of Peanuts Native. The pack uses the main project, `igawa6/peanuts-native`, instead
+- Dual-Screen Games links to gabew100's GR2port Android port, which is archived. The pack uses the official GR2port, `junminlee2004/GR2port`, instead, in both packs
 
 ## Credits
 

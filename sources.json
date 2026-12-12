@@ -329,13 +329,6 @@
    "minSdk": 27,
    "repo": "mrmushrooms11/themehospitalthor"
   },
-  "dual.json: org.gr2port.android": {
-   "keys": [
-    "b8d82d9ca9320da104cbe02e598a380cdc402453bd6c3ce1c1597264b1b1eeba"
-   ],
-   "minSdk": 33,
-   "repo": "gabew100/GR2port-android"
-  },
   "dual.json: org.oracles": {
    "keys": [
     "5c5cb9f2c7c2e8e992de44a9be51b19607e4a8212c853528ea0d863f1f3ea48b"
@@ -874,6 +867,13 @@
    "minSdk": 28,
    "repo": "igawa6/HarvestMoon64Recomp"
   },
+  "pack.json: io.github.junminlee2004.gr2port": {
+   "keys": [
+    "99465dcdff486312612c11436e9aab8da8448f73f5baf196b4cc2bfd0f6fadda"
+   ],
+   "minSdk": 30,
+   "repo": "junminlee2004/GR2port"
+  },
   "pack.json: io.github.matteo842.crashlauncher.runtime": {
    "keys": [
     "4879193db383c0dace44aabb71486a9a197d6475633ebda6cc9073cd53df79e6"
@@ -1043,7 +1043,7 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-12-10",
+ "checked": "2026-12-12",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",

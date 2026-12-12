@@ -231,7 +231,7 @@ test("reads and compares Vulkan versions", () => {
 // Made-up APK versions, so these tests don't change when an app's real one does.
 const LEVELS = {
   "com.joeysretro.joey64": 29, "dev.lemon.lemon_emulator": 31, "fyi.slot.konkr": 31, "dev.nxnative.android.peanuts": 31,
-  "dev.igawa6.edenduo": 33, "org.wwhdrecomp.wwhd": 33, "org.gr2port.android": 33,
+  "dev.igawa6.edenduo": 33, "org.wwhdrecomp.wwhd": 33, "io.github.junminlee2004.gr2port": 33,
   "com.k2.consolelauncher": 27, "com.moonbench.bifrost": 32, "com.armsx2": 30, "com.armsx3": 30,
 };
 const names = new Map([...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps].map((a) => [a.id, a.name]));
@@ -302,7 +302,7 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.equal(status({ gpu: mali, android: 14, vulkan: "1.2" }).GR2port, "skip");
   // GR2port's developer calls Mali and Xclipse support experimental, so other GPUs still get a warning.
   assert.equal(status({ gpu: mali, android: 14, vulkan: "1.3" }).GR2port, "check");
-  assert.equal(R.requirements({ gpu: mali, android: 14, vulkan: "1.3" }).find((n) => n.id === "org.gr2port.android").why,
+  assert.equal(R.requirements({ gpu: mali, android: 14, vulkan: "1.3" }).find((n) => n.id === "io.github.junminlee2004.gr2port").why,
     "Its developer says support for Mali and Xclipse GPUs is experimental.");
   assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.4" })["Peanuts Native"], "check"); // still a warning for the GPU
 
@@ -362,7 +362,7 @@ test("left-out apps are removed from the pack and nothing else changes", () => {
     }
   }
   // IDs that aren't in this pack, such as dual-screen apps in a single-screen pack, are ignored.
-  assert.equal(R.buildPack(raw, [], { skip: ["org.gr2port.android", "not.in.pack"] }), raw);
+  assert.equal(R.buildPack(raw, [], { skip: ["com.ducvd89.bloodborne", "not.in.pack"] }), raw);
   assert.equal(R.buildPack(raw, [], { skip: [] }), raw);
 });
 
