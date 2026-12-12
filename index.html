@@ -145,7 +145,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
         <details id="extra">
           <summary id="extra-title">RAM and Vulkan version (optional)</summary>
           <div class="extra">
-            <p id="extra-note">A few apps need more RAM or a newer Vulkan version. If you know yours, add them here. Otherwise, the pack keeps those apps and warns you about them.</p>
+            <p id="extra-note">A few apps need a newer Vulkan version or work best with more RAM. If you know yours, add them here so the page can check those apps. Otherwise, it keeps them in your pack.</p>
             <div class="field">
               <label for="ram">RAM</label>
               <select id="ram" autocomplete="off" aria-describedby="extra-note">
@@ -297,7 +297,7 @@ code { font: 400 .9375rem var(--mono); background: var(--skip-bg); padding: .1re
       <summary>How does this page choose?</summary>
       <p>Browsers share the GPU name but not the CPU model, so this page uses the GPU to work out the chip. If that doesn't confirm the CPU, it picks Legacy for ARMSX2 and ARMSX3, because their faster builds crash on unsupported CPUs.</p>
       <p>The recommendations come from the developers' notes and build files. The builds haven't been speed tested. Obtainium already picks between 32-bit and 64-bit builds. GPU and chip names come from <a href="https://en.wikipedia.org/wiki/Adreno">Wikipedia's Adreno list</a>.</p>
-      <p>Some apps need a newer Android version, a Snapdragon GPU, more RAM or a newer Vulkan version. The Android versions come from the apps' APKs, and the rest from their developers' notes. The pack leaves out apps that won't run with the device details in step 1. If the page can't tell, it keeps the app and marks it with <b>Check first</b> in the list of apps in step 2. Browsers rarely share the RAM and Vulkan version, so you can add them under the GPU in step 1.</p>
+      <p>Some apps need a newer Android version, a Snapdragon GPU or a newer Vulkan version, or work best with more RAM. The Android versions come from the apps' APKs, and the rest from their developers' notes. The pack leaves out apps that won't run with the device details in step 1. If the page can't tell, it keeps the app and marks it with <b>Check first</b> in the list of apps in step 2. Browsers rarely share the RAM and Vulkan version, so you can add them under the GPU in step 1.</p>
       <p>Browsers on Android can't count a device's screens, so this page checks its model instead. It recognizes the AYN Thor, Retroid Pocket Duo and AYANEO Pocket DS. For any other dual-screen device, choose Dual screen yourself.</p>
     </details>
     <details>

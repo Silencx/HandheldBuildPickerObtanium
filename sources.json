@@ -1043,7 +1043,7 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-12-09",
+ "checked": "2026-12-10",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",
@@ -1276,7 +1276,7 @@
   "Azahar RF GPUs": "d56d84fd3e15cffa",
   "Bloodborne devices": "0471571c836bee06",
   "Citron Neo builds": "cb51ff52314f0f87",
-  "Dark Souls II Recomp GPUs": "d3e5dbfebe6692c8",
+  "Dark Souls II Recomp GPUs": "b9f00fadf0536669",
   "Eden builds": [
    "Eden-Android--chromeos.apk",
    "Eden-Android--legacy.apk",
@@ -1287,6 +1287,6 @@
   "Lemon supported GPUs": "b13bc1938db3ac37",
   "NetherSX2-Turnip drivers": "de57de8b2cb4e654",
   "P.T. Android devices": "72ce704d921f0095",
-  "Peanuts Native requirements": "7cb0722e4de61f17"
+  "Peanuts Native requirements": "a8f308990f4cd3b9"
  }
 }

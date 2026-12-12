@@ -196,14 +196,15 @@
   //     still run on some of them.
   //   vulkan: the Vulkan version it needs. ownDriver: on Adreno, it can use its
   //     own Turnip driver, so an older Vulkan version on the device might not matter.
-  //   ram: the RAM it needs, in GB.
+  //   recommendedRam: the RAM its developer recommends, in GB. With less, the
+  //     app only gets a warning, and it gets none if the RAM isn't known.
   const NEEDS = [
     { id: "dev.lemon.lemon_emulator", app: "Lemon",
       otherGpu: "Its developer supports only Adreno and Mali GPUs." },
     // Its README says it's made only for Adreno GPUs, and others aren't supported or tested.
     { id: "io.github.rfandango.azahar", app: "Azahar RF", adreno: 600 },
     // It installs on Android 12, but games need Android 13.
-    { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, ram: 12,
+    { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, recommendedRam: 12,
       otherGpu: "Its developer lists a Snapdragon GPU, so it might not run on this one." },
     // Dual-screen apps
     // Its own Turnip driver is described in its old Android notes, now on the
@@ -287,10 +288,8 @@
           missing.push("Vulkan version");
         }
       }
-      if (need.ram && ram && ram < need.ram) stop.push(`Needs ${need.ram} GB of RAM or more.`);
-      else if (need.ram && !ram) {
-        warn.push(`Needs ${need.ram} GB of RAM or more.`);
-        missing.unshift("RAM");
+      if (need.recommendedRam && ram && ram < need.recommendedRam) {
+        warn.push(`Its developer recommends ${need.recommendedRam} GB of RAM or more, but says less can work.`);
       }
       if (missing.length) {
         warn.push(`If you know your device's ${missing.join(" and ")}, add ${missing.length > 1 ? "them" : "it"} in step 1.`);

@@ -243,12 +243,14 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.deepEqual(R.requirements({ gpu: null, android: 13, ram: 4, vulkan: "1.0" }, LEVELS), []);
   assert.deepEqual(R.requirements({ gpu: mali, android: null, ram: 4, vulkan: "1.0" }, LEVELS), []);
 
-  // An AYN Thor: only the RAM is unknown, and only Peanuts Native needs it.
-  assert.deepEqual(status({ gpu: adreno(740), android: 13 }), { "Peanuts Native": "check" });
-  assert.match(needs({ gpu: adreno(740), android: 13 })["Peanuts Native"].why, /12 GB of RAM.*add it in step 1/);
+  // An AYN Thor runs everything, whether its RAM is known or not.
+  assert.deepEqual(status({ gpu: adreno(740), android: 13 }), {});
   assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 16 }), {});
   assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 12, vulkan: "1.3" }), {});
-  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 8 }), { "Peanuts Native": "skip" });
+  // Peanuts Native's developer recommends 12 GB of RAM but says less can work, so less only warns.
+  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 8 }), { "Peanuts Native": "check" });
+  assert.equal(needs({ gpu: adreno(740), android: 13, ram: 8 })["Peanuts Native"].why,
+    "Its developer recommends 12 GB of RAM or more, but says less can work.");
 
   // Android versions come from the APKs.
   const old = status({ gpu: adreno(740), android: 9, ram: 16, vulkan: "1.3" });
@@ -286,6 +288,8 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.equal(m["Dark Souls II Recomp"], "check");
   assert.equal(m.Lemon, "check");
   assert.equal(m["Peanuts Native"], "check");
+  // Without a Vulkan version, other GPUs get a hint to add it.
+  assert.match(needs({ gpu: mali, android: 14 })["Peanuts Native"].why, /Needs Vulkan 1\.3 or newer\. If you know your device's Vulkan version, add it in step 1\.$/);
   assert.equal(m.GR2port, "check");
   assert.equal(status({ gpu: adreno(650), android: 14, ram: 12 })["Dark Souls II Recomp"], undefined);
   assert.equal(status({ gpu: adreno(540), android: 14 }).Bloodborne, "skip");
@@ -304,7 +308,7 @@ test("requirements leave out apps that won't run and warn about ones the page ca
 
   // A left-out app gives only the reasons it won't run.
   assert.equal(needs({ gpu: adreno(650), android: 12, ram: 8, vulkan: "1.1" })["Peanuts Native"].why,
-    "Needs Android 13 or newer. Needs 12 GB of RAM or more.");
+    "Needs Android 13 or newer.");
   // Without APK versions, only the requirements from the notes count.
   assert.deepEqual(R.requirements({ gpu: adreno(740), android: 9, ram: 16 }).map((n) => names.get(n.id)), ["Peanuts Native"]);
 });

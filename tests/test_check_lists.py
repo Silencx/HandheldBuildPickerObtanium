@@ -205,7 +205,7 @@ class Notes(unittest.TestCase):
         self.assertGreater(len(entries), 3)
         for entry in entries:
             app_id = entry.split('"')[1]
-            if re.search(r"\b(adreno|otherGpu|vulkan|ram):", entry):
+            if re.search(r"\b(adreno|otherGpu|vulkan|recommendedRam):", entry):
                 repo = urllib.parse.urlsplit(apps[app_id]["url"]).path.strip("/").lower()
                 self.assertIn(f"/{repo}/", watched, app_id)
 
