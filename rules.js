@@ -135,20 +135,22 @@
       why: "Eden recommends Standard for most devices. If an older GPU has graphics problems, try Legacy, which installs as a separate app." };
   }
 
+  // minAndroid: the oldest Android version Legacy installs on. fastAndroid: the
+  // oldest one the a11 build installs on. ARMSX3's a11 build needs only Android 10.
   function armsx(gpu, android, opts) {
     const r = { id: opts.id, app: opts.app, plays: opts.plays, source: opts.source };
     if (android < opts.minAndroid) {
       return { ...r, build: "Not supported", status: "skip", remove: true,
         why: `${opts.app} needs Android ${opts.minAndroid} or newer.` };
     }
-    if (cpuInfo(gpu).fast && android >= 11) {
+    if (cpuInfo(gpu).fast && android >= opts.fastAndroid) {
       const t = tier(android);
-      return { ...r, build: `Android ${t.slice(1)}+`, status: "match", settings: apkFilter(`-${t}-`, false),
+      return { ...r, build: `Android ${t === "a11" ? opts.fastAndroid : t.slice(1)}+`, status: "match", settings: apkFilter(`-${t}-`, false),
         why: "Your chip can run the faster builds, and this is the highest one your Android version supports." };
     }
     const legacy = { ...r, build: "Legacy", settings: apkFilter("-legacy-", false) };
     if (cpuInfo(gpu).fast) {
-      return { ...legacy, status: "match", why: "The faster builds need Android 11 or newer." };
+      return { ...legacy, status: "match", why: `The faster builds need Android ${opts.fastAndroid} or newer.` };
     }
     return { ...legacy, status: "check",
       why: "This page can't confirm that your CPU supports the faster builds, which crash on CPUs that don't. Legacy is the safe choice." +
@@ -180,8 +182,8 @@
     return [
       citron(gpu, android),
       eden(gpu),
-      armsx(gpu, android, { id: "com.armsx2", app: "ARMSX2", plays: "PlayStation 2", minAndroid: 8, source: SOURCES.armsx2 }),
-      armsx(gpu, android, { id: "com.armsx3", app: "ARMSX3", plays: "PlayStation 3", minAndroid: 11, source: SOURCES.armsx3,
+      armsx(gpu, android, { id: "com.armsx2", app: "ARMSX2", plays: "PlayStation 2", minAndroid: 8, fastAndroid: 11, source: SOURCES.armsx2 }),
+      armsx(gpu, android, { id: "com.armsx3", app: "ARMSX3", plays: "PlayStation 3", minAndroid: 10, fastAndroid: 10, source: SOURCES.armsx3,
         extra: "Even Legacy may not start on this chip." }),
       turnip(gpu),
     ];

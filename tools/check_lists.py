@@ -23,6 +23,7 @@ import os
 import re
 import struct
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.parse
@@ -44,7 +45,8 @@ RETRY_AFTER = 15  # seconds
 MAX_APKS = 12  # some releases have a separate APK for each package ID
 
 LISTS = {
-    "Obtainium Emulation Pack": "https://raw.githubusercontent.com/RJNY/Obtainium-Emulation-Pack/HEAD/src/applications.json",
+    # It has had a JSON file for each app since December 17, 2026, so this downloads the repo (about 80 KB).
+    "Obtainium Emulation Pack": "https://codeload.github.com/RJNY/Obtainium-Emulation-Pack/tar.gz/HEAD",
     "Obtainium Recomp Decomp": "https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp/raw/branch/main/README.md",
     "Dual-Screen Games": "https://raw.githubusercontent.com/codm2000/Dual-Screen-Games/HEAD/README.md",
     "Obtainium Android Recomps": "https://raw.githubusercontent.com/heyalmoo/Obtainium-Android-Recomps/HEAD/obtainium-android-recomps.json",
@@ -417,14 +419,26 @@ def check_once(app):
     return found, None
 
 
-def read_list(name, text):
+def repo_apps(data):
+    """Returns the apps in a repo's .tar.gz that has a JSON file for each one in src/apps."""
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
+        return [json.loads(t.extractfile(f).read()) for f in t
+                if f.isfile() and re.fullmatch(r"[^/]+/src/apps/[^/]+\.json", f.name)]
+
+
+def read_list(name, data):
     """Returns each list entry and a value that changes when its setup does."""
+    apps = None
     if LISTS[name].endswith(".json"):
+        apps = json.loads(data)["apps"]
+    elif "/tar.gz/" in LISTS[name]:
+        apps = repo_apps(data)
+    if apps is not None:
         return {
             f"{a['id']} {a['url']}": hashlib.sha256(json.dumps(a, sort_keys=True).encode()).hexdigest()[:16]
-            for a in json.loads(text)["apps"]
+            for a in apps
         }
-    rows = "\n".join(line for line in text.splitlines() if line.lstrip().startswith("|"))
+    rows = "\n".join(line for line in data.decode("utf-8").splitlines() if line.lstrip().startswith("|"))
     links = re.findall(r"\]\((https://[^\s)]+)\)", rows)
     # GitHub links are shortened to the repo, so a new release doesn't count as a change.
     short = (re.sub(r"^(https://github\.com/[^/]+/[^/?#]+).*", r"\1", x) for x in links)
@@ -564,7 +578,7 @@ def main():
     for name, url in LISTS.items():
         before = saved["lists"].get(name, {})
         try:
-            now = read_list(name, fetch(url)[2].decode("utf-8"))
+            now = read_list(name, fetch(url)[2])
             if not now:
                 raise ValueError("no entries found")
         except Exception as e:  # report it, then check the other lists

@@ -9,6 +9,7 @@ import json
 import re
 import struct
 import sys
+import tarfile
 import tempfile
 import unittest
 import urllib.parse
@@ -321,18 +322,29 @@ class Zips(unittest.TestCase):
 class Lists(unittest.TestCase):
     def test_reads_every_json_list(self):
         app = {"id": "a.b", "url": "https://github.com/a/b", "name": "Old name"}
-        names = [name for name, url in check.LISTS.items() if url.endswith(".json")]
-        self.assertEqual(names, ["Obtainium Emulation Pack", "Obtainium Android Recomps"])
-        for name in names:
-            before = check.read_list(name, json.dumps({"apps": [app]}))
-            after = check.read_list(name, json.dumps({"apps": [{**app, "name": "New name"}]}))
+        def in_repo(app):  # a file for each app, next to files that aren't apps
+            data = io.BytesIO()
+            with tarfile.open(fileobj=data, mode="w:gz") as t:
+                for name, text in (("src/apps/a.json", json.dumps(app)), ("src/settings.json", "{}"),
+                                   ("src/apps/README.md", "Not an app")):
+                    info = tarfile.TarInfo(f"list-abc123/{name}")
+                    info.size = len(text.encode())
+                    t.addfile(info, io.BytesIO(text.encode()))
+            return data.getvalue()
+
+        makers = {"Obtainium Emulation Pack": in_repo,
+                  "Obtainium Android Recomps": lambda app: json.dumps({"apps": [app]}).encode()}
+        self.assertEqual([name for name, url in check.LISTS.items() if not url.endswith("/README.md")], list(makers))
+        for name, make in makers.items():
+            before = check.read_list(name, make(app))
+            after = check.read_list(name, make({**app, "name": "New name"}))
             self.assertEqual(list(before), ["a.b https://github.com/a/b"])
             self.assertEqual(len(check.compare_list(name, before, after)), 1)
 
     def test_reads_links_from_tables(self):
         text = ("[Not in a table](https://github.com/c/d)\n"
                 "| [Game](https://github.com/a/b/releases/tag/1) | ![](https://example.com/y.png) |")
-        self.assertEqual(check.read_list("Dual-Screen Games", text), {"https://github.com/a/b": ""})
+        self.assertEqual(check.read_list("Dual-Screen Games", text.encode()), {"https://github.com/a/b": ""})
 
 
 class Reports(unittest.TestCase):

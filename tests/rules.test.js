@@ -45,7 +45,7 @@ test("Citron filters pick one APK in each naming style", () => {
 
 test("ARMSX picks the highest supported build, or Legacy if the CPU isn't confirmed", () => {
   const armsx2 = ["a11-armv8.2-sdk30", "a13-armv8.2-sdk33", "a15-armv8.2-sdk35", "legacy-armv8.0-sdk26"].map((x) => `ARMSX2-2.9.7-${x}.apk`);
-  const armsx3 = ["a11-armv8.2-sdk30", "a13-armv8.2-sdk33", "a15-armv8.2-sdk35", "legacy-armv8.1-sdk30"].map((x) => `ARMSX3-1.7.4-${x}.apk`);
+  const armsx3 = ["a11-armv8.2-sdk29", "a13-armv8.2-sdk33", "a15-armv8.2-sdk35", "legacy-armv8.1-sdk29"].map((x) => `ARMSX3-1.9.4-${x}.apk`);
   for (const [gpu, android, build] of [
     [adreno(740), 13, "a13"], [adreno(830), 15, "a15"], [adreno(830), 16, "a15"], [adreno(650), 12, "a11"],
     [adreno(630), 12, "legacy"], [mali, 14, "legacy"], [adreno(999), 15, "legacy"],
@@ -59,7 +59,13 @@ test("ARMSX picks the highest supported build, or Legacy if the CPU isn't confir
     assert.deepEqual(keep(armsx3, p.ARMSX3), want3);
   }
   assert.equal(picks(adreno(650), 10).ARMSX2.build, "Legacy");
-  assert.equal(picks(adreno(650), 10).ARMSX3.remove, true);
+  // Since 1.9.2, ARMSX3's a11 and Legacy builds install on Android 10.
+  const on10 = picks(adreno(650), 10).ARMSX3;
+  assert.equal(on10.build, "Android 10+");
+  assert.deepEqual(keep(armsx3, on10), armsx3.filter((n) => n.includes("-a11-")));
+  assert.equal(picks(adreno(650), 12).ARMSX2.build, "Android 11+");
+  assert.equal(picks(mali, 10).ARMSX3.build, "Legacy");
+  assert.equal(picks(adreno(650), 9).ARMSX3.remove, true);
 });
 
 test("Eden and NetherSX2-Turnip follow the GPU", () => {
