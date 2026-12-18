@@ -126,6 +126,13 @@
    "minSdk": 30,
    "repo": "khumam/gba-duo"
   },
+  "dual.json: com.lazaer.ds3": {
+   "keys": [
+    "6c35ae60f7eee2de20ea4362ead17dc360e72133bcb48c7a523d4d589d7db3e0"
+   ],
+   "minSdk": 28,
+   "repo": "Lazaer-YZY/ds3-recomp"
+  },
   "dual.json: com.mastercook777.heimdall": {
    "keys": [
     "7b779e4a082ddbc00ff47706b3b3a9e91b2594e33ea39dfe1376e1dba538f458"
@@ -139,6 +146,13 @@
    ],
    "minSdk": 21,
    "repo": "Raekwon1603/RetroArch"
+  },
+  "dual.json: com.omorids": {
+   "keys": [
+    "47f31d3e726d6ae34be4537ad6d82f3c2d42175a0fbe70ccea83212d10b15362"
+   ],
+   "minSdk": 29,
+   "repo": "Plus-Cloud/OmoriDS"
   },
   "dual.json: com.phyro.thorxiv": {
    "keys": [
@@ -161,12 +175,33 @@
    "minSdk": 21,
    "repo": "Goldoire/pokeemerald-dualscreen"
   },
+  "dual.json: com.ps2native.ffx": {
+   "keys": [
+    "d5ee46cb80787a3f67abbc47f07317b90e20c2510310e2d768fc6fdbefee888b"
+   ],
+   "minSdk": 33,
+   "repo": "CHADALAK1/FFX-Dual"
+  },
   "dual.json: com.ptport.app": {
    "keys": [
     "c9328f0535ce9c629943e34066fc4adeaba4d9ec88fecd3a7edc0e521f74fea6"
    ],
    "minSdk": 29,
    "repo": "StoneColdOS/pt-pc"
+  },
+  "dual.json: com.re2thor.game.ondevice": {
+   "keys": [
+    "d9836e133cd7643d57139c17ff421fbafa686364bceacf04d7c0588465f3d1ba"
+   ],
+   "minSdk": 30,
+   "repo": "RetroWave64/re2-recomp"
+  },
+  "dual.json: com.re3thor.game.ondevice": {
+   "keys": [
+    "d9836e133cd7643d57139c17ff421fbafa686364bceacf04d7c0588465f3d1ba"
+   ],
+   "minSdk": 30,
+   "repo": "RetroWave64/re3-recomp"
   },
   "dual.json: com.stormpanda.megingiard": {
    "keys": [
@@ -196,6 +231,13 @@
    "minSdk": 24,
    "repo": "lucdubois/KnightOfLodisRecomp"
   },
+  "dual.json: com.twicebaked.launcher": {
+   "keys": [
+    "dff156ecfaeb1483eea8f90bb2e31492776faafd9f14cc0b05c6ac0680b440da"
+   ],
+   "minSdk": 29,
+   "repo": "minic00pers/TwiceBaked"
+  },
   "dual.json: de.harmssi.thord2": {
    "keys": [
     "f3b6f1de50f2e357669c072b161177a1315d92d8f048c9f98cb9831bb8bd3f46"
@@ -223,6 +265,13 @@
    ],
    "minSdk": 26,
    "repo": "NaiSenshin/ShulkDS"
+  },
+  "dual.json: dev.thorraider.tr123": {
+   "keys": [
+    "657c4f13973bde2208e2dbe62fb230bcc0f07832e709c88ede65940f7e04e870"
+   ],
+   "minSdk": 29,
+   "repo": "NiceKaleido/Thor-Raider-1-3"
   },
   "dual.json: dev.ttyd.port.eu": {
    "keys": [
@@ -853,6 +902,13 @@
    "minSdk": 30,
    "repo": "SSimco/Cemu"
   },
+  "pack.json: io.github.freefrank.lostodyssey": {
+   "keys": [
+    "b9f1122cc73a84f5242cfc6b91766e77df785e818e1c74798c53baaa79b43d84"
+   ],
+   "minSdk": 26,
+   "repo": "freefrank/LostOdysseyRecomp"
+  },
   "pack.json: io.github.gopher64.gopher64": {
    "keys": [
     "20d8b6128cdf5fd89619cdd6c0a090244d99ebe976a3e4d85aa717ddaca4f64a"
@@ -1051,11 +1107,14 @@
    "https://github.com/AverageConsumer/kanto-gear": "",
    "https://github.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS": "",
    "https://github.com/BrianJr03/GrandTheftCompanion": "",
+   "https://github.com/CHADALAK1/FFX-Dual": "",
    "https://github.com/ChimeraGaming/FanmakePokemonMaps_Android": "",
    "https://github.com/ChimeraGaming/PixelNavigator": "",
    "https://github.com/Darkaxt/DualScreenDex": "",
    "https://github.com/EmuLnk/emulnk": "",
    "https://github.com/Gamersmood/SA-Companion": "",
+   "https://github.com/GeigeeTech/AtmaRecomp": "",
+   "https://github.com/GhostScitSMT/Shadow-of-the-Colossus-Android-Port": "",
    "https://github.com/Goldoire/pokeemerald-dualscreen": "",
    "https://github.com/HighDrexler/RACiT": "",
    "https://github.com/HighDrexler/rerac-Android-APK-and-Ayn-Thor-Dual-Screen-Mod-Beta-": "",
@@ -1063,12 +1122,18 @@
    "https://github.com/Jreese702/DS-Forever": "",
    "https://github.com/LLCOOLT/paper-cut": "",
    "https://github.com/Lazaer-YZY/ds2-sotfs-recomp": "",
+   "https://github.com/Lazaer-YZY/ds3-recomp": "",
    "https://github.com/Lazaer-YZY/ff13-lr-recomp": "",
    "https://github.com/Maddex712/WiiDS": "",
    "https://github.com/NaiSenshin/ShulkDS": "",
+   "https://github.com/NiceKaleido/Thor-Raider-1-3": "",
    "https://github.com/Oxide-Shift/FightNight3OGX": "",
    "https://github.com/PhyroPhyro/thor-xiv-companion": "",
+   "https://github.com/Plus-Cloud/OmoriDS": "",
    "https://github.com/Raekwon1603/super_metroid-android": "",
+   "https://github.com/RenaeTheRaven/BrawlRecompiled-Android": "",
+   "https://github.com/RetroWave64/re2-recomp": "",
+   "https://github.com/RetroWave64/re3-recomp": "",
    "https://github.com/SibiryakovSA/SephiriaCompanion": "",
    "https://github.com/SirTobyGirl/Chronicle-Dual-Screen": "",
    "https://github.com/Skifchara/terraria-dualscreen-companion": "",
@@ -1079,6 +1144,7 @@
    "https://github.com/aabrole/HuntersRecomp": "",
    "https://github.com/am2r-android/AM2R-Autopatcher-Android": "",
    "https://github.com/andreyvelsk/SkyrimWebMonitor": "",
+   "https://github.com/ausnick2001/OpenFF3-Enhanced": "",
    "https://github.com/bhuiyah/ff7-recomp-android": "",
    "https://github.com/bhuiyah/ff8-recomp-android": "",
    "https://github.com/bhuiyah/ff9-recomp-android": "",
@@ -1090,6 +1156,7 @@
    "https://github.com/enrique-paulino/DualScreenDex": "",
    "https://github.com/erpiopio/LegacyTrilogy-Thor": "",
    "https://github.com/exojosh/AynThorSecondScreen": "",
+   "https://github.com/freefrank/LostOdysseyRecomp": "",
    "https://github.com/gabew100/GR2port-android": "",
    "https://github.com/harmssi/thor-d2": "",
    "https://github.com/harmssi/thor-halflife": "",
@@ -1107,6 +1174,7 @@
    "https://github.com/lucdubois/KnightOfLodisRecomp": "",
    "https://github.com/mabencs/Dragon-Age-Origins-Recomp-Android-Duo": "",
    "https://github.com/mastercook777/Heimdall-AYN-Thor-Assistant": "",
+   "https://github.com/minic00pers/TwiceBaked": "",
    "https://github.com/mrmushrooms11/FTLDS": "",
    "https://github.com/mrmushrooms11/themehospitalthor": "",
    "https://github.com/rexmont/Pixel-Guide-Android": "",
@@ -1277,6 +1345,7 @@
   "Bloodborne devices": "0471571c836bee06",
   "Citron Neo builds": "cb51ff52314f0f87",
   "Dark Souls II Recomp GPUs": "b9f00fadf0536669",
+  "Dark Souls III Recomp GPUs": "2575518274a0e526",
   "Eden builds": [
    "Eden-Android--chromeos.apk",
    "Eden-Android--legacy.apk",
@@ -1285,6 +1354,7 @@
   ],
   "GR2port requirements": "fb9df6bd3eb6c88f",
   "Lemon supported GPUs": "b13bc1938db3ac37",
+  "Lost Odyssey Recomp drivers": "9aa42e4386b688ac",
   "NetherSX2-Turnip drivers": "de57de8b2cb4e654",
   "P.T. Android devices": "72ce704d921f0095",
   "Peanuts Native requirements": "a8f308990f4cd3b9"

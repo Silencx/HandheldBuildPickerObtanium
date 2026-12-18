@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 108 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 157 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 109 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 165 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
@@ -58,19 +58,30 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - Ship of Harkinian and Ghostship each have an older and a newer version, with the developer's name beside each. They have different app IDs, so you can install both. Nobody has checked whether saves from the older versions work in the newer ones. If you already use an older version, back up your saves and keep it until you've tried the newer one.
 - SpaghettiKart, Perfect Dark and Bloodborne changed their signing keys in their latest release, so Android won't install it over a version signed with the old key. Back up your saves before you uninstall the old version. Minecraft Second Screen's keys couldn't be compared.
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
-- Azahar RF, the single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- Azahar RF, the single-screen version of CTR Native, Cemu (DS), Dark Souls II Recomp, EarthboundDS, FFX Dual, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, Lost Odyssey Recomp, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp and Unleashed Recompiled are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device. The page checks the Android version but not whether the device is 64-bit. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - SafeHouse's Android version is a preview, and its Sly 3 port isn't fully playable yet. It needs OpenGL ES 3.2 or Vulkan 1.1. It checks for its own updates when it starts. To leave updates to Obtainium, turn off **Settings > Launcher > Check for updates**.
 - Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs Android 13 or newer and a Snapdragon GPU with Vulkan 1.3. Its developer recommends 12 GB of RAM or more, but says less is fine if your games run well. The page checks these as described in [Apps with requirements](#apps-with-requirements). Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
 - Azahar RF is an experimental fork of Azahar, made only for Adreno GPUs. It installs next to Azahar, and its developer asks you not to report its problems to the Azahar project. It includes its own graphics driver, based on Mesa's Turnip, and 60 FPS, 120 FPS and widescreen mods for some games. To turn them on, long-press a game and open **Mods**. Its developer sometimes publishes test builds as full releases, so Obtainium may offer one.
 - Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
 - Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
-- ShulkDS needs a Microsoft sign-in. FF7, FF8 and FF9 Recomp, Silksong Android and Bloodborne offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
+- ShulkDS needs a Microsoft sign-in, and TwiceBaked needs a Steam sign-in, which uses a QR code instead of your password. FF7, FF8 and FF9 Recomp, Silksong Android, Bloodborne, OmoriDS and Thor Raider offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Quiver Launcher sends usage data, including which apps are installed, unless you turn it off. Its notes say you can do that when you first start it or in **Settings**.
 - Thor XIV Companion needs its Dalamud plugin on a Windows PC running Final Fantasy XIV, and it connects only over your local network. Its notes say Dalamud is a third-party tool covered by the game's terms, so use it at your own risk.
 - GR2port needs your own Gravity Rush 2 game and its v1.11 update, dumped as folders rather than PKG files. Its instructions explain how to extract PKG files on a computer. It also needs Android 11 or newer on a 64-bit device, and a GPU with Vulkan 1.3. Its developer recommends a Snapdragon 8 Gen 2 or G2 Gen 2 with at least 8 GB of RAM for a steady 30 fps at 1080p, and says support for Mali and Xclipse GPUs is experimental. The first time you play, it rebuilds the game for your device, which takes about 15 minutes. Its Android build comes in a ZIP file, and Obtainium installs the APK inside it. Uninstalling the app deletes your saves.
 - The earlier GR2port Android port from gabew100, with a second-screen map, was archived in December 2026 and doesn't get updates anymore. The pack now has the official version instead, whose notes don't mention a second-screen map, so it's in both packs. It has a different app ID, so it installs next to the earlier port, and Android doesn't move the earlier port's saves to it.
+- Some game ports work only with certain versions of the game:
+  - Resident Evil 2 and 3 Recomp need the GOG versions.
+  - Thor Raider needs the Steam version of Tomb Raider I-III Remastered. Its second-screen features work only with the build its notes list, which the app can download.
+  - OmoriDS and TwiceBaked need the Steam versions of Omori and Brotato.
+  - FFX Dual needs a disc image of the US PS2 version.
+  - Dark Souls III Recomp needs a PS4 copy (CUSA07439) of version 01.00 or 1.15.
+  - Lost Odyssey Recomp needs the Xbox 360 discs, all from the same edition.
+- FFX Dual, Thor Raider, and Dark Souls III, Resident Evil 2 and Resident Evil 3 Recomp build the game's code on your device the first time, from your own copy. On the AYN Thor, this takes about 2 minutes for FFX Dual and 3 to 4 minutes for the Resident Evil games. Dark Souls III takes 15 to 20 minutes on a Galaxy S10.
+- Dark Souls III Recomp, Resident Evil 2 Recomp and FFX Dual are very new. The first two have been tested only in the early parts of the game. Every Dark Souls III Recomp release so far reports the same version number, so Obtainium can't tell which one you have installed.
+- OmoriDS and Thor Raider can also install their own updates. If they do, refresh the app list in Obtainium.
+- Uninstalling FFX Dual or Resident Evil 2 Recomp deletes your saves. The notes for both say which files to copy first.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
 
@@ -87,6 +98,8 @@ The other requirements come from the developers' notes:
 | Peanuts Native | Android 12 or older, because games need Android 13 even though the app installs on 12. Also a GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app can download its own driver. Also when the device has less than 12 GB of RAM, which its developer recommends. |
 | GR2port | A GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno, because its developer says support for Mali and Xclipse GPUs is experimental. Also when an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
 | Bloodborne and P.T. Android | The GPU isn't Adreno 6xx or newer | |
+| Dark Souls III Recomp | The GPU isn't Adreno 6xx or newer. Its developer doesn't expect it to work on other GPUs. | |
+| Lost Odyssey Recomp | | The GPU isn't Adreno. Its developer recommends a separate driver for Mali GPUs, which works only on some models. |
 | Azahar RF | The GPU isn't Adreno. Its developer says other GPUs aren't supported or tested. | |
 | Lemon | | The GPU isn't Adreno. Its developer supports only Adreno and Mali GPUs, and the page's GPU choice puts Mali together with other GPUs. |
 | Dark Souls II Recomp | | The GPU isn't Adreno. It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far. |
@@ -192,7 +205,7 @@ Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and O
 
 ## Apps left out
 
-These were checked on November 30 and December 4, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here, except Cemu, which is now in the single-screen pack.
+These were checked on November 30, December 4 and December 18, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here, except Cemu, which is now in the single-screen pack.
 
 **No Android APK in the releases checked**
 
@@ -222,6 +235,8 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 - OpenFusion Pocket: has a 75 MB game data file that couldn't be checked
 - Showdown DS: the source of its announcer clips isn't clear
 - LegacyTrilogy-Thor: its file names suggest it includes game maps and resources. It has no license, and its APK is signed with a debug key
+- Shadow of the Colossus (Colossus Recomp): includes 881 HD versions of the game's textures. Its repo has no source code or license
+- OpenFF3 Enhanced (Final Fantasy III): its notes say it has no game data, but it includes about 1.8 MB of graphics that look like they come from a Final Fantasy game
 - Wave Launcher: no source code was found, and its file names suggest it includes PS3 system sounds and avatars
 - Halo CE Android: has a 19 MB program file. It looks like it was built from the project's decompiled code, but where all of it came from couldn't be confirmed. Its APK is signed with a debug key
 - Silent Hill: includes character models from an unclear source. It also has only test releases, with several APKs in one release
@@ -229,6 +244,8 @@ These were checked on November 30 and December 4, 2026. Being left out doesn't m
 **Other concerns**
 
 - AYN Thor WoW Launcher: saves your Battle.net login on the device and writes it to a file that the game reads. Its APK is signed with a debug key
+- AtmaRecomp (Final Fantasy VI): its app ID ends in `atmatest`, so it could change. Its APK is signed with a debug key
+- Brawl Recompiled (Super Smash Bros. Brawl): a work in progress based on another developer's project that has no license of its own. Its APK is signed with a debug key
 - Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The daily check can't read its APK's signing key
 - ReRAC: uses a test app ID that could change
 - retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found

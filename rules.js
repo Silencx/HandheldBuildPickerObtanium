@@ -212,9 +212,14 @@
     // Its release notes describe the Turnip driver it includes for Adreno GPUs.
     { id: "io.github.junminlee2004.gr2port", app: "GR2port", vulkan: "1.3", ownDriver: true,
       otherGpu: "Its developer says support for Mali and Xclipse GPUs is experimental." },
+    // Its README recommends a PanVK driver on Mali, which needs a Mali-G57, G68, G77, G78, or G610 or newer.
+    { id: "io.github.freefrank.lostodyssey", app: "Lost Odyssey Recomp",
+      otherGpu: "Its developer recommends a separate driver for Mali GPUs, which works only on some models." },
     // Dual-screen apps
     { id: "com.ducvd89.bloodborne", app: "Bloodborne", adreno: 600 },
     { id: "com.ptport.app", app: "P.T. Android", adreno: 600 },
+    // Its README doesn't expect it to work on GPUs other than Adreno 6xx, 7xx and 8xx.
+    { id: "com.lazaer.ds3", app: "Dark Souls III Recomp", adreno: 600 },
     { id: "com.ds2recomp.android", app: "Dark Souls II Recomp",
       otherGpu: "It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far." },
   ];
