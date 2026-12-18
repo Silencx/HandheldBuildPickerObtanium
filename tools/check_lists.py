@@ -5,12 +5,14 @@
     python tools/check_lists.py --last-report FILE   fail only for changes that
         aren't in FILE, then save this run's changes there
 
-It never changes the packs. For each GitHub app, it picks a release much as
-Obtainium does, then reads the APK's package ID, signing key and oldest
-supported Android version with range requests, so it doesn't download whole
-APKs. If the APK is inside a ZIP, it reads the ZIP into memory. It doesn't check
-apps from other sources. With GITHUB_TOKEN set it uses the GitHub API.
-Otherwise it reads GitHub's web pages.
+It never changes the packs. For each app from GitHub or a download page, it
+picks a file much as Obtainium does, then reads the APK's package ID, signing
+key and oldest supported Android version with range requests, so it doesn't
+download whole APKs. If the APK is inside a ZIP, or the site can't send part of
+a file, it reads the whole file into memory.
+It can't check apps from other sources or the ones in BLOCKED, so each report
+names them. With GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads
+GitHub's web pages.
 
 It also watches the developers' notes that the page's requirement checks and
 build choices come from (see NOTES), and reports when they change.
@@ -32,6 +34,7 @@ import zipfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,10 +42,14 @@ SAVED = ROOT / "sources.json"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; release-check)"}
 MAX_PART = 24_000_000  # the most to read from an APK at once
-MAX_ZIP = 200_000_000  # the largest ZIP to read, and the most to unpack from it (GR2port's is about 104 MB)
+MAX_ZIP = 200_000_000  # the largest file to download whole, and the most to unpack from a ZIP (GR2port's is about 104 MB)
 MAX_RELEASES = 10
 RETRY_AFTER = 15  # seconds
 MAX_APKS = 12  # some releases have a separate APK for each package ID
+
+# Apps whose sites turn away automated requests. This check doesn't contact
+# them, so someone has to try these apps in Obtainium.
+BLOCKED = {"org.dolphinemu.dolphinemu"}
 
 LISTS = {
     # It has had a JSON file for each app since December 17, 2026, so this downloads the repo (about 80 KB).
@@ -220,14 +227,76 @@ def pick_apks(releases, settings):
     raise Problem("no matching APK")
 
 
+# --- Download pages ---
+
+class Anchors(HTMLParser):
+    """Collects the links on a page."""
+
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a" and dict(attrs).get("href"):
+            self.links.append(dict(attrs)["href"])
+
+
+def natural(text):
+    """Sorts 1.10 after 1.9, with digits after other characters."""
+    return [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.findall(r"[0-9]+|[^0-9]+", text)]
+
+
+def pick_link(url, text, settings):
+    """Finds the link on a page that Obtainium 1.7.5 would use: the last one that
+    matches, after sorting. The settings are the app's, or those for one step on
+    the way to its download page."""
+    for option in ("filterByLinkText", "reverseSort", "autoLinkFilterByArch", "apkFilterRegEx", "directAPKLink"):
+        if settings.get(option):
+            raise Problem(f"uses a link option this check doesn't support: {option}")
+    page = Anchors()
+    page.feed(text)
+    links = [urllib.parse.urljoin(url, x) for x in page.links]
+    if not links or settings.get("matchLinksOutsideATags"):
+        links += [x.rstrip(".,;:!?)") for x in re.findall(r"https?://[^\s\"'<>\[\]{}]+", text)]
+    wanted = settings.get("customLinkFilterRegex") or r"(?i)\.apk$"
+    links = [x for x in links if re.search(wanted, urllib.parse.unquote(x))]
+    if not links:
+        raise Problem(f"no matching link on {url}")
+    if not settings.get("skipSort"):
+        last = settings.get("sortByLastLinkSegment")
+        links.sort(key=lambda x: natural(x.rstrip("/").rsplit("/", 1)[1] if last else x))
+    return links[-1]
+
+
+def apk_from_page(url, settings):
+    """Follows an app's download page to its APK, as Obtainium does. Returns the APK's link."""
+    def load(link):
+        final, _, body = fetch(link)
+        return final, body.decode("utf-8", "replace")
+
+    for step in settings.get("intermediateLink") or []:
+        url = pick_link(*load(url), step)
+    url, text = load(url)
+    link, version = pick_link(url, text, settings), settings.get("versionExtractionRegEx")
+    # Obtainium stops with an error if it can't find the version.
+    if version and not re.search(version, text if settings.get("versionExtractWholePage") else urllib.parse.unquote(link)):
+        raise Problem(f"no version number on {url}" if settings.get("versionExtractWholePage")
+                      else f"no version number in {link}")
+    return link
+
+
 # --- APK files ---
+
+class NoRanges(ValueError):
+    """The server can't send part of a file."""
+
 
 class RemoteApk:
     def __init__(self, url):
         self.url, headers, _ = fetch(url, {"Range": "bytes=0-0"}, limit=1)
         size = re.fullmatch(r"bytes 0-0/(\d+)", headers.get("Content-Range") or "")
         if not size:
-            raise ValueError("the server doesn't support range requests")
+            raise NoRanges("the server doesn't support range requests")
         self.size = int(size[1])
 
     def read(self, start, length):
@@ -295,13 +364,21 @@ class LocalApk(RemoteApk):
         return self.data[start:start + length]
 
 
+def download(link):
+    data = fetch(link, limit=MAX_ZIP + 1)[2]
+    if len(data) > MAX_ZIP:
+        raise ValueError("the file is too large to check")
+    return data
+
+
 def open_apks(link, settings):
     """Returns the APK at a link, or the matching APKs inside it if it's a ZIP."""
     if not link.lower().endswith(".zip"):
-        return [RemoteApk(link)]
-    data = fetch(link, limit=MAX_ZIP + 1)[2]
-    if len(data) > MAX_ZIP:
-        raise ValueError("the ZIP is too large to check")
+        try:
+            return [RemoteApk(link)]
+        except NoRanges:  # as with DuckStation's mirror
+            return [LocalApk(download(link))]
+    data = download(link)
     names = settings.get("zippedApkFilterRegEx")
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         apks = [f for f in z.infolist() if f.filename.lower().endswith(".apk")
@@ -391,16 +468,19 @@ def check_app(app):
 
 def check_once(app):
     settings = json.loads(app["additionalSettings"])
-    repo = "/".join(urllib.parse.urlsplit(app["url"]).path.strip("/").split("/")[:2])
-    found = {"repo": repo}
+    found, others = {"repo": app["url"]}, set()
     try:
-        name, archived, releases, latest = (repo_from_api if TOKEN else repo_from_web)(
-            repo, bool(settings.get("verifyLatestTag")))
-        if name.lower() != repo.lower():
-            found["moved"] = name
-        if archived:
-            found["archived"] = True
-        links, others = pick_apks(in_order(releases, settings, latest), settings), set()
+        if app["overrideSource"] == "HTML":
+            links = [apk_from_page(app["url"], settings)]
+        else:
+            repo = found["repo"] = "/".join(urllib.parse.urlsplit(app["url"]).path.strip("/").split("/")[:2])
+            name, archived, releases, latest = (repo_from_api if TOKEN else repo_from_web)(
+                repo, bool(settings.get("verifyLatestTag")))
+            if name.lower() != repo.lower():
+                found["moved"] = name
+            if archived:
+                found["archived"] = True
+            links = pick_apks(in_order(releases, settings, latest), settings)
         for apk in (apk for link in links[:MAX_APKS] for apk in open_apks(link, settings)):
             directory, entry = apk.directory()
             actual, min_sdk = manifest_info(apk.manifest(entry))
@@ -562,11 +642,13 @@ def main():
     accept = "--accept" in args
     last_report = Path(args[args.index("--last-report") + 1]) if "--last-report" in args else None
     saved = json.loads(SAVED.read_text("utf-8")) if SAVED.exists() else {"apps": {}, "lists": {}, "notes": {}}
-    apps = {}
+    apps, skipped = {}, []
     for file in ("pack.json", "dual.json"):
         for app in json.loads((ROOT / file).read_text("utf-8"))["apps"]:
-            if app.get("overrideSource") == "GitHub":
+            if app.get("overrideSource") in ("GitHub", "HTML") and app["id"] not in BLOCKED:
                 apps[f"{file}: {app['id']}"] = app
+            else:
+                skipped.append(app["name"])
 
     notes, new = [], {"checked": date.today().isoformat(), "apps": {}, "lists": {}, "notes": {}}
     with ThreadPoolExecutor(4) as pool:
@@ -597,7 +679,12 @@ def main():
         if now is not None:
             new["notes"][label] = now
 
-    lines = [f"Checked {len(apps)} GitHub apps, {len(LISTS)} lists and {len(NOTES)} developer notes.", ""]
+    pages = sum(app["overrideSource"] == "HTML" for app in apps.values())
+    lines = [f"Checked {len(apps) - pages} GitHub apps, {pages} apps from other sites, {len(LISTS)} lists and "
+             f"{len(NOTES)} developer notes."]
+    if skipped:
+        lines.append(f"Not checked, so try them in Obtainium: {', '.join(plain(x) for x in skipped)}.")
+    lines.append("")
     lines += [f"- {plain(n)}" for n in notes] or ["Nothing has changed."]
     fresh = new_since(notes, last_report) if last_report else notes
     if notes and not fresh:

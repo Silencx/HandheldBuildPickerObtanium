@@ -89,7 +89,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 
 Some apps need a newer Android version, a Snapdragon GPU or a newer Vulkan version, or work best with more RAM. The page leaves out apps that won't run with the device details in step 1, and lists them under **Left out for your device** in the list of apps in step 2. If it can't tell, it keeps the app and marks it with **Check first**. It doesn't check anything until it knows the GPU and Android version.
 
-The Android versions come from the apps' APKs. The daily check reads the oldest version each APK installs on and saves it in `sources.json`, and the page loads that file. This covers the apps from GitHub, except track-only apps. When the check finds a new version and you accept it, the page uses it too. Android 8.1 and 12L aren't choices on the page, so apps that need them are marked **Check first** on Android 8 or 12. The emulators the page picks builds for, such as ARMSX2, follow their own rules instead, because their builds need different versions.
+The Android versions come from the apps' APKs. The daily check reads the oldest version each APK installs on and saves it in `sources.json`, and the page loads that file. This covers all the apps except track-only apps, Dolphin and Citron Neo. When the check finds a new version and you accept it, the page uses it too. Android 8.1 and 12L aren't choices on the page, so apps that need them are marked **Check first** on Android 8 or 12. The emulators the page picks builds for, such as ARMSX2, follow their own rules instead, because their builds need different versions.
 
 The other requirements come from the developers' notes:
 
@@ -131,15 +131,18 @@ Once this repo is on GitHub, a check runs every day at 06:17 UTC. You can also s
 - changed setups in Obtainium Emulation Pack and Obtainium Android Recomps
 - GitHub repos that are missing, moved or archived
 - apps with no matching release or APK
+- download pages that don't work or have no matching link
 - APKs with a different app ID or signing key
 - APKs that need a newer or older Android version than before
 - changes to the developers' notes that the page's requirement checks and build choices come from
 
-For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
+For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. For apps with a download page, such as RetroArch and PPSSPP, it follows the links on the page as Obtainium does. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
 
 The notes it watches are listed in `NOTES` in `tools/check_lists.py`. For README files, it watches only the section about requirements or supported devices, so other edits aren't reported. It ignores spacing and HTML comments. For Eden, it watches the names of the APKs in the newest release, without the version. A change doesn't mean a rule is wrong. Read the notes and update `NEEDS` or the build rules in `rules.js` if needed. If you add an app to `NEEDS` with a GPU, Vulkan or RAM requirement, add its notes to `NOTES` too. A test checks this.
 
-It checks only apps from GitHub. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 200 MB or less. New Eden Duo companions aren't reported because they all link to the same repo.
+It can't check Dolphin or Citron Neo, because their sites turn away automated requests. Each report names them, so check those two in Obtainium yourself. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 200 MB or less. DuckStation's mirror can't send part of a file, so the check downloads its whole APK. New Eden Duo companions aren't reported because they all link to the same repo.
+
+If a site is down when the check runs, the run fails even though nothing is wrong with the pack. If the next run doesn't list the app, you don't need to do anything.
 
 The check doesn't change the pack or the page. If it finds something new to review, the run fails and its summary lists the changes. GitHub can email you about failed runs, depending on your notification settings. Later runs list the same changes until you've saved the new results, but they fail only if something else turns up. That way, you aren't emailed about the same changes every day. The last run's changes are kept in the Actions cache, so if GitHub clears the cache, the next run fails again with the same changes. In public repos, GitHub pauses scheduled checks after 60 days without activity. You can turn them back on under **Actions**.
 

@@ -315,8 +315,100 @@ class Zips(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "APKs in the ZIP are too large"):
                 self.open(files)
         with mock.patch.object(check, "MAX_ZIP", 50):
-            with self.assertRaisesRegex(ValueError, "the ZIP is too large"):
+            with self.assertRaisesRegex(ValueError, "the file is too large"):
                 self.open(files)
+
+
+class Pages(unittest.TestCase):
+    """Apps that Obtainium gets from a download page instead of GitHub."""
+
+    # A short version of each app's pages, and the link Obtainium should use.
+    SITES = {
+        "com.github.stenzek.duckstation": ({
+            "https://duckstation-mirror.rmacias.workers.dev":
+                '<p><strong>Version:</strong> <span id="version">0.1-8969-g611bb8fb4</span></p>'
+                '<a href="/duckstation-android.apk">duckstation-android.apk</a> <a href="https://github.com/x/y">x</a>',
+        }, "https://duckstation-mirror.rmacias.workers.dev/duckstation-android.apk"),
+        "dev.eden.eden_emulator": ({
+            "https://stable.eden-emu.dev/latest/release.json": json.dumps({"tag_name": "v0.2.1", "assets": [
+                {"browser_download_url": f"https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-{x}.apk"}
+                for x in ("chromeos", "standard", "legacy")]}),
+        }, "https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-standard.apk"),
+        "com.virtualapplications.play": ({
+            "https://purei.org/downloads/play/stable/": '<a href="?C=N;O=D">Name</a><a href="0.9/">0.9/</a>'
+                                                        '<a href="0.72/">0.72/</a><a href="0.71/">0.71/</a>',
+            "https://purei.org/downloads/play/stable/0.72/": '<a href="Play-release.apk">x</a><a href="Play.ipa">y</a>',
+        }, "https://purei.org/downloads/play/stable/0.72/Play-release.apk"),
+        "com.pokedaisy.app": ({
+            "https://pokedaisy.com/releases/latest": '<a href="/dl/v1.7.2-beta.3/PokeDaisy-1.7.2-beta.3.apk">Beta</a>'
+                                                     '<a href="/dl/v1.7.1/PokeDaisy-1.7.1.apk">Download</a>',
+        }, "https://pokedaisy.com/dl/v1.7.1/PokeDaisy-1.7.1.apk"),
+        "org.ppsspp.ppsspp": ({
+            "https://www.ppsspp.org/download/": "".join(
+                f'<a href="https://www.ppsspp.org/files/{x}/ppsspp.apk">x</a>' for x in ("1_9", "1_20_3", "1_19", "1_20_11")),
+        }, "https://www.ppsspp.org/files/1_20_11/ppsspp.apk"),
+        "com.retroarch.aarch64": ({
+            "https://buildbot.libretro.com/stable": '<a href="/stable/1.9.9/">x</a><a href="/stable/1.22.2/">x</a>'
+                                                    '<a href="/stable/altstore.json">x</a>',
+            "https://buildbot.libretro.com/stable/1.22.2/": '<a href="/stable/1.22.2/android/">android</a>'
+                                                            '<a href="/stable/1.22.2/windows/">windows</a>',
+            "https://buildbot.libretro.com/stable/1.22.2/android/":
+                '<a href="/stable/1.22.2/android/RetroArch.apk">x</a>'
+                '<a href="/stable/1.22.2/android/RetroArch_aarch64.apk">x</a>',
+        }, "https://buildbot.libretro.com/stable/1.22.2/android/RetroArch_aarch64.apk"),
+        "org.scummvm.scummvm": ({
+            "https://www.scummvm.org/downloads/": "".join(
+                f'<a href="https://downloads.scummvm.org/frs/scummvm/{x}-android-arm64-v8a.apk{end}">x</a>'
+                for x in ("2026.4.0/scummvm-2026.4.1", "2.9.1/scummvm-2.9.1") for end in ("", ".sha256")),
+        }, "https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.1-android-arm64-v8a.apk"),
+    }
+    ALL = {a["id"]: a for file in ("pack.json", "dual.json")
+           for a in json.loads((ROOT / file).read_text("utf-8"))["apps"]}
+
+    def link(self, pages, start, settings):
+        with mock.patch.object(check, "fetch", lambda url, *a, **k: (url, {}, pages[url].encode())):
+            return check.apk_from_page(start, settings)
+
+    def test_finds_the_apk_for_every_app_with_a_download_page(self):
+        apps = {k: a for k, a in self.ALL.items() if a["overrideSource"] == "HTML" and k not in check.BLOCKED}
+        self.assertEqual(set(apps), set(self.SITES))
+        for app_id, (pages, expected) in self.SITES.items():
+            app = apps[app_id]
+            self.assertEqual(self.link(pages, app["url"], json.loads(app["additionalSettings"])), expected, app_id)
+
+    def test_blocked_apps_are_in_the_pack(self):
+        self.assertLessEqual(check.BLOCKED, set(self.ALL))
+
+    def test_reports_a_missing_link_or_version(self):
+        url = "https://example.com/"
+        page = {url: '<a href="app-2.apk">x</a>'}
+        self.assertEqual(self.link(page, url, {}), url + "app-2.apk")
+        with self.assertRaisesRegex(check.Problem, "no matching link on https://example.com/"):
+            self.link(page, url, {"customLinkFilterRegex": "other"})
+        for settings in ({"versionExtractionRegEx": r"v\d"}, {"versionExtractionRegEx": r"v\d", "versionExtractWholePage": True}):
+            with self.assertRaisesRegex(check.Problem, "no version number"):
+                self.link(page, url, settings)
+        with self.assertRaisesRegex(check.Problem, "doesn't support: reverseSort"):
+            self.link(page, url, {"reverseSort": True})
+
+    def test_links_are_sorted_by_number(self):
+        names = ["app-1.10.apk", "app-1.9.apk", "app-1.2.apk"]
+        page = "".join(f'<a href="/{x}">x</a>' for x in names)
+        self.assertTrue(check.pick_link("https://example.com/", page, {}).endswith("/app-1.10.apk"))
+        self.assertTrue(check.pick_link("https://example.com/", page, {"skipSort": True}).endswith("/app-1.2.apk"))
+
+    def test_downloads_the_whole_apk_if_the_site_cannot_send_part_of_it(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as z:
+            z.writestr("AndroidManifest.xml", binary_manifest("a.b", 28))
+        sent = data.getvalue()
+        app = {"id": "a.b", "url": "https://example.com/", "overrideSource": "HTML", "additionalSettings": "{}"}
+
+        def fetch(url, headers=None, opener=None, limit=8_000_000):
+            return url, {}, (sent if url.endswith(".apk") else b'<a href="/app.apk">x</a>')[:limit]
+        with mock.patch.object(check, "fetch", fetch):
+            self.assertEqual(check.check_once(app), ({"repo": "https://example.com/", "keys": [], "minSdk": 28}, None))
+            self.assertEqual(check.check_once({**app, "id": "c.d"})[1], "no APK has this package ID. Found: a.b")
 
 
 class Lists(unittest.TestCase):

@@ -564,6 +564,13 @@
    "minSdk": 23,
    "repo": "researchxxl/syncthing-android"
   },
+  "pack.json: com.github.stenzek.duckstation": {
+   "keys": [
+    "a6357957d296b3b03edeb62da317cb347ecde63b6577977ffcbfe0d9a6975450"
+   ],
+   "minSdk": 23,
+   "repo": "https://duckstation-mirror.rmacias.workers.dev"
+  },
   "pack.json: com.goemon64.recomp": {
    "keys": [
     "47323a0bb17e0b28a459d4aedd1bcf5b8f3587d2c38cd8fa2260df576cfcba61"
@@ -698,6 +705,13 @@
    "minSdk": 21,
    "repo": "izzy2lost/perfect_dark"
   },
+  "pack.json: com.pokedaisy.app": {
+   "keys": [
+    "6a37679eaf61e505840da9b6d74895d28831ded17fe0d5a782b4a6a26eb556fd"
+   ],
+   "minSdk": 26,
+   "repo": "https://pokedaisy.com/releases/latest"
+  },
   "pack.json: com.producdevity.emureadylite": {
    "keys": [
     "b7efcbce36ea9181babf75452feba92e39e0bbf352c650fda0ad1b254eb1d0a7"
@@ -725,6 +739,13 @@
    ],
    "minSdk": 26,
    "repo": "misantronic/RAOfflineProxy"
+  },
+  "pack.json: com.retroarch.aarch64": {
+   "keys": [
+    "d7a5eab30902c9b2775af6fb4eac2d294a64634fb47dd1382bc3ac5bf669982e"
+   ],
+   "minSdk": 16,
+   "repo": "https://buildbot.libretro.com/stable"
   },
   "pack.json: com.retrohrai.launcher": {
    "keys": [
@@ -789,6 +810,13 @@
    "minSdk": 23,
    "repo": "UNDERdecoded/Gen2Recomped"
   },
+  "pack.json: com.virtualapplications.play": {
+   "keys": [
+    "ff1dc76a400a540493d6583dd7854c5ca5d4e7ec012410b40a2049c04e76cb94"
+   ],
+   "minSdk": 19,
+   "repo": "https://purei.org/downloads/play/stable/"
+  },
   "pack.json: com.winlator": {
    "keys": [
     "e576bf5035e4bba4efb2c5099f9d74a95cc3abe8e3b6b0c72219cc07eac8c8fb"
@@ -830,6 +858,13 @@
    ],
    "minSdk": 28,
    "repo": "CannoliHQ/cannoli"
+  },
+  "pack.json: dev.eden.eden_emulator": {
+   "keys": [
+    "7fca26483b2d1b3dc3e6d9bb836e2fee18f09dc644353befd2fce8606bd2a40a"
+   ],
+   "minSdk": 24,
+   "repo": "https://stable.eden-emu.dev/latest/release.json"
   },
   "pack.json: dev.kartpad.android": {
    "keys": [
@@ -1049,12 +1084,26 @@
    "minSdk": 21,
    "repo": "mmatyas/pegasus-frontend"
   },
+  "pack.json: org.ppsspp.ppsspp": {
+   "keys": [
+    "c5342629df16762391907b3297aad122b4c1a8a9e608dfb94217a08e3bbf13a2"
+   ],
+   "minSdk": 21,
+   "repo": "https://www.ppsspp.org/download/"
+  },
   "pack.json: org.safehouse.android": {
    "keys": [
     "55197cfd8c900bc4d8d27696a39e230d65f79379faa1ef1275a635ba71e991e4"
    ],
    "minSdk": 21,
    "repo": "FridiNaTor1/SafeHouse"
+  },
+  "pack.json: org.scummvm.scummvm": {
+   "keys": [
+    "c59c0677e9835b720812c08ccec8d4c65c4b4718ffc9109a8d9d058d7223f995"
+   ],
+   "minSdk": 16,
+   "repo": "https://www.scummvm.org/downloads/"
   },
   "pack.json: org.vita3k.emulator": {
    "keys": [
