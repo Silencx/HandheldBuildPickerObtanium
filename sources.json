@@ -102,7 +102,7 @@
    "keys": [
     "4fc01809121baf25f58c8f5e7a47c480c4f86c1ea0666e37c7411913404d1d7c"
    ],
-   "minSdk": 30,
+   "minSdk": 29,
    "repo": "bhuiyah/ff9-recomp-android"
   },
   "dual.json: com.jakobkhansen.silksong": {
@@ -951,6 +951,13 @@
    "minSdk": 33,
    "repo": "gopher64/gopher64"
   },
+  "pack.json: io.github.greenswampdweller.rekindled": {
+   "keys": [
+    "9941a4cd454abcd0392ee279bedd07b456382fec2838e0dd0cdf1593438fdf36"
+   ],
+   "minSdk": 31,
+   "repo": "GreenSwampDweller/torchlight-rekindled"
+  },
   "pack.json: io.github.hm64recomp": {
    "keys": [
     "0753862b7df6ce7659b0c282d3d667cf96587971d6395def5fb0436322e84607"
@@ -1148,7 +1155,7 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-12-18",
+ "checked": "2026-12-24",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",
@@ -1165,6 +1172,7 @@
    "https://github.com/GeigeeTech/AtmaRecomp": "",
    "https://github.com/GhostScitSMT/Shadow-of-the-Colossus-Android-Port": "",
    "https://github.com/Goldoire/pokeemerald-dualscreen": "",
+   "https://github.com/GreenSwampDweller/torchlight-rekindled": "",
    "https://github.com/HighDrexler/RACiT": "",
    "https://github.com/HighDrexler/rerac-Android-APK-and-Ayn-Thor-Dual-Screen-Mod-Beta-": "",
    "https://github.com/Josh-Daniels/OpenMW-DS": "",
@@ -1174,6 +1182,7 @@
    "https://github.com/Lazaer-YZY/ds3-recomp": "",
    "https://github.com/Lazaer-YZY/ff13-lr-recomp": "",
    "https://github.com/Maddex712/WiiDS": "",
+   "https://github.com/Mr-Lucid-01/mistria-journal-thor": "",
    "https://github.com/NaiSenshin/ShulkDS": "",
    "https://github.com/NiceKaleido/Thor-Raider-1-3": "",
    "https://github.com/Oxide-Shift/FightNight3OGX": "",
@@ -1185,12 +1194,14 @@
    "https://github.com/RetroWave64/re3-recomp": "",
    "https://github.com/SibiryakovSA/SephiriaCompanion": "",
    "https://github.com/SirTobyGirl/Chronicle-Dual-Screen": "",
+   "https://github.com/SirTobyGirl/Chronicle2-Dual-Screen": "",
    "https://github.com/Skifchara/terraria-dualscreen-companion": "",
    "https://github.com/Space001000/ZomboidDS": "",
    "https://github.com/StoneColdOS/pt-pc": "",
    "https://github.com/Thor-Wayfinder/thor-wayfinder": "",
    "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp": "",
    "https://github.com/aabrole/HuntersRecomp": "",
+   "https://github.com/alpha-minus/game-twin": "",
    "https://github.com/am2r-android/AM2R-Autopatcher-Android": "",
    "https://github.com/andreyvelsk/SkyrimWebMonitor": "",
    "https://github.com/ausnick2001/OpenFF3-Enhanced": "",
@@ -1226,7 +1237,6 @@
    "https://github.com/minic00pers/TwiceBaked": "",
    "https://github.com/mrmushrooms11/FTLDS": "",
    "https://github.com/mrmushrooms11/themehospitalthor": "",
-   "https://github.com/rexmont/Pixel-Guide-Android": "",
    "https://github.com/rosbean/balatro-dualscreen": "",
    "https://github.com/rsigristc/DW3-DS-Android": "",
    "https://github.com/rsigristc/OpenFusion-Pocket": "",
@@ -1389,19 +1399,19 @@
  },
  "notes": {
   "ARMSX2 builds": "03ed1c2030a157d7",
-  "ARMSX3 builds": "ab4458efc5ddefb5",
-  "Azahar RF GPUs": "d56d84fd3e15cffa",
+  "ARMSX3 builds": "fa1523fd05782fea",
+  "Azahar RF GPUs": "a0e9a1c2ec349832",
   "Bloodborne devices": "0471571c836bee06",
   "Citron Neo builds": "cb51ff52314f0f87",
   "Dark Souls II Recomp GPUs": "b9f00fadf0536669",
-  "Dark Souls III Recomp GPUs": "2575518274a0e526",
+  "Dark Souls III Recomp GPUs": "05ec07e933f5881d",
   "Eden builds": [
    "Eden-Android--chromeos.apk",
    "Eden-Android--legacy.apk",
    "Eden-Android--optimized.apk",
    "Eden-Android--standard.apk"
   ],
-  "GR2port requirements": "fb9df6bd3eb6c88f",
+  "GR2port requirements": "735df88f4946c50f",
   "Lemon supported GPUs": "b13bc1938db3ac37",
   "Lost Odyssey Recomp drivers": "9aa42e4386b688ac",
   "NetherSX2-Turnip drivers": "de57de8b2cb4e654",

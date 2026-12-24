@@ -208,10 +208,10 @@
     // It installs on Android 12, but games need Android 13.
     { id: "dev.nxnative.android.peanuts", app: "Peanuts Native", android: 13, vulkan: "1.3", ownDriver: true, recommendedRam: 12,
       otherGpu: "Its developer lists a Snapdragon GPU, so it might not run on this one." },
-    // Its README needs Vulkan 1.3 and calls Mali and Xclipse support experimental.
+    // Its README needs Vulkan 1.3, supports Adreno and Mali, and calls Xclipse support experimental.
     // Its release notes describe the Turnip driver it includes for Adreno GPUs.
     { id: "io.github.junminlee2004.gr2port", app: "GR2port", vulkan: "1.3", ownDriver: true,
-      otherGpu: "Its developer says support for Mali and Xclipse GPUs is experimental." },
+      otherGpu: "Its developer supports only Adreno and Mali GPUs. Support for Xclipse GPUs is experimental." },
     // Its README recommends a PanVK driver on Mali, which needs a Mali-G57, G68, G77, G78, or G610 or newer.
     { id: "io.github.freefrank.lostodyssey", app: "Lost Odyssey Recomp",
       otherGpu: "Its developer recommends a separate driver for Mali GPUs, which works only on some models." },

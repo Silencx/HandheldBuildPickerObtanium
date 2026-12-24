@@ -306,10 +306,10 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.equal(status({ gpu: adreno(650), android: 13 }).GR2port, undefined);
   assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.2" })["Peanuts Native"], "skip");
   assert.equal(status({ gpu: mali, android: 14, vulkan: "1.2" }).GR2port, "skip");
-  // GR2port's developer calls Mali and Xclipse support experimental, so other GPUs still get a warning.
+  // GR2port's developer supports Mali but calls Xclipse support experimental. The page can't tell them apart, so both get a warning.
   assert.equal(status({ gpu: mali, android: 14, vulkan: "1.3" }).GR2port, "check");
   assert.equal(R.requirements({ gpu: mali, android: 14, vulkan: "1.3" }).find((n) => n.id === "io.github.junminlee2004.gr2port").why,
-    "Its developer says support for Mali and Xclipse GPUs is experimental.");
+    "Its developer supports only Adreno and Mali GPUs. Support for Xclipse GPUs is experimental.");
   assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.4" })["Peanuts Native"], "check"); // still a warning for the GPU
 
   // A left-out app gives only the reasons it won't run.
