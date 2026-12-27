@@ -224,6 +224,18 @@ test("dual-screen packs have Cemu and WatermelonU, but not the old Cemu DS build
   assert.ok(!filter.test("Cemu.DualScreen.0.5.2.apk"));
 });
 
+test("each Metroid entry gets the APK for its own region", () => {
+  const apps = JSON.parse(raw).apps.filter((a) => a.name.startsWith("Metroid"));
+  const files = { "metroid-fs-recomp": "Metroid_Fusion", "metroid-zm-recomp": "Metroid_Zero_Mission" };
+  assert.equal(apps.length, 4);
+  for (const app of apps) {
+    const region = /\((US|EU)\)$/.exec(app.name)[1].toLowerCase();
+    const filter = new RegExp(JSON.parse(app.additionalSettings).apkFilterRegEx);
+    const names = ["us", "eu", "jp"].map((r) => `${files[app.url.split("/").pop()]}-${r}.apk`);
+    assert.deepEqual(names.filter((n) => filter.test(n)), [`${files[app.url.split("/").pop()]}-${region}.apk`], app.name);
+  }
+});
+
 test("every app with requirements is in a pack under the same name", () => {
   const names = new Map([...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps].map((a) => [a.id, a.name]));
   assert.equal(new Set(R.NEEDS.map((n) => n.id)).size, R.NEEDS.length);

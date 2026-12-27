@@ -324,11 +324,6 @@ class Pages(unittest.TestCase):
 
     # A short version of each app's pages, and the link Obtainium should use.
     SITES = {
-        "com.github.stenzek.duckstation": ({
-            "https://duckstation-mirror.rmacias.workers.dev":
-                '<p><strong>Version:</strong> <span id="version">0.1-8969-g611bb8fb4</span></p>'
-                '<a href="/duckstation-android.apk">duckstation-android.apk</a> <a href="https://github.com/x/y">x</a>',
-        }, "https://duckstation-mirror.rmacias.workers.dev/duckstation-android.apk"),
         "dev.eden.eden_emulator": ({
             "https://stable.eden-emu.dev/latest/release.json": json.dumps({"tag_name": "v0.2.1", "assets": [
                 {"browser_download_url": f"https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-{x}.apk"}

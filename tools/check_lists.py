@@ -377,7 +377,7 @@ def open_apks(link, settings):
     if not link.lower().endswith(".zip"):
         try:
             return [RemoteApk(link)]
-        except NoRanges:  # as with DuckStation's mirror
+        except NoRanges:
             return [LocalApk(download(link))]
     data = download(link)
     names = settings.get("zippedApkFilterRegEx")

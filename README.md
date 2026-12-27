@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 111 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 172 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 120 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 182 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
@@ -62,14 +62,15 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
 - Winlator-Ludashi has used a different signing key since 5.1 (December 25, 2026), so Android won't install it over an older version. Back up your games and saves before you uninstall the old version, because uninstalling can delete them. The old key was Android's public test key, which anyone can sign apps with. The new key's certificate is named after the project, and the release comes from the same GitHub account as before. When checked on December 26, 2026, the release notes didn't mention the new key. 5.1 is a beta, so you can also keep the older version for now.
 - WatermelonU replaces Cemu DS. It installs next to Cemu DS and doesn't use its data, so you'll have to choose your games folder and set up your controls again. In Obtainium, importing this pack changes the old Cemu (DS) entry to regular Cemu. Android can't install regular Cemu over Cemu DS, because they're signed with different keys. Cemu DS stays on your device, but it doesn't get updates anymore. Back up your saves before you uninstall it, because uninstalling can delete them. WatermelonU is an early release, and its developer says some games still crash.
-- Azahar RF, the single-screen version of CTR Native, Dark Souls II Recomp, EarthboundDS, FFX Dual, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, Lost Odyssey Recomp, MetroidArch, The Minish Cap, Paper Cut, SymphonyRecomp, Torchlight Rekindled, Unleashed Recompiled and WatermelonU are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
+- DuckStation isn't in the pack anymore. Obtainium Emulation Pack removed it on December 27, 2026, because its developer wanted that, and the page it was downloaded from is gone. You can get it from [Google Play](https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation). If you installed it from an earlier pack, it stays on your device but can't update through Obtainium, so remove its entry there yourself. Back up your memory cards and save states before you switch, because Android might not install the Google Play version over the one you have.
+- Azahar RF, the single-screen version of CTR Native, Dark Souls II Recomp, EarthboundDS, FFX Dual, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, Lost Odyssey Recomp, MetroidArch, The Minish Cap, Paper Cut, Slay the Spire 2 Dual Screen, SymphonyRecomp, Torchlight Rekindled, Unleashed Recompiled and WatermelonU are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device. The page checks the Android version but not whether the device is 64-bit. It can also install its own updates. If it does, refresh the app list in Obtainium.
 - SafeHouse's Android version is a preview, and its Sly 3 port isn't fully playable yet. It needs OpenGL ES 3.2 or Vulkan 1.1. It checks for its own updates when it starts. To leave updates to Obtainium, turn off **Settings > Launcher > Check for updates**.
 - Peanuts Native rebuilds Switch games to run natively. It needs the `prod.keys`, firmware and game dumps from your own Switch. It also needs Android 13 or newer and a Snapdragon GPU with Vulkan 1.3. Its developer recommends 12 GB of RAM or more, but says less is fine if your games run well. The page checks these as described in [Apps with requirements](#apps-with-requirements). Building a game takes 5 to 40 minutes, and its developer recommends building your games again after each app update. It downloads setup files for each game and its companions from its GitHub project. On a second screen, it shows the same companions as Eden Duo.
 - Azahar RF is an experimental fork of Azahar, made only for Adreno GPUs. It installs next to Azahar, and its developer asks you not to report its problems to the Azahar project. It includes its own graphics driver, based on Mesa's Turnip, and 60 FPS, 120 FPS and widescreen mods for some games. To turn them on, long-press a game and open **Mods**. Its developer sometimes publishes test builds as full releases, so Obtainium may offer one.
 - Lemon can also install its own updates. Its IronLemon builds have a different app ID and are test releases, so the pack leaves them out.
 - Daijishō (Legacy) is the last version on GitHub, 1.5.0 from January 2026. Newer versions are only on Google Play. Don't install it over a copy from Google Play.
-- ShulkDS needs a Microsoft sign-in, and TwiceBaked needs a Steam sign-in, which uses a QR code instead of your password. FF7, FF8 and FF9 Recomp, Silksong Android, Bloodborne, OmoriDS, Omori Dual Space, ISAT-android and Thor Raider offer an optional Steam sign-in. Lemon and Quiver Launcher also offer optional sign-ins. Only sign in if you trust the developer.
+- ShulkDS needs a Microsoft sign-in, and TwiceBaked needs a Steam sign-in, which uses a QR code instead of your password. Slay the Spire 2 Dual Screen needs a Steam sign-in too. It accepts a QR code or your password, so use the QR code to keep your password out of the app. FF7, FF8 and FF9 Recomp, Silksong Android, Bloodborne, OmoriDS, Omori Dual Space, ISAT-android and Thor Raider offer an optional Steam sign-in. Lemon, Quiver Launcher and Driver Driver also offer optional sign-ins. Only sign in if you trust the developer.
 - While Fight Night 3 OGX is open, it contacts its project's server every 10 minutes to count players. Its notes mention a privacy section under **Fight Setup > Privacy**.
 - Quiver Launcher sends usage data, including which apps are installed, unless you turn it off. Its notes say you can do that when you first start it or in **Settings**.
 - Thor XIV Companion needs its Dalamud plugin on a Windows PC running Final Fantasy XIV, and it connects only over your local network. Its notes say Dalamud is a third-party tool covered by the game's terms, so use it at your own risk.
@@ -90,13 +91,18 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - FFX Dual, Thor Raider, and Dark Souls III, Resident Evil 2 and Resident Evil 3 Recomp build the game's code on your device the first time, from your own copy. On the AYN Thor, this takes about 2 minutes for FFX Dual and 3 to 4 minutes for the Resident Evil games. Dark Souls III takes 15 to 20 minutes on a Galaxy S10.
 - Prime Recomp, Cairn and Paint Splash also prepare the game on your device the first time. Prime Recomp takes about 25 minutes on the AYN Thor, and Cairn took 29 minutes on the Thor Pro. Paint Splash takes several minutes, or up to half an hour on a slow device. Cairn also needs 12 GB for the game's folder and 4.5 GB of free internal storage.
 - These three are early versions, so expect bugs. When checked on December 27, 2026, their developers hadn't played any of the games in Prime Recomp to the end yet, and Cairn only through the opening and the first climbs. Prime Recomp, ISAT-android and Omori Dual Space have been tested only on the AYN Thor, and Cairn only on the Thor Pro.
+- BoomDroid is a beta, and has been tested only on the AYN Thor. The Metroid Fusion port still needs thorough testing on Android, according to its developer. When checked on December 27, 2026, it and the Metroid: Zero Mission port hadn't been updated since October 2026.
 - OmoriDS and Omori Dual Space are both ports of Omori, by different developers. They have different app IDs, so you can install both.
 - Dark Souls III Recomp, Resident Evil 2 Recomp and FFX Dual are very new. The first two have been tested only in the early parts of the game. Every Dark Souls III Recomp release so far reports the same version number, so Obtainium can't tell which one you have installed.
 - OmoriDS, Omori Dual Space, ISAT-android, Paint Splash and Thor Raider can also install their own updates. If they do, refresh the app list in Obtainium. Paint Splash asks about this the first time you open it. To leave updates to Obtainium, say no.
 - Uninstalling FFX Dual or Resident Evil 2 Recomp deletes your saves. The notes for both say which files to copy first. Uninstalling Cairn or Paint Splash also deletes your saves. In Paint Splash, you can back them up under **Settings > Saves > Back up**.
 - The free version of Pixel Guide Android keeps one game in your library at a time, so you can add a new game only when your library is empty. A paid plan removes this limit. If you update from version 1.6, you keep the library you have. Game Twin, which is also in the pack, is a free alternative.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
-- For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut has a separate entry for each game region.
+- For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut, Metroid Fusion and Metroid: Zero Mission have a separate entry for each game region, and each Metroid entry accepts only the game file from its own region. The Japanese version of the Zero Mission port isn't included, because its developer hasn't tested it with the real game yet.
+- DolphinCS is an unofficial fork of Dolphin. Its developer says the only difference is that you can choose where its data is stored. It has its own app ID, so it installs next to Dolphin.
+- SeedlessDS and WatermelonDS are by the same developer. SeedlessDS is meant for less powerful devices and WatermelonDS for accuracy. SeedlessDS needs a 64-bit ARM device.
+- Armbat needs access to all files. Its APK also lists permissions such as contacts, camera and location, so check what you allow.
+- Driver Driver only finds and downloads graphics drivers. You choose the driver in the emulator itself. The drivers it finds are for Adreno GPUs, and Turnip Duo's are made for the Retroid Pocket Duo.
 
 ## Apps with requirements
 
@@ -154,7 +160,7 @@ For each app, it checks the release that Obtainium 1.7.5 should choose, based on
 
 The notes it watches are listed in `NOTES` in `tools/check_lists.py`. For README files, it watches only the section about requirements or supported devices, so other edits aren't reported. It ignores spacing and HTML comments. For Eden, it watches the names of the APKs in the newest release, without the version. A change doesn't mean a rule is wrong. Read the notes and update `NEEDS` or the build rules in `rules.js` if needed. If you add an app to `NEEDS` with a processor, GPU, Vulkan or RAM requirement, add its notes to `NOTES` too. A test checks this.
 
-It can't check Dolphin or Citron Neo, because their sites turn away automated requests. Each report names them, so check those two in Obtainium yourself. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 200 MB or less. DuckStation's mirror can't send part of a file, so the check downloads its whole APK. New Eden Duo companions aren't reported because they all link to the same repo.
+It can't check Dolphin or Citron Neo, because their sites turn away automated requests. Each report names them, so check those two in Obtainium yourself. It can't read IDs or keys from track-only apps. If an APK is inside a ZIP, it downloads the ZIP to check the APK. Both the ZIP and its APKs must be 200 MB or less. If a site can't send part of a file, it downloads the whole APK. New Eden Duo companions aren't reported because they all link to the same repo.
 
 If a site is down when the check runs, the run fails even though nothing is wrong with the pack. If the next run doesn't list the app, you don't need to do anything.
 
@@ -222,7 +228,11 @@ Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and O
 
 ## Apps left out
 
-These were checked on November 30, December 4, December 18, December 24 and December 26, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here, except Cemu, which is now included.
+These were checked on November 30, December 4, December 18, December 24, December 26 and December 27, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here.
+
+**Not checked yet**
+
+- ARMSX2 Nightly, Dolphin-MMJR2-VBI, Eden (Nightly), Gameplay, O2P Tweaks, PXPlay and ThorTune: Obtainium Emulation Pack has included these in its own pack since December 27, 2026
 
 **No Android APK in the releases checked**
 
@@ -245,6 +255,7 @@ These were checked on November 30, December 4, December 18, December 24 and Dece
 
 **Contains, or may contain, game content**
 
+- Persona 3 Reload for Android: includes shaders and a code patch that may come from the game. Its notes call it a work in progress
 - Dual Souls: its notes say the APK contains the game's compiled code
 - Lightning Returns: Final Fantasy XIII: its notes say the APK contains the second-screen maps
 - AM2R Autopatcher: has two files of about 289 MB that couldn't be checked
@@ -268,10 +279,16 @@ These were checked on November 30, December 4, December 18, December 24 and Dece
 - Chronicle2 Dual Screen (Dark Cloud 2): very new, with more than one build on some days, and its notes say it needs an AYN Thor. It has no license, its APK is signed with a debug key, and its online features are on by default
 - Mistria Journal Thor (Fields of Mistria): its repo has no source code or license, and you need a computer to prepare the game files
 - Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The daily check can't read its APK's signing key
+- Pocket Nuts and Pocket Bolts: made only for AYANEO and Konkr handhelds, and most features need root or Shizuku. Pocket Nuts also removes system apps
 - ReRAC: uses a test app ID that could change
 - retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found
 - Sephiria Companion: has no README, and no license was found
+- Voimathor: changes system settings on the AYN Thor and can install its own updates without asking each time, but its APK is signed with a debug key
 - Warp Star Native (Kirby Air Riders): you need a computer and about 80 GB of free space to prepare the game. It also has the same app ID as another app, DroidPlay, so you can't install both
+
+**Removed from the pack**
+
+- DuckStation: Obtainium Emulation Pack removed it because its developer wanted that. It's on Google Play instead
 
 **Replaced**
 
@@ -285,7 +302,7 @@ These were checked on November 30, December 4, December 18, December 24 and Dece
 
 The apps come from these lists:
 
-- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack follows its list from December 7, 2026, v8.2.0.
+- [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack was last compared with its list on December 27, 2026, after v9.1.0. The differences are listed below and under [Apps left out](#apps-left-out).
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
 - [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, and their descriptions were written for this pack.
 
@@ -295,9 +312,8 @@ Changes to apps and settings from the original pack:
 
 - adds [GBADuo](https://github.com/khumam/gba-duo)
 - adds [SafeHouse](https://github.com/FridiNaTor1/SafeHouse)
-- adds [Azahar RF](https://github.com/rfandango/azahar-rf)
 - lists [Peanuts Native](https://github.com/igawa6/peanuts-native) with the game ports instead of the emulators, because it runs your games natively instead of emulating them
-- includes regular Cemu, and WatermelonU in dual-screen packs
+- includes WatermelonU only in dual-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
 - uses RetroArch's real app ID, so importing the pack again doesn't add it twice
