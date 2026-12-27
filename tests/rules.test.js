@@ -168,7 +168,7 @@ test("dual-screen packs keep every single-screen app and add the dual-screen one
   const dual = JSON.parse(dualRaw).apps;
   const dualById = new Map(dual.map((a) => [a.id, a]));
   const shared = base.filter((a) => dualById.has(a.id)).map((a) => a.id).sort();
-  assert.deepEqual(shared, ["com.ctrnative", "dev.twilitrealm.dusk", "info.cemu.cemu"]);
+  assert.deepEqual(shared, ["com.ctrnative", "dev.twilitrealm.dusk"]);
   assert.equal(dualById.size, dual.length);
 
   const settings = raw.slice(raw.lastIndexOf(',"settings":'));
@@ -215,6 +215,15 @@ test("single-screen packs leave out the apps that need two screens", () => {
   assert.equal(single.get("dev.twilitrealm.dusk").url, "https://github.com/TwilitRealm/dusklight");
 });
 
+test("dual-screen packs have Cemu and WatermelonU, but not the old Cemu DS builds", () => {
+  const apps = new Map(JSON.parse(R.buildPack(raw, [], { dual: dualRaw })).apps.map((a) => [a.id, a]));
+  assert.equal(apps.get("info.cemu.cemu").url, "https://github.com/SSimco/Cemu");
+  const filter = new RegExp(JSON.parse(apps.get("info.cemu.cemu.watermelonu").additionalSettings).apkFilterRegEx);
+  // These are the real file names. Both are in the same project's releases.
+  assert.ok(filter.test("WatermelonU-2.6.097020d-0.0.1.apk"));
+  assert.ok(!filter.test("Cemu.DualScreen.0.5.2.apk"));
+});
+
 test("every app with requirements is in a pack under the same name", () => {
   const names = new Map([...JSON.parse(raw).apps, ...JSON.parse(dualRaw).apps].map((a) => [a.id, a.name]));
   assert.equal(new Set(R.NEEDS.map((n) => n.id)).size, R.NEEDS.length);
@@ -254,9 +263,22 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 16 }), {});
   assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 12, vulkan: "1.3" }), {});
   // Peanuts Native's developer recommends 12 GB of RAM but says less can work, so less only warns.
-  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 8 }), { "Peanuts Native": "check" });
+  // Cairn's developer has tested it only with 12 GB.
+  assert.deepEqual(status({ gpu: adreno(740), android: 13, ram: 8 }), { "Peanuts Native": "check", Cairn: "check" });
   assert.equal(needs({ gpu: adreno(740), android: 13, ram: 8 })["Peanuts Native"].why,
     "Its developer recommends 12 GB of RAM or more, but says less can work.");
+  assert.match(needs({ gpu: adreno(740), android: 13, ram: 8 }).Cairn.why, /tested it only with 12 GB of RAM/);
+
+  // Cairn needs an ARMv8.4 CPU. The AYN Thor Lite's Snapdragon 865 (Adreno 650) is older,
+  // and so are the Cortex-A78 chips with an Adreno 710 or 812.
+  for (const model of [540, 610, 650, 660, 710, 812]) {
+    assert.equal(needs({ gpu: adreno(model), android: 14 }).Cairn.why, "Needs a newer processor than yours (ARMv8.4 or newer).", String(model));
+  }
+  for (const model of [644, 720, 730, 740, 750, 810, 830]) assert.equal(status({ gpu: adreno(model), android: 14 }).Cairn, undefined, String(model));
+  // The page can't tell for other GPUs, or for Adreno GPUs it doesn't know.
+  assert.equal(status({ gpu: mali, android: 14 }).Cairn, "check");
+  assert.equal(status({ gpu: adreno(860), android: 16 }).Cairn, "check");
+  assert.ok([...R.ARMV84_CPU].every((model) => R.CHIPS[model] && R.FAST_CPU.has(model)));
 
   // Android versions come from the APKs.
   const old = status({ gpu: adreno(740), android: 9, ram: 16, vulkan: "1.3" });

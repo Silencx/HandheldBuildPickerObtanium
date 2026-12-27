@@ -194,7 +194,7 @@ class Notes(unittest.TestCase):
                                   "Read it and check whether rules.js still matches"])
 
     def test_every_hardware_requirement_has_its_notes_watched(self):
-        # Android versions come from the APKs, but the GPU, Vulkan and RAM
+        # Android versions come from the APKs, but the CPU, GPU, Vulkan and RAM
         # requirements in rules.js come from the developers' notes.
         rules = (ROOT / "rules.js").read_text("utf-8")
         needs = rules[rules.index("const NEEDS = ["):]
@@ -206,7 +206,7 @@ class Notes(unittest.TestCase):
         self.assertGreater(len(entries), 3)
         for entry in entries:
             app_id = entry.split('"')[1]
-            if re.search(r"\b(adreno|otherGpu|vulkan|recommendedRam):", entry):
+            if re.search(r"\b(adreno|otherGpu|vulkan|armv84|recommendedRam):", entry):
                 repo = urllib.parse.urlsplit(apps[app_id]["url"]).path.strip("/").lower()
                 self.assertIn(f"/{repo}/", watched, app_id)
 

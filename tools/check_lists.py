@@ -78,6 +78,7 @@ NOTES = {
                                   "## Phones and GPUs: what to expect"),
     "Dark Souls III Recomp GPUs": ("https://raw.githubusercontent.com/Lazaer-YZY/ds3-recomp/HEAD/README.md",
                                    "## Only tested on Snapdragon (Adreno) GPUs"),
+    "Cairn requirements": ("https://raw.githubusercontent.com/saardude/cairn-android/HEAD/README.md", "## What you need"),
     "Lost Odyssey Recomp drivers": ("https://raw.githubusercontent.com/freefrank/LostOdysseyRecomp/HEAD/README.md", "### Android"),
     "Citron Neo builds": ("https://git.mythrax-rs.org/Citron-NEO/CI/raw/branch/main/scripts/apply-android-8elite.py", None),
     "Eden builds": ("https://stable.eden-emu.dev/latest/release.json", ASSETS),

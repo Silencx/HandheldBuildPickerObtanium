@@ -48,6 +48,16 @@
     810, 812, 825, 829, 830, 840, 845, 850,
   ]);
 
+  // Chips whose CPU cores are all ARMv8.4 or newer, from
+  // https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips
+  // The other chips above have older ones. That includes Adreno 710 and 812,
+  // whose chips use the Cortex-A78 even though their GPUs are newer.
+  const ARMV84_CPU = new Set([
+    644,
+    720, 722, 725, 730, 732, 735, 740, 750,
+    810, 825, 829, 830, 840, 845, 850,
+  ]);
+
   const SOURCES = {
     citron: "https://git.mythrax-rs.org/Citron-NEO/CI/src/branch/main/scripts/apply-android-8elite.py",
     eden: "https://newreleases.io/project/github/eden-emulator/Releases/release/v0.2.0-rc1",
@@ -198,8 +208,10 @@
   //     still run on some of them.
   //   vulkan: the Vulkan version it needs. ownDriver: on Adreno, it can use its
   //     own Turnip driver, so an older Vulkan version on the device might not matter.
+  //   armv84: it needs an ARMv8.4 or newer CPU.
   //   recommendedRam: the RAM its developer recommends, in GB. With less, the
   //     app only gets a warning, and it gets none if the RAM isn't known.
+  //     ramNote: the warning to show instead of the usual one.
   const NEEDS = [
     { id: "dev.lemon.lemon_emulator", app: "Lemon",
       otherGpu: "Its developer supports only Adreno and Mali GPUs." },
@@ -222,6 +234,9 @@
     { id: "com.lazaer.ds3", app: "Dark Souls III Recomp", adreno: 600 },
     { id: "com.ds2recomp.android", app: "Dark Souls II Recomp",
       otherGpu: "It runs best on Snapdragon GPUs, and its developer says it's slow on Mali GPUs so far." },
+    // It builds the game on the device, for ARMv8.4 (tools/recomp/convert.py).
+    { id: "org.cairnport.launcher", app: "Cairn", armv84: true, recommendedRam: 12,
+      ramNote: "Its developer has tested it only with 12 GB of RAM, and says less might not be enough to build the game." },
   ];
 
   // Compares Vulkan versions such as "1.3".
@@ -295,8 +310,13 @@
           missing.push("Vulkan version");
         }
       }
+      if (need.armv84 && !(adreno && ARMV84_CPU.has(gpu.model))) {
+        // GPUs older than Adreno 610 aren't in CHIPS, but their chips are older too.
+        if (adreno && (CHIPS[gpu.model] || gpu.model < 610)) stop.push("Needs a newer processor than yours (ARMv8.4 or newer).");
+        else warn.push("Needs an ARMv8.4 or newer processor. This page can't tell if yours is new enough.");
+      }
       if (need.recommendedRam && ram && ram < need.recommendedRam) {
-        warn.push(`Its developer recommends ${need.recommendedRam} GB of RAM or more, but says less can work.`);
+        warn.push(need.ramNote || `Its developer recommends ${need.recommendedRam} GB of RAM or more, but says less can work.`);
       }
       if (missing.length) {
         warn.push(`If you know your device's ${missing.join(" and ")}, add ${missing.length > 1 ? "them" : "it"} in step 1.`);
@@ -483,7 +503,7 @@
   }
 
   const api = {
-    CHIPS, FAST_CPU, CITRON_ELITE, NEEDS, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo,
+    CHIPS, FAST_CPU, ARMV84_CPU, CITRON_ELITE, NEEDS, parseRenderer, isDualModel, androidFromUserAgent, cpuInfo,
     recommend, vulkanAtLeast, vulkanFromRenderer, androidForLevel, androidLevels, requirements, buildPack,
     readExport, compareApps, updatePack,
   };

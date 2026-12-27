@@ -14,6 +14,13 @@
    "minSdk": 23,
    "repo": "andreyvelsk/SkyrimWebMonitor"
   },
+  "dual.json: com.aynstars.companion": {
+   "keys": [
+    "f3549f880479c923e21b929ff739ad8a7a5d72e012cc0d125495708fdaf85d86"
+   ],
+   "minSdk": 30,
+   "repo": "jvdwijk/ISAT-android"
+  },
   "dual.json: com.balatro.dualscreen": {
    "keys": [
     "35b47e66449a600afb5c68888509e3dca5654aa7b18ac21d4729858ceda5702f"
@@ -153,6 +160,13 @@
    ],
    "minSdk": 29,
    "repo": "Plus-Cloud/OmoriDS"
+  },
+  "dual.json: com.omorids.companion": {
+   "keys": [
+    "63409d408a90e2637ae938ca94a7596961ee00d2e34a852d309697e2113e11f1"
+   ],
+   "minSdk": 30,
+   "repo": "jvdwijk/Omori-Dual-Space"
   },
   "dual.json: com.phyro.thorxiv": {
    "keys": [
@@ -308,9 +322,9 @@
    "minSdk": 30,
    "repo": "Space001000/ZomboidDS"
   },
-  "dual.json: info.cemu.cemu": {
+  "dual.json: info.cemu.cemu.watermelonu": {
    "keys": [
-    "1df05531a7f863a0bfbb778ff790b9c266de2c75a795663fa92cc81127d072c1"
+    "99e2395bd7c458a577e6bc4f4c7237a7474cb20a178fad07313c2778a7943165"
    ],
    "minSdk": 30,
    "repo": "sapphirerhodonite/cemu"
@@ -371,6 +385,13 @@
    "minSdk": 33,
    "repo": "BrianJr03/GrandTheftCompanion"
   },
+  "dual.json: org.cairnport.launcher": {
+   "keys": [
+    "4867c2d2d5f61b2a30b268f8d903c7f43f85e12ca949f9fba270296135e4a2db"
+   ],
+   "minSdk": 30,
+   "repo": "saardude/cairn-android"
+  },
   "dual.json: org.corsixth.thor": {
    "keys": [
     "85bfd2677d8190c24f4cc93e4c16e3568d3da81a85ed54690fa94fb62d09442e"
@@ -391,6 +412,13 @@
    ],
    "minSdk": 30,
    "repo": "Oxide-Shift/FightNight3OGX"
+  },
+  "dual.json: org.primerecomp.android": {
+   "keys": [
+    "245ce29a37397a0ba0fbe9c664acf01c35b4c245b6fb66a648dc99041bde3fa0"
+   ],
+   "minSdk": 29,
+   "repo": "linkfromhyrule/prime-recomp"
   },
   "dual.json: org.wwhdrecomp.wwhd": {
    "keys": [
@@ -833,7 +861,7 @@
   },
   "pack.json: com.winlator.vanilla": {
    "keys": [
-    "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"
+    "e870d1c67cd197d13c52bc187632b9bbeff233d5abe0fb81a2833bf8f74a55ef"
    ],
    "minSdk": 28,
    "repo": "StevenMXZ/Winlator-Ludashi"
@@ -985,6 +1013,13 @@
    ],
    "minSdk": 29,
    "repo": "rfandango/azahar-rf"
+  },
+  "pack.json: io.github.somecomputerguy.paintsplash": {
+   "keys": [
+    "4d8115fd9e45392e1923af74c767fc505b76432c4138ee616a14e67d9538ee2c"
+   ],
+   "minSdk": 30,
+   "repo": "SomeComputerGuy/paintsplash"
   },
   "pack.json: io.navivani.swiff": {
    "keys": [
@@ -1155,10 +1190,11 @@
    "repo": "nckstwrt/NetherSX2-Turnip"
   }
  },
- "checked": "2026-12-24",
+ "checked": "2026-12-27",
  "lists": {
   "Dual-Screen Games": {
    "https://christt105.itch.io/poketch": "",
+   "https://github.com/AlpineBuilds/alpine-releases": "",
    "https://github.com/AurelioB/BanjoRecomp-Android": "",
    "https://github.com/AverageConsumer/kanto-gear": "",
    "https://github.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS": "",
@@ -1177,6 +1213,7 @@
    "https://github.com/HighDrexler/rerac-Android-APK-and-Ayn-Thor-Dual-Screen-Mod-Beta-": "",
    "https://github.com/Josh-Daniels/OpenMW-DS": "",
    "https://github.com/Jreese702/DS-Forever": "",
+   "https://github.com/Jreese702/Warp-Star-Native": "",
    "https://github.com/LLCOOLT/paper-cut": "",
    "https://github.com/Lazaer-YZY/ds2-sotfs-recomp": "",
    "https://github.com/Lazaer-YZY/ds3-recomp": "",
@@ -1196,8 +1233,10 @@
    "https://github.com/SirTobyGirl/Chronicle-Dual-Screen": "",
    "https://github.com/SirTobyGirl/Chronicle2-Dual-Screen": "",
    "https://github.com/Skifchara/terraria-dualscreen-companion": "",
+   "https://github.com/SomeComputerGuy/paintsplash": "",
    "https://github.com/Space001000/ZomboidDS": "",
    "https://github.com/StoneColdOS/pt-pc": "",
+   "https://github.com/TheCDJohnson/DroidDeck-Companions": "",
    "https://github.com/Thor-Wayfinder/thor-wayfinder": "",
    "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp": "",
    "https://github.com/aabrole/HuntersRecomp": "",
@@ -1228,9 +1267,12 @@
    "https://github.com/igawa6/dusklight": "",
    "https://github.com/igawa6/eden-duo-companions": "",
    "https://github.com/jakobkhansen/SilksongAndroid": "",
+   "https://github.com/jvdwijk/ISAT-android": "",
+   "https://github.com/jvdwijk/Omori-Dual-Space": "",
    "https://github.com/kalenjohnson/chrono-duo": "",
    "https://github.com/kirby-letsgo/oracles-decomp": "",
    "https://github.com/kyannon/gba-ds": "",
+   "https://github.com/linkfromhyrule/prime-recomp": "",
    "https://github.com/lucdubois/KnightOfLodisRecomp": "",
    "https://github.com/mabencs/Dragon-Age-Origins-Recomp-Android-Duo": "",
    "https://github.com/mastercook777/Heimdall-AYN-Thor-Assistant": "",
@@ -1240,6 +1282,7 @@
    "https://github.com/rosbean/balatro-dualscreen": "",
    "https://github.com/rsigristc/DW3-DS-Android": "",
    "https://github.com/rsigristc/OpenFusion-Pocket": "",
+   "https://github.com/saardude/cairn-android": "",
    "https://github.com/samyost1/tmc-android": "",
    "https://github.com/samyost1/zelda3-android": "",
    "https://github.com/silentsudin/RoadTripAdventure-recomp": "",
@@ -1402,6 +1445,7 @@
   "ARMSX3 builds": "fa1523fd05782fea",
   "Azahar RF GPUs": "a0e9a1c2ec349832",
   "Bloodborne devices": "0471571c836bee06",
+  "Cairn requirements": "bf11b587e5be61ac",
   "Citron Neo builds": "cb51ff52314f0f87",
   "Dark Souls II Recomp GPUs": "b9f00fadf0536669",
   "Dark Souls III Recomp GPUs": "05ec07e933f5881d",
