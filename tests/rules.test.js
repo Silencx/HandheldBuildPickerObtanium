@@ -185,6 +185,15 @@ test("dual-screen packs keep every single-screen app and add the dual-screen one
   }
 });
 
+test("PXPlay uses the Android version and APK from its shared releases", () => {
+  const s = JSON.parse(JSON.parse(raw).apps.find((a) => a.id === "psplay.grill.com").additionalSettings);
+  // These are real tags. The PC version comes first.
+  assert.equal("v3.2.0_v9.0.0".match(new RegExp(s.versionExtractionRegEx))[1], "9.0.0");
+  assert.equal("v3.1.0_v8.1.1".match(new RegExp(s.versionExtractionRegEx))[1], "8.1.1");
+  const names = ["PXPlay_3.2.0_macOSX_arm64.dmg", "PXPlay_Android_v9.0.0.apk", "PXPlay_Linux_Demo_v3.2.0.zip"];
+  assert.deepEqual(names.filter((n) => new RegExp(s.apkFilterRegEx).test(n)), ["PXPlay_Android_v9.0.0.apk"]);
+});
+
 test("both versions of Ship of Harkinian and Ghostship are included and labeled", () => {
   const byId = new Map(JSON.parse(raw).apps.map((a) => [a.id, a]));
   for (const pair of [["com.dishii.soh", "com.linkzenic.soh"], ["com.ghostship.android", "dev.net64.ghostship"]]) {
@@ -202,6 +211,10 @@ test("both versions of Ship of Harkinian and Ghostship are included and labeled"
   assert.deepEqual(pick("com.linkzenic.soh", [
     "Ship-of-Harkinian-9.3.1-iOS-unsigned.ipa", "Ship-of-Harkinian-9.3.1-tvOS-unsigned.ipa", "soh_release_v9.3.1-android.4.apk",
   ]), ["soh_release_v9.3.1-android.4.apk"]);
+  assert.deepEqual(pick("com.linkzenic.soh", [
+    "Ship-of-Harkinian-9.3.3-ports.5-Android.apk", "Ship-of-Harkinian-9.3.3-ports.5-iOS-unsigned.ipa",
+    "sohcs-v9.2.3-celshade0.5-android.6.apk", "sohnei-2.0.apk",
+  ]), ["Ship-of-Harkinian-9.3.3-ports.5-Android.apk"]);
   assert.deepEqual(pick("dev.net64.ghostship", ["Android", "iOS", "Linux", "Mac", "Win64"].map((x) => `Nautilus-Alfa-${x}.zip`)),
     ["Nautilus-Alfa-Android.zip"]);
 });

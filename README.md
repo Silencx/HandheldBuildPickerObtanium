@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 120 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 182 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 121 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 184 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
@@ -97,6 +97,8 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - OmoriDS, Omori Dual Space, ISAT-android, Paint Splash and Thor Raider can also install their own updates. If they do, refresh the app list in Obtainium. Paint Splash asks about this the first time you open it. To leave updates to Obtainium, say no.
 - Uninstalling FFX Dual or Resident Evil 2 Recomp deletes your saves. The notes for both say which files to copy first. Uninstalling Cairn or Paint Splash also deletes your saves. In Paint Splash, you can back them up under **Settings > Saves > Back up**.
 - The free version of Pixel Guide Android keeps one game in your library at a time, so you can add a new game only when your library is empty. A paid plan removes this limit. If you update from version 1.6, you keep the library you have. Game Twin, which is also in the pack, is a free alternative.
+- PXPlay needs a paid license, which its developer sells separately for each platform. If you bought it on Google Play, keep using that version.
+- ThorTune is only for the AYN Thor. You don't need to root it, but ThorTune changes system settings through the Thor's built-in root service. For its sound features, it asks you to install JamesDSP, a separate audio app that comes inside ThorTune. Obtainium doesn't update JamesDSP.
 - Banjo-Kazooie Recompiled, Dragon Age: Origins Duo, P.T. Android, Terraduo Companion and Heimdall have only pre-releases, so the pack includes those.
 - For Simpsons Hit and Run, choose the NTSC or PAL APK to match your game. Paper Cut, Metroid Fusion and Metroid: Zero Mission have a separate entry for each game region, and each Metroid entry accepts only the game file from its own region. The Japanese version of the Zero Mission port isn't included, because its developer hasn't tested it with the real game yet.
 - DolphinCS is an unofficial fork of Dolphin. Its developer says the only difference is that you can choose where its data is stored. It has its own app ID, so it installs next to Dolphin.
@@ -228,11 +230,7 @@ Don't re-save `pack.json` with a JavaScript tool. It changes `8.0` to `8`, and O
 
 ## Apps left out
 
-These were checked on November 30, December 4, December 18, December 24, December 26 and December 27, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here.
-
-**Not checked yet**
-
-- ARMSX2 Nightly, Dolphin-MMJR2-VBI, Eden (Nightly), Gameplay, O2P Tweaks, PXPlay and ThorTune: Obtainium Emulation Pack has included these in its own pack since December 27, 2026
+These were checked on November 30, December 4, December 18, December 24, December 26, December 27 and December 28, 2026. Being left out doesn't mean an app is unsafe. Some just couldn't be checked well enough. Apps that Obtainium Emulation Pack leaves out of its own pack aren't listed here.
 
 **No Android APK in the releases checked**
 
@@ -274,11 +272,15 @@ These were checked on November 30, December 4, December 18, December 24, Decembe
 
 - Alpine: has only test releases, sometimes several a day, made for the AYN Thor Max. Its APK is signed with a debug key
 - AYN Thor WoW Launcher: saves your Battle.net login on the device and writes it to a file that the game reads. Its APK is signed with a debug key
+- ARMSX2 Nightly and Eden (Nightly): test versions of ARMSX2 and Eden, which are included
 - AtmaRecomp (Final Fantasy VI): its app ID ends in `atmatest`, so it could change. Its APK is signed with a debug key
 - Brawl Recompiled (Super Smash Bros. Brawl): a work in progress based on another developer's project that has no license of its own. Its APK is signed with a debug key
 - Chronicle2 Dual Screen (Dark Cloud 2): very new, with more than one build on some days, and its notes say it needs an AYN Thor. It has no license, its APK is signed with a debug key, and its online features are on by default
+- Dolphin-MMJR2-VBI: based on older Dolphin code, and its last release was in July 2025. Its main feature, VBI Skip, is now in Dolphin, which is included
+- Gameplay: a new fork of GameNative, which is included. The link to part of its source code doesn't work
 - Mistria Journal Thor (Fields of Mistria): its repo has no source code or license, and you need a computer to prepare the game files
 - Kirikiroid2-debloated: modified copies of another developer's app. Its newest full release is from May 2024, and later builds are test releases. The daily check can't read its APK's signing key
+- O2P Tweaks: made for the AYN Odin 2 Portal, and its last release was in May 2025. It can permanently root your device, and some users report problems with that
 - Pocket Nuts and Pocket Bolts: made only for AYANEO and Konkr handhelds, and most features need root or Shizuku. Pocket Nuts also removes system apps
 - ReRAC: uses a test app ID that could change
 - retroshelf: uploads your play sessions to its website. Its repo has only APKs, and no license was found
@@ -304,7 +306,7 @@ The apps come from these lists:
 
 - [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack was last compared with its list on December 27, 2026, after v9.1.0. The differences are listed below and under [Apps left out](#apps-left-out).
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
-- [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, and their descriptions were written for this pack.
+- [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, but Ship of Harkinian (Linkzenic)'s was changed to accept its new file names. Their descriptions were written for this pack.
 
 Each app belongs to its developer and has its own license.
 

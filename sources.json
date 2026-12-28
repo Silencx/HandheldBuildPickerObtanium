@@ -14,6 +14,13 @@
    "minSdk": 23,
    "repo": "andreyvelsk/SkyrimWebMonitor"
   },
+  "dual.json: com.androosio.thortune": {
+   "keys": [
+    "178812343445e28ec76e12f10232f8401f5b07189744a184dc73d186538e9293"
+   ],
+   "minSdk": 33,
+   "repo": "androosio/thortune"
+  },
   "dual.json: com.aynstars.companion": {
    "keys": [
     "f3549f880479c923e21b929ff739ad8a7a5d72e012cc0d125495708fdaf85d86"
@@ -1220,6 +1227,13 @@
    "minSdk": 28,
    "repo": "Vita3K/Vita3K-builds"
   },
+  "pack.json: psplay.grill.com": {
+   "keys": [
+    "927e5863052c5fef3cf7c41ba04813b446d7aec5dfd5c1afd35f40b009bc6043"
+   ],
+   "minSdk": 24,
+   "repo": "streamingdv/PSPlay-Application-Hosting"
+  },
   "pack.json: pup.app.mimir": {
    "keys": [
     "4b73831a1031a155568c527d73c6b4f2ebe800cf44d46838dd23378947e749eb"
@@ -1372,7 +1386,7 @@
    "com.ast.openmw https://github.com/Andiweli/OpenMW-Android": "d293024a11f2250b",
    "com.aure.banjorecomp https://github.com/AurelioB/BanjoRecomp-Android": "c6da660379677a5e",
    "com.halo.decomp https://github.com/FulGerNet/halo-ce-android": "08c0d90a265b025a",
-   "com.linkzenic.soh https://github.com/linkzenic/Shipwright-Android": "9fc3a1968a6fccbd",
+   "com.linkzenic.soh https://github.com/linkzenic/Shipwright-Ports": "09a7b69de64082f9",
    "com.openport.galaxyandroid https://github.com/OpenPort-Labs/Galaxy-Android": "03d12dd427dc7d1b",
    "com.perfectdark.port https://github.com/izzy2lost/perfect_dark": "168853fd8b35a4b3",
    "com.starship.android https://github.com/izzy2lost/Starship": "c7356a610d6ca12e",
