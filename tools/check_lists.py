@@ -72,6 +72,8 @@ NOTES = {
     "Azahar RF GPUs": ("https://raw.githubusercontent.com/rfandango/azahar-rf/HEAD/README.md", "# Azahar RF"),
     # Its README covers the PC, Mac and Android versions since December 8, 2026.
     "GR2port requirements": ("https://raw.githubusercontent.com/junminlee2004/GR2port/HEAD/README.md", "# **System Requirements**"),
+    # Its README covers the PC, Mac, iPhone and Android versions, so other systems' changes are reported too.
+    "Nebula requirements": ("https://raw.githubusercontent.com/keepvaibin/nebula/HEAD/README.md", "## Requirements"),
     "Bloodborne devices": ("https://raw.githubusercontent.com/ducvd89/Bloodborne-Android/HEAD/README.md", "## Devices"),
     "P.T. Android devices": ("https://raw.githubusercontent.com/StoneColdOS/pt-pc/HEAD/README.md", "## Will it run on my device?"),
     "Dark Souls II Recomp GPUs": ("https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/HEAD/README.md",
@@ -192,7 +194,7 @@ def repo_from_web(repo, find_latest=False):
 
 
 def in_order(releases, settings, latest=None):
-    """Puts releases in the order Obtainium 1.7.5 tries them when an app sorts
+    """Puts releases in the order Obtainium 1.7.6 tries them when an app sorts
     by date: the one marked as latest first, if there is one, then newest first."""
     if settings.get("sortMethodChoice") != "date":
         raise Problem("uses a release order this check doesn't support")
@@ -248,7 +250,7 @@ def natural(text):
 
 
 def pick_link(url, text, settings):
-    """Finds the link on a page that Obtainium 1.7.5 would use: the last one that
+    """Finds the link on a page that Obtainium 1.7.6 would use: the last one that
     matches, after sorting. The settings are the app's, or those for one step on
     the way to its download page."""
     for option in ("filterByLinkText", "reverseSort", "autoLinkFilterByArch", "apkFilterRegEx", "directAPKLink"):

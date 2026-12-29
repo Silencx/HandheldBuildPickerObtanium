@@ -975,6 +975,13 @@
    "minSdk": 24,
    "repo": "kalasyan/metroid-zm-recomp"
   },
+  "pack.json: dev.nebula.galaxy": {
+   "keys": [
+    "a6fbc0054951e3e28d13d99abcee7f8786e6c3ba0162d5824c1ce7b354a53cdc"
+   ],
+   "minSdk": 26,
+   "repo": "keepvaibin/nebula"
+  },
   "pack.json: dev.net64.ghostship": {
    "keys": [
     "00785240a0c0db6c54e115c11b4e0ea71540ccce41c39f2ec5c3f8fb86d9485a"
@@ -1185,6 +1192,20 @@
    "minSdk": 26,
    "repo": "get-starboard/starboard"
   },
+  "pack.json: org.gt3revisited.gt3r": {
+   "keys": [
+    "edf9fb6062ac9b9dc8724924c972dbb5882d3aecdd49f33255f971a8d3d1b90f"
+   ],
+   "minSdk": 24,
+   "repo": "matt-pulsipher/GT3-revisited"
+  },
+  "pack.json: org.gt4revisited.gt4r": {
+   "keys": [
+    "18a1bbdc451f00ce41a4781042be3b2caa60a16995424d594598a6c13c0def87"
+   ],
+   "minSdk": 24,
+   "repo": "matt-pulsipher/GT4-revisited"
+  },
   "pack.json: org.openmw.ds": {
    "keys": [
     "9cc00112006d514c2e64190dd172e5dfbbac3fbe433b9af985c323cb8d0aa56b"
@@ -1390,9 +1411,11 @@
    "com.openport.galaxyandroid https://github.com/OpenPort-Labs/Galaxy-Android": "03d12dd427dc7d1b",
    "com.perfectdark.port https://github.com/izzy2lost/perfect_dark": "168853fd8b35a4b3",
    "com.starship.android https://github.com/izzy2lost/Starship": "c7356a610d6ca12e",
+   "dev.nebula.galaxy https://github.com/keepvaibin/nebula": "0c0b72e9fb6d37d7",
    "dev.net64.ghostship https://github.com/HarbourMasters/Ghostship": "f9543e5708413b57",
    "dev.twilitrealm.dusk https://github.com/TwilitRealm/dusklight": "9d1b31889e0ad73d",
-   "io.github.hm64recomp https://github.com/igawa6/HarvestMoon64Recomp": "cb6ef96348ef5fb9"
+   "io.github.hm64recomp https://github.com/igawa6/HarvestMoon64Recomp": "cb6ef96348ef5fb9",
+   "org.gt4revisited.gt4r https://github.com/matt-pulsipher/GT4-revisited": "d5e82afa3a497b43"
   },
   "Obtainium Emulation Pack": {
    "1419722963 https://github.com/sherft2607/turnip-adreno722-duo": "2630ca203135aef6",
@@ -1550,6 +1573,7 @@
   "GR2port requirements": "735df88f4946c50f",
   "Lemon supported GPUs": "b13bc1938db3ac37",
   "Lost Odyssey Recomp drivers": "9aa42e4386b688ac",
+  "Nebula requirements": "aca9d5a52daf27e0",
   "NetherSX2-Turnip drivers": "de57de8b2cb4e654",
   "P.T. Android devices": "72ce704d921f0095",
   "Peanuts Native requirements": "a8f308990f4cd3b9"

@@ -8,8 +8,8 @@ It chooses builds for Citron Neo, Eden, ARMSX2, ARMSX3 and NetherSX2-Turnip. The
 
 ## Single or dual screen
 
-- **Single screen** has 121 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
-- **Dual screen** has 184 apps. It adds the dual-screen apps to the single-screen ones.
+- **Single screen** has 124 apps and leaves out those meant for two screens. Emulnk is included because it can also show game data on top of the game.
+- **Dual screen** has 187 apps. It adds the dual-screen apps to the single-screen ones.
 
 Those are the totals with every type of app included, before the page leaves out builds and apps your device can't use.
 
@@ -83,6 +83,9 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
   - Omori Dual Space needs version 1.0.8 of Omori from Steam, and ISAT-android needs the Steam version of In Stars and Time.
   - Cairn needs version 1.1.638 of the Windows game from Steam. It refuses other versions.
   - Prime Recomp needs a disc image of the US Wii version of Metroid Prime Trilogy (R3ME01).
+  - Nebula needs a disc image of the first version (revision 0) of Super Mario Galaxy for the Wii, from North America, Europe or Japan. Support for the Korean game is experimental.
+  - GT3 Revisited needs an ISO or CHD of the PS2 version of Gran Turismo 3 A-Spec or of a Gran Turismo Concept disc. Its developer has checked the US, European and Japanese versions of Gran Turismo 3.
+  - GT4 Revisited needs an ISO or CHD of the PS2 version of Gran Turismo 4. Its README lists the versions it was tested with.
   - Paint Splash needs Paper Mario: Color Splash as a decrypted `.wua` file. The US and Japanese games must be version 16, and the European game version 0.
   - FFX Dual needs a disc image of the US PS2 version.
   - Dark Souls III Recomp needs a PS4 copy (CUSA07439) of version 01.00 or 1.15.
@@ -94,7 +97,8 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - BoomDroid is a beta, and has been tested only on the AYN Thor. The Metroid Fusion port still needs thorough testing on Android, according to its developer. When checked on December 27, 2026, it and the Metroid: Zero Mission port hadn't been updated since October 2026.
 - OmoriDS and Omori Dual Space are both ports of Omori, by different developers. They have different app IDs, so you can install both.
 - Dark Souls III Recomp, Resident Evil 2 Recomp and FFX Dual are very new. The first two have been tested only in the early parts of the game. Every Dark Souls III Recomp release so far reports the same version number, so Obtainium can't tell which one you have installed.
-- OmoriDS, Omori Dual Space, ISAT-android, Paint Splash and Thor Raider can also install their own updates. If they do, refresh the app list in Obtainium. Paint Splash asks about this the first time you open it. To leave updates to Obtainium, say no.
+- Before you update GT4 Revisited, finish any suspended race. Its developer says to do this in the version that saved it.
+- OmoriDS, Omori Dual Space, ISAT-android, Nebula, Paint Splash and Thor Raider can also install their own updates. If they do, refresh the app list in Obtainium. Paint Splash asks about this the first time you open it. To leave updates to Obtainium, say no.
 - Uninstalling FFX Dual or Resident Evil 2 Recomp deletes your saves. The notes for both say which files to copy first. Uninstalling Cairn or Paint Splash also deletes your saves. In Paint Splash, you can back them up under **Settings > Saves > Back up**.
 - The free version of Pixel Guide Android keeps one game in your library at a time, so you can add a new game only when your library is empty. A paid plan removes this limit. If you update from version 1.6, you keep the library you have. Game Twin, which is also in the pack, is a free alternative.
 - PXPlay needs a paid license, which its developer sells separately for each platform. If you bought it on Google Play, keep using that version.
@@ -118,6 +122,7 @@ The other requirements come from the developers' notes:
 | --- | --- | --- |
 | Peanuts Native | Android 12 or older, because games need Android 13 even though the app installs on 12. Also a GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno, or an Adreno GPU has Vulkan older than 1.3. On Adreno, the app can download its own driver. Also when the device has less than 12 GB of RAM, which its developer recommends. |
 | GR2port | A GPU other than Adreno with Vulkan older than 1.3 | The GPU isn't Adreno. Its developer supports only Adreno and Mali GPUs, and the page's GPU choice puts Mali together with other GPUs. Also when an Adreno GPU has Vulkan older than 1.3. On Adreno, the app includes its own driver. |
+| Nebula | A GPU other than Adreno with Vulkan older than 1.1 | The GPU isn't Adreno. Its developer has tested it only on Adreno GPUs, and says it can stop during the opening on Mali GPUs. Also when an Adreno GPU has Vulkan older than 1.1. On Adreno with Android 12 or newer, you can add a newer driver in the app. |
 | Bloodborne and P.T. Android | The GPU isn't Adreno 6xx or newer | |
 | Dark Souls III Recomp | The GPU isn't Adreno 6xx or newer. Its developer doesn't expect it to work on other GPUs. | |
 | Cairn | The chip's processor is older than ARMv8.4, because Cairn builds the game for that version. This includes the Snapdragon 865 and 888, and all other chips with an Adreno 6xx GPU except the Snapdragon 7 Gen 1. It also includes chips with an Adreno 710 or 812. | The GPU isn't Adreno, because the page can't tell which processor the device has. Also when the device has less than 12 GB of RAM. Its developer has tested it only with 12 GB, and says less might not be enough to build the game. |
@@ -158,7 +163,7 @@ Once this repo is on GitHub, a check runs every day at 06:17 UTC. You can also s
 - APKs that need a newer or older Android version than before
 - changes to the developers' notes that the page's requirement checks and build choices come from
 
-For each app, it checks the release that Obtainium 1.7.5 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. For apps with a download page, such as RetroArch and PPSSPP, it follows the links on the page as Obtainium does. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
+For each app, it checks the release that Obtainium 1.7.6 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. For apps with a download page, such as RetroArch and PPSSPP, it follows the links on the page as Obtainium does. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
 
 The notes it watches are listed in `NOTES` in `tools/check_lists.py`. For README files, it watches only the section about requirements or supported devices, so other edits aren't reported. It ignores spacing and HTML comments. For Eden, it watches the names of the APKs in the newest release, without the version. A change doesn't mean a rule is wrong. Read the notes and update `NEEDS` or the build rules in `rules.js` if needed. If you add an app to `NEEDS` with a processor, GPU, Vulkan or RAM requirement, add its notes to `NOTES` too. A test checks this.
 
@@ -306,7 +311,7 @@ The apps come from these lists:
 
 - [Obtainium Emulation Pack](https://github.com/RJNY/Obtainium-Emulation-Pack) is the base for the pack and is released under the Unlicense. The pack was last compared with its list on December 27, 2026, after v9.1.0. The differences are listed below and under [Apps left out](#apps-left-out).
 - [Obtainium Recomp Decomp](https://codeberg.org/BBoi34/Obtainium-Recomp-Decomp) and [Dual-Screen Games](https://github.com/codm2000/Dual-Screen-Games) were used to find apps. No license was found for either list, so this pack doesn't copy their setups or descriptions. Those were written for this pack using each project's GitHub page and APK.
-- [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) v1.1.0 is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from this list. Their file filters also come from it, but Ship of Harkinian (Linkzenic)'s was changed to accept its new file names. Their descriptions were written for this pack.
+- [Obtainium Android Recomps](https://github.com/heyalmoo/Obtainium-Android-Recomps) is released under the Unlicense. OpenMW, Ghostship (HarbourMasters) and Ship of Harkinian (Linkzenic) come from v1.1.0 of this list, and GT4 Revisited and Nebula from v1.2.2. Their file filters also come from it, but Ship of Harkinian (Linkzenic)'s was changed to accept its new file names. Their descriptions were written for this pack.
 
 Each app belongs to its developer and has its own license.
 
@@ -314,6 +319,7 @@ Changes to apps and settings from the original pack:
 
 - adds [GBADuo](https://github.com/khumam/gba-duo)
 - adds [SafeHouse](https://github.com/FridiNaTor1/SafeHouse)
+- adds [GT3 Revisited](https://github.com/matt-pulsipher/GT3-revisited)
 - lists [Peanuts Native](https://github.com/igawa6/peanuts-native) with the game ports instead of the emulators, because it runs your games natively instead of emulating them
 - includes WatermelonU only in dual-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter

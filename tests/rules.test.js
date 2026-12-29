@@ -194,6 +194,22 @@ test("PXPlay uses the Android version and APK from its shared releases", () => {
   assert.deepEqual(names.filter((n) => new RegExp(s.apkFilterRegEx).test(n)), ["PXPlay_Android_v9.0.0.apk"]);
 });
 
+test("Nebula and the GT Revisited games pick the Android APK from their releases", () => {
+  // These are real file names. Nebula has a beta APK and signature files, and the GT Revisited games have a Quest APK.
+  const files = {
+    "dev.nebula.galaxy": ["Nebula-Beta-Android.apk", "Nebula-Android.apk", "Nebula-Android.apk.sig", "Nebula-macOS.zip"],
+    "org.gt3revisited.gt3r": ["gt3r-android.apk", "gt3r-quest.apk", "gt3r-x86_64.AppImage", "SHA256SUMS"],
+    "org.gt4revisited.gt4r": ["gt4r-android.apk", "gt4r-quest.apk", "gt4r-linux-arm64-vr.AppImage", "SHA256SUMS"],
+  };
+  const picks = Object.entries(files).map(([id, names]) => {
+    const s = JSON.parse(JSON.parse(raw).apps.find((a) => a.id === id).additionalSettings);
+    // The GT Revisited games' nightly builds are pre-releases.
+    assert.equal(s.includePrereleases, false, id);
+    return names.filter((n) => new RegExp(s.apkFilterRegEx).test(n));
+  });
+  assert.deepEqual(picks, [["Nebula-Android.apk"], ["gt3r-android.apk"], ["gt4r-android.apk"]]);
+});
+
 test("both versions of Ship of Harkinian and Ghostship are included and labeled", () => {
   const byId = new Map(JSON.parse(raw).apps.map((a) => [a.id, a]));
   for (const pair of [["com.dishii.soh", "com.linkzenic.soh"], ["com.ghostship.android", "dev.net64.ghostship"]]) {
@@ -358,6 +374,16 @@ test("requirements leave out apps that won't run and warn about ones the page ca
   assert.equal(R.requirements({ gpu: mali, android: 14, vulkan: "1.3" }).find((n) => n.id === "io.github.junminlee2004.gr2port").why,
     "Its developer supports only Adreno and Mali GPUs. Support for Xclipse GPUs is experimental.");
   assert.equal(status({ gpu: mali, android: 14, ram: 16, vulkan: "1.4" })["Peanuts Native"], "check"); // still a warning for the GPU
+
+  // Nebula needs only Vulkan 1.1. On Adreno, you can add a driver yourself, so its note differs from GR2port's.
+  assert.equal(needs({ gpu: adreno(650), android: 13, vulkan: "1.0" }).Nebula.why,
+    "Needs Vulkan 1.1. On Android 12 or newer, you can add a newer graphics driver in the app, which might support it.");
+  assert.equal(needs({ gpu: adreno(650), android: 13, vulkan: "1.1" }).GR2port.why,
+    "Needs Vulkan 1.3. It can use its own graphics driver, which might support it.");
+  assert.equal(status({ gpu: adreno(650), android: 13, vulkan: "1.1" }).Nebula, undefined);
+  assert.equal(needs({ gpu: mali, android: 14, vulkan: "1.1" }).Nebula.why,
+    "Its developer has tested it only on Adreno GPUs. On Mali GPUs, it can stop during the opening.");
+  assert.equal(status({ gpu: mali, android: 14, vulkan: "1.0" }).Nebula, "skip");
 
   // A left-out app gives only the reasons it won't run.
   assert.equal(needs({ gpu: adreno(650), android: 12, ram: 8, vulkan: "1.1" })["Peanuts Native"].why,

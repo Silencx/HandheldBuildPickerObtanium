@@ -208,6 +208,7 @@
   //     still run on some of them.
   //   vulkan: the Vulkan version it needs. ownDriver: on Adreno, it can use its
   //     own Turnip driver, so an older Vulkan version on the device might not matter.
+  //     driverNote: what to say about that driver instead of the usual text.
   //   armv84: it needs an ARMv8.4 or newer CPU.
   //   recommendedRam: the RAM its developer recommends, in GB. With less, the
   //     app only gets a warning, and it gets none if the RAM isn't known.
@@ -227,6 +228,11 @@
     // Its README recommends a PanVK driver on Mali, which needs a Mali-G57, G68, G77, G78, or G610 or newer.
     { id: "io.github.freefrank.lostodyssey", app: "Lost Odyssey Recomp",
       otherGpu: "Its developer recommends a separate driver for Mali GPUs, which works only on some models." },
+    // Its README needs Vulkan 1.1. It doesn't include a graphics driver, but on Android 12 or newer,
+    // Adreno devices can add one (GpuDrivers.kt).
+    { id: "dev.nebula.galaxy", app: "Nebula", vulkan: "1.1", ownDriver: true,
+      driverNote: "On Android 12 or newer, you can add a newer graphics driver in the app, which might support it.",
+      otherGpu: "Its developer has tested it only on Adreno GPUs. On Mali GPUs, it can stop during the opening." },
     // Dual-screen apps
     { id: "com.ducvd89.bloodborne", app: "Bloodborne", adreno: 600 },
     { id: "com.ptport.app", app: "P.T. Android", adreno: 600 },
@@ -303,7 +309,7 @@
       if (need.vulkan) {
         const ownDriver = need.ownDriver && adreno;
         if (vulkan && !vulkanAtLeast(vulkan, need.vulkan)) {
-          if (ownDriver) warn.push(`Needs Vulkan ${need.vulkan}. It can use its own graphics driver, which might support it.`);
+          if (ownDriver) warn.push(`Needs Vulkan ${need.vulkan}. ${need.driverNote || "It can use its own graphics driver, which might support it."}`);
           else stop.push(`Needs Vulkan ${need.vulkan} or newer.`);
         } else if (!vulkan && !ownDriver) {
           warn.push(`Needs Vulkan ${need.vulkan} or newer.`);
