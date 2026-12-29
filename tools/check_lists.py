@@ -5,11 +5,11 @@
     python tools/check_lists.py --last-report FILE   fail only for changes that
         aren't in FILE, then save this run's changes there
 
-It never changes the packs. For each app from GitHub or a download page, it
-picks a file much as Obtainium does, then reads the APK's package ID, signing
-key and oldest supported Android version with range requests, so it doesn't
-download whole APKs. If the APK is inside a ZIP, or the site can't send part of
-a file, it reads the whole file into memory.
+It never changes the packs. For each app from GitHub, GitLab or a download
+page, it picks a file much as Obtainium does, then reads the APK's package ID,
+signing key and oldest supported Android version with range requests, so it
+doesn't download whole APKs. If the APK is inside a ZIP, or the site can't send
+part of a file, it reads the whole file into memory.
 It can't check apps from other sources or the ones in BLOCKED, so each report
 names them. With GITHUB_TOKEN set it uses the GitHub API. Otherwise it reads
 GitHub's web pages.
@@ -211,7 +211,6 @@ def pick_apks(releases, settings):
     """Finds the APKs, or the ZIPs they're in, that Obtainium would offer.
     Returns their download links."""
     title = settings.get("filterReleaseTitlesByRegEx")
-    names = settings.get("apkFilterRegEx")
     kinds = (".apk", ".zip") if settings.get("includeZips") else (".apk",)
     usable = [r for r in releases
               if (settings.get("includePrereleases") or not r["pre"]) and (not title or re.search(title, r["title"]))]
@@ -220,14 +219,44 @@ def pick_apks(releases, settings):
     if settings.get("trackOnly"):
         return []
     for release in usable[:MAX_RELEASES if settings.get("fallbackToOlderReleases") else 1]:
-        apks = [a for a in release["assets"]() if a[0].lower().endswith(kinds)]
-        if names:
-            apks = [a for a in apks if bool(re.search(names, a[0])) != bool(settings.get("invertAPKFilter"))]
-        if len(apks) > 1 and settings.get("autoApkFilterByArch"):
-            apks = [a for a in apks if re.search(r"arm64|aarch64", a[0], re.I)] or apks
-        if apks:
-            return [link for _, link, _ in apks]
+        links = filter_apks([a[:2] for a in release["assets"]() if a[0].lower().endswith(kinds)], settings)
+        if links:
+            return links
     raise Problem("no matching APK")
+
+
+def filter_apks(apks, settings):
+    """Applies an app's file filters to the (name, link) pairs in a release. Returns the links."""
+    names = settings.get("apkFilterRegEx")
+    if names:
+        apks = [a for a in apks if bool(re.search(names, a[0])) != bool(settings.get("invertAPKFilter"))]
+    if len(apks) > 1 and settings.get("autoApkFilterByArch"):
+        apks = [a for a in apks if re.search(r"arm64|aarch64", a[0], re.I)] or apks
+    return [link for _, link in apks]
+
+
+# --- GitLab ---
+
+def apks_from_gitlab(url, settings):
+    """Returns a GitLab project's name, whether it's archived, and the download
+    links of the APKs that Obtainium 1.7.6 would offer. On GitLab, Obtainium doesn't
+    sort releases or filter them by title. It uses the first one GitLab lists, or with
+    fallbackToOlderReleases the first that has an APK, and only then filters the files."""
+    site = urllib.parse.urlsplit(url)
+    project = f"https://{site.netloc}/api/v4/projects/{urllib.parse.quote(site.path.strip('/'), safe='')}"
+    info = json.loads(fetch(project)[2])
+    releases = []
+    for release in json.loads(fetch(f"{project}/releases?per_page=30")[2]):
+        files = [(x["name"], x.get("direct_asset_url") or x["url"]) for x in release["assets"]["links"]]
+        releases.append([f for f in files if any(x.lower().endswith(".apk") for x in f)])
+    if not releases:
+        raise Problem("no suitable release")
+    if settings.get("fallbackToOlderReleases"):
+        releases = [r for r in releases if r] or releases
+    links = filter_apks(releases[0], settings)
+    if not links:
+        raise Problem("no matching APK")
+    return info["path_with_namespace"], bool(info.get("archived")), links
 
 
 # --- Download pages ---
@@ -475,6 +504,12 @@ def check_once(app):
     try:
         if app["overrideSource"] == "HTML":
             links = [apk_from_page(app["url"], settings)]
+        elif app["overrideSource"] == "GitLab":
+            name, archived, links = apks_from_gitlab(app["url"], settings)
+            if name.lower() != urllib.parse.urlsplit(app["url"]).path.strip("/").lower():
+                found["moved"] = name
+            if archived:
+                found["archived"] = True
         else:
             repo = found["repo"] = "/".join(urllib.parse.urlsplit(app["url"]).path.strip("/").split("/")[:2])
             name, archived, releases, latest = (repo_from_api if TOKEN else repo_from_web)(
@@ -648,7 +683,7 @@ def main():
     apps, skipped = {}, []
     for file in ("pack.json", "dual.json"):
         for app in json.loads((ROOT / file).read_text("utf-8"))["apps"]:
-            if app.get("overrideSource") in ("GitHub", "HTML") and app["id"] not in BLOCKED:
+            if app.get("overrideSource") in ("GitHub", "GitLab", "HTML") and app["id"] not in BLOCKED:
                 apps[f"{file}: {app['id']}"] = app
             else:
                 skipped.append(app["name"])
@@ -682,8 +717,8 @@ def main():
         if now is not None:
             new["notes"][label] = now
 
-    pages = sum(app["overrideSource"] == "HTML" for app in apps.values())
-    lines = [f"Checked {len(apps) - pages} GitHub apps, {pages} apps from other sites, {len(LISTS)} lists and "
+    others = sum(app["overrideSource"] != "GitHub" for app in apps.values())
+    lines = [f"Checked {len(apps) - others} GitHub apps, {others} apps from other sites, {len(LISTS)} lists and "
              f"{len(NOTES)} developer notes."]
     if skipped:
         lines.append(f"Not checked, so try them in Obtainium: {', '.join(plain(x) for x in skipped)}.")

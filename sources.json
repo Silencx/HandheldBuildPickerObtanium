@@ -579,7 +579,7 @@
     "b241ea7d77822d39b89d3227e06f3ecf62adec6cbfd38ad06196787991b5d3f0"
    ],
    "minSdk": 26,
-   "repo": "Droid-Deck/DroidDeck"
+   "repo": "https://gitlab.com/droiddeck/DroidDeck"
   },
   "pack.json: com.emulnk": {
    "keys": [
@@ -1439,7 +1439,7 @@
    "com.aure.clustertune https://github.com/AurelioB/ClusterTune": "a15b1463557c18da",
    "com.brumeh.pocketbolts https://github.com/BruhMeh/pocket-bolts": "254e37d2d1ed59b9",
    "com.brumeh.pocketnuts https://github.com/BruhMeh/pocket-nuts": "e5a7b26db9ba846d",
-   "com.droiddeck.launcher https://github.com/Droid-Deck/DroidDeck": "3fbf6e54599d5a92",
+   "com.droiddeck.launcher https://gitlab.com/droiddeck/DroidDeck": "2489743443044c78",
    "com.emulnk https://github.com/EmuLnk/emulnk": "ae05a025ea83bf6a",
    "com.esde.companion https://github.com/RobZombie9043/es-de-companion": "a93e388607a9d1f0",
    "com.flycast.emulator https://github.com/flyinghead/flycast": "45714545ffa30d6c",

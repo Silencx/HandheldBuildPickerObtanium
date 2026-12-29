@@ -62,6 +62,7 @@ Importing the pack doesn't install any apps. These are unofficial projects, and 
 - ARMSX1 has used a different signing key since 0.1.5 (October 3, 2026). Android won't install a newer version over the official 0.1.4 version or an older nightly version signed with the old key. Back up your saves before you uninstall the old version, because uninstalling can delete them. The newer versions were uploaded by a different GitHub account that also contributes to the project. When checked on November 30, 2026, no explanation for the new key was found in the project's README, release notes or issues. If you're unsure, wait until the project confirms the change.
 - Winlator-Ludashi has used a different signing key since 5.1 (December 25, 2026), so Android won't install it over an older version. Back up your games and saves before you uninstall the old version, because uninstalling can delete them. The old key was Android's public test key, which anyone can sign apps with. The new key's certificate is named after the project, and the release comes from the same GitHub account as before. When checked on December 26, 2026, the release notes didn't mention the new key. 5.1 is a beta, so you can also keep the older version for now.
 - WatermelonU replaces Cemu DS. It installs next to Cemu DS and doesn't use its data, so you'll have to choose your games folder and set up your controls again. In Obtainium, importing this pack changes the old Cemu (DS) entry to regular Cemu. Android can't install regular Cemu over Cemu DS, because they're signed with different keys. Cemu DS stays on your device, but it doesn't get updates anymore. Back up your saves before you uninstall it, because uninstalling can delete them. WatermelonU is an early release, and its developer says some games still crash.
+- Droiddeck comes from [GitLab](https://gitlab.com/droiddeck/DroidDeck) since December 29, 2026, because its GitHub page is down. If you imported an earlier pack, import this one so Obtainium can update Droiddeck again. The GitLab version has the same signing keys, so it installs over the one you have. Each release also has copies that use the app IDs of Ludashi, AnTuTu and PUBG. The pack picks the normal version.
 - DuckStation isn't in the pack anymore. Obtainium Emulation Pack removed it on December 27, 2026, because its developer wanted that, and the page it was downloaded from is gone. You can get it from [Google Play](https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation). If you installed it from an earlier pack, it stays on your device but can't update through Obtainium, so remove its entry there yourself. Back up your memory cards and save states before you switch, because Android might not install the Google Play version over the one you have.
 - Azahar RF, the single-screen version of CTR Native, Dark Souls II Recomp, EarthboundDS, FFX Dual, gen1recomp, Gen2Recomped, Ghostship (HarbourMasters), Legacy of Darkness Recompiled, Lemon, Lost Odyssey Recomp, MetroidArch, The Minish Cap, Paper Cut, Slay the Spire 2 Dual Screen, SymphonyRecomp, Torchlight Rekindled, Unleashed Recompiled and WatermelonU are signed with Android debug keys, which are meant for testing. If a developer's key changes, you'll have to uninstall the app before you can update it. Other apps from the original pack weren't checked for this.
 - Joey64 is new, and its developer describes it as early. It needs Android 10 or newer on a 64-bit device. The page checks the Android version but not whether the device is 64-bit. It can also install its own updates. If it does, refresh the app list in Obtainium.
@@ -156,14 +157,14 @@ Once this repo is on GitHub, a check runs every day at 06:17 UTC. You can also s
 
 - apps and links added to or removed from the four lists
 - changed setups in Obtainium Emulation Pack and Obtainium Android Recomps
-- GitHub repos that are missing, moved or archived
+- GitHub and GitLab repos that are missing, moved or archived
 - apps with no matching release or APK
 - download pages that don't work or have no matching link
 - APKs with a different app ID or signing key
 - APKs that need a newer or older Android version than before
 - changes to the developers' notes that the page's requirement checks and build choices come from
 
-For each app, it checks the release that Obtainium 1.7.6 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. For apps with a download page, such as RetroArch and PPSSPP, it follows the links on the page as Obtainium does. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
+For each app, it checks the release that Obtainium 1.7.6 should choose, based on Obtainium's code and the app's settings in the pack. All the GitHub apps sort releases by date. If one uses another order, the check reports it. For Droiddeck, which is on GitLab, it uses the first release GitLab lists, as Obtainium does. For apps with a download page, such as RetroArch and PPSSPP, it follows the links on the page as Obtainium does. If a release has several matching APKs, the Android version comes from the first APK with the app's ID. The page uses the saved Android versions to leave out apps, so accepting a new version also changes which apps the page leaves out.
 
 The notes it watches are listed in `NOTES` in `tools/check_lists.py`. For README files, it watches only the section about requirements or supported devices, so other edits aren't reported. It ignores spacing and HTML comments. For Eden, it watches the names of the APKs in the newest release, without the version. A change doesn't mean a rule is wrong. Read the notes and update `NEEDS` or the build rules in `rules.js` if needed. If you add an app to `NEEDS` with a processor, GPU, Vulkan or RAM requirement, add its notes to `NOTES` too. A test checks this.
 
@@ -324,6 +325,7 @@ Changes to apps and settings from the original pack:
 - includes WatermelonU only in dual-screen packs
 - fixes Winlator-Ludashi's app ID and APK filter
 - uses the new repos for ClusterTune and CocoonFE
+- adds an APK filter to Droiddeck, so Obtainium picks its normal version
 - uses RetroArch's real app ID, so importing the pack again doesn't add it twice
 - flags apps as old after 365 days instead of 180
 

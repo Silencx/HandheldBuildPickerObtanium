@@ -406,6 +406,62 @@ class Pages(unittest.TestCase):
             self.assertEqual(check.check_once({**app, "id": "c.d"})[1], "no APK has this package ID. Found: a.b")
 
 
+class GitLab(unittest.TestCase):
+    PROJECT = "https://gitlab.com/api/v4/projects/droiddeck%2FDroidDeck"
+    APP = next(a for a in json.loads((ROOT / "pack.json").read_text("utf-8"))["apps"] if a["id"] == "com.droiddeck.launcher")
+    # The real file names, in GitLab's order. The other APKs use the app IDs of Ludashi, AnTuTu and PUBG.
+    FILES = ["SHA256SUMS.txt", "DroidDeck-0.9.1-ludashi.apk", "DroidDeck-0.9.1-antutu.apk",
+             "DroidDeck-0.9.1-pubg.apk", "DroidDeck-0.9.1.apk"]
+
+    def link(self, name):
+        return f"https://gitlab.com/droiddeck/DroidDeck/-/releases/x/downloads/{name}"
+
+    def fetch(self, *releases, apk=b"", **project):
+        pages = {
+            self.PROJECT: {"path_with_namespace": "droiddeck/DroidDeck", "archived": False, **project},
+            f"{self.PROJECT}/releases?per_page=30": [{"assets": {"links": [
+                {"name": n, "url": f"https://gitlab.com/api/v4/{n}", "direct_asset_url": self.link(n)} for n in names]}}
+                for names in releases],
+        }
+
+        def fetch(url, headers=None, opener=None, limit=8_000_000):
+            return url, {}, (apk[:limit] if url.endswith(".apk") else json.dumps(pages[url]).encode())
+        return mock.patch.object(check, "fetch", fetch)
+
+    def picks(self, *releases, **settings):
+        with self.fetch(*releases):
+            return check.apks_from_gitlab(self.APP["url"], settings)[2]
+
+    def test_droiddeck_uses_its_normal_version(self):
+        settings = json.loads(self.APP["additionalSettings"])
+        self.assertEqual(self.picks(self.FILES, **settings), [self.link("DroidDeck-0.9.1.apk")])
+        self.assertEqual(len(self.picks(self.FILES)), 4)
+
+    def test_only_a_release_without_apks_is_passed_over(self):
+        self.assertEqual(self.picks(["2.apk"], ["1.apk"]), [self.link("2.apk")])
+        self.assertEqual(self.picks(["2.zip"], ["1.apk"], fallbackToOlderReleases=True), [self.link("1.apk")])
+        with self.assertRaisesRegex(check.Problem, "no matching APK"):
+            self.picks(["2.zip"], ["1.apk"])
+        # Unlike on GitHub, Obtainium filters the files after it has chosen the release.
+        with self.assertRaisesRegex(check.Problem, "no matching APK"):
+            self.picks(["2.apk"], ["1.apk"], fallbackToOlderReleases=True, apkFilterRegEx="^1")
+        with self.assertRaisesRegex(check.Problem, "no suitable release"):
+            self.picks()
+
+    def test_reads_the_apk_and_reports_a_moved_or_archived_project(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as z:
+            z.writestr("AndroidManifest.xml", binary_manifest(self.APP["id"], 26))
+        found = {"repo": "https://gitlab.com/droiddeck/DroidDeck", "keys": [], "minSdk": 26}
+        with self.fetch(self.FILES, apk=data.getvalue()):
+            self.assertEqual(check.check_once(self.APP), (found, None))
+        with self.fetch(self.FILES, apk=data.getvalue(), path_with_namespace="new/DroidDeck", archived=True):
+            now, problem = check.check_once(self.APP)
+        self.assertIsNone(problem)
+        self.assertEqual(check.compare_app("App", found, now, None),
+                         ["App: the repo moved to new/DroidDeck", "App: the repo is archived"])
+
+
 class Lists(unittest.TestCase):
     def test_reads_every_json_list(self):
         app = {"id": "a.b", "url": "https://github.com/a/b", "name": "Old name"}
